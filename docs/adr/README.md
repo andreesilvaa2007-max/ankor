@@ -51,3 +51,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0041](0041-conflitos-entre-ferramentas-e-combinacoes-testadas.md) | 34c | Conflitos entre ferramentas e combinações testadas | Proposta |
 | [0042](0042-ferramentas-de-qualidade-python-da-harness.md) | 35 | Ferramentas de qualidade Python da harness | Proposta |
 | [0043](0043-hooks-de-pre-commit.md) | 36 | Hooks de pre-commit | Proposta |
+| [0044](0044-comportamento-do-harness-check.md) | 37 | Comportamento do harness check | Proposta |
