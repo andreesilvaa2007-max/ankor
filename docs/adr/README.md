@@ -61,3 +61,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0051](0051-logs-e-modos-verbose-e-debug.md) | 43 | Logs e modos verbose e debug | Proposta |
 | [0052](0052-profiling.md) | 44 | Profiling | Proposta |
 | [0053](0053-agentes-suportados.md) | 45 | Agentes suportados | Proposta |
+| [0054](0054-modo-headless-e-como-se-passa-a-tarefa.md) | 46 | Modo headless e como se passa a tarefa | Proposta |
