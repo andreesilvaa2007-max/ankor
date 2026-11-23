@@ -1,29 +1,31 @@
+---
+status: proposta
+date: 2026-11-24
+---
+
 # ADR-0055: Limite de tentativas e fim da tarefa
 
-- **Estado:** Proposta
-- **Data:** 2026-11-23
-- **Decisão do plano:** 47
+## Contexto e problema
 
-## Contexto
+Sem limite, uma tarefa impossível consome recursos. Sem repositório remoto não há PR; sem pessoa, uma pergunta bloqueia.
 
-Sem limite, uma tarefa que o agente não consegue concluir consome recursos indefinidamente. O agente trabalha numa branch própria, por isso a `main` nunca é alterada; a questão é o que fazer a essa branch no fim. A [ADR-0003](0003-papel-do-agente.md) assumia que o resultado é sempre um PR, mas a ligação ao GitHub é opcional ([ADR-0016](0016-passos-do-harness-new.md)). Uma pergunta no terminal bloqueia quando ninguém está a responder, por exemplo quando a tarefa é iniciada por outro agente.
+## Fatores de decisão
+
+* nunca bloquear nem perder trabalho
+* funcionar com e sem GitHub
+* poupar uso
 
 ## Opções consideradas
 
-Limite:
-- fixo, 3 tentativas
-- configurável
-- paragem quando não há progresso
-- **configurável + paragem quando não há progresso**
+* Sempre PR
+* Sempre pergunta no terminal
+* Sempre branch local + resumo
+* Híbrido conforme a situação
+* + `--list`/`--clean`
 
-Fim da tarefa:
-- sempre um PR (rascunho se falhou)
-- sempre uma pergunta no terminal
-- sempre a branch local com um resumo
-- **conforme a situação**
-- o anterior + `--list` e `--clean`
+## Resultado da decisão
 
-## Decisão
+Opção escolhida: «Híbrido conforme a situação», porque funciona com e sem remoto e com e sem pessoa, e pára quando não há progresso.
 
 - `max_attempts` no `.harness.yaml` (por defeito 3) e `--max-attempts N` no comando.
 - A tarefa pára antes do limite se a lista de erros do `harness check --json` (ficheiro e linha) for igual à da tentativa anterior.
@@ -32,10 +34,45 @@ Fim da tarefa:
   - **sem ninguém a responder** (`--no-input`, chamada por um agente, sem terminal): havendo GitHub, abre um PR (em rascunho se o `check` falhou); caso contrário, guarda a branch local com um resumo em `.harness/tasks/<id>.md`.
 - `harness task --list` e `--clean` são extensões opcionais.
 
-## Justificação
+**Justificação.** Funciona com e sem repositório remoto e com e sem uma pessoa presente, sem nunca bloquear nem perder trabalho. Parar quando não há progresso evita gastar tentativas sem efeito. Corrige a suposição da ADR-0003.
 
-Funciona com e sem repositório remoto e com e sem uma pessoa presente, sem nunca bloquear nem perder trabalho. Parar quando não há progresso evita gastar tentativas sem efeito. Corrige a suposição da ADR-0003.
+### Consequências
 
-## Consequências
+* Bom, porque limite configurável (defeito 3) com paragem sem progresso
 
 Mais caminhos de execução para implementar e testar. Sem `--clean`, as branches locais de tarefas podem acumular-se.
+
+### Confirmação
+
+Testes com agente simulado em modo interativo e não interativo.
+
+## Prós e contras das opções
+
+### Sempre PR
+
+* Bom, porque registado
+* Mau, porque não funciona sem GitHub
+
+### Sempre pergunta no terminal
+
+* Bom, porque imediato
+* Mau, porque bloqueia sem pessoa
+
+### Sempre branch local + resumo
+
+* Bom, porque nunca bloqueia
+* Mau, porque acumulação de branches
+
+### Híbrido conforme a situação (escolhida)
+
+* Bom, porque funciona em todos os casos
+* Mau, porque mais caminhos
+
+### + `--list`/`--clean`
+
+* Bom, porque resolve acumulação
+* Mau, porque subcomando extra
+
+## Mais informação
+
+* Decisão n.º 47 do plano de decisões ([roadmap](../../roadmap.md)).
