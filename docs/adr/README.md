@@ -33,3 +33,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0023](0023-como-o-agente-conhece-e-usa-a-harness.md) | 20 | Como o agente conhece e usa a harness | Proposta |
 | [0024](0024-mensagens-de-commit.md) | 21 | Mensagens de commit | Proposta |
 | [0025](0025-versionamento.md) | 22 | Versionamento | Proposta |
+| [0026](0026-changelog.md) | 23 | Changelog | Proposta |
