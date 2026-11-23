@@ -70,7 +70,11 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 
 **Documentação e organização**
 - [ ] 59 Língua do código, docs e mensagens
-- [ ] 60 Formato da documentação e das ADRs
+- [ ] 60a Documentação dos ficheiros gerados (na harness)
+- [ ] 60b Template das ADRs
+- [ ] 60c Template do README
+- [ ] 60d Documentação geral e arquitetura
+- [ ] 60e Publicar a documentação como site (ex.: MkDocs) ou só Markdown no repo
 - [ ] 61 Nome da ferramenta
 
 ## Checklist de entrega
