@@ -2,14 +2,14 @@
 
 ## Decisões tomadas
 
-Ver [`adr/README.md`](adr/README.md) (decisões do plano 1–22).
+Ver [`adr/README.md`](adr/README.md) (decisões do plano 1–23).
 
 ## Decisões por tomar
 
 A numeração continua a do plano e vai para a coluna "Decisão do plano" das ADRs.
 
 **Git e processo**
-- [ ] 23 Changelog (manual / gerado / nenhum)
+- [x] 23 Changelog → ADR-0026
 - [ ] 24 Regras de proteção da `main` e revisão de PRs
 - [ ] 25 Templates de PR / issues
 - [ ] 26 Licença
