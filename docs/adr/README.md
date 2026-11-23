@@ -1,0 +1,35 @@
+# Architecture Decision Records (ADRs)
+
+Cada decisão técnica relevante fica registada num ficheiro próprio: o contexto, as opções consideradas, a decisão, a justificação e as consequências.
+
+- **Estados:** `Proposta` → `Aceite` (após revisão por PR) → `Substituída por ADR-XXXX` (se for revista mais tarde; o ficheiro antigo não se apaga).
+- **Nova ADR:** copiar o formato de uma existente, com o número seguinte.
+- A coluna "Decisão do plano" refere a numeração de [`../roadmap.md`](../roadmap.md).
+
+| ADR | Decisão do plano | Título | Estado |
+|---|---|---|---|
+| [0001](0001-linguagens-dos-projetos-gerados.md) | 1a | Linguagens dos projetos gerados | Proposta |
+| [0002](0002-tipo-de-aplicacao-java-gerada.md) | 1b | Tipo de aplicação Java gerada | Proposta |
+| [0003](0003-papel-do-agente.md) | 2 | Papel do agente | Proposta |
+| [0004](0004-linguagem-da-propria-harness.md) | 3 | Linguagem da própria harness | Proposta |
+| [0005](0005-biblioteca-de-linha-de-comandos.md) | 4 | Biblioteca de linha de comandos | Proposta |
+| [0006](0006-instalacao-e-gestao-de-dependencias.md) | 5 | Instalação e gestão de dependências | Proposta |
+| [0007](0007-versao-de-python.md) | 6 | Versão de Python | Proposta |
+| [0008](0008-organizacao-do-codigo.md) | 7 | Organização do código | Proposta |
+| [0009](0009-formato-da-configuracao-dos-packs.md) | 8 | Formato da configuração dos packs | Proposta |
+| [0010](0010-validacao-dos-packs.md) | 9 | Validação dos packs | Proposta |
+| [0011](0011-versoes-das-dependencias-para-utilizadores.md) | 10 | Versões das dependências para utilizadores | Proposta |
+| [0012](0012-papel-do-llm-na-criacao-de-projetos.md) | 11a | Papel do LLM na criação de projetos | Proposta |
+| [0013](0013-motor-de-templates.md) | 11b | Motor de templates | Proposta |
+| [0014](0014-interacao-do-harness-new.md) | 12 | Interação do `harness new` | Proposta |
+| [0015](0015-perguntas-e-saida-no-terminal.md) | 13 | Perguntas e saída no terminal | Proposta |
+| [0016](0016-passos-do-harness-new.md) | 14 | Passos do `harness new` | Proposta |
+| [0017](0017-ambiente-isolado.md) | 15 | Ambiente isolado | Proposta |
+| [0018](0018-imagem-base.md) | 16 | Imagem base | Proposta |
+| [0019](0019-versao-de-java-parametrizavel.md) | 16b | Versão de Java parametrizável? | Proposta |
+| [0020](0020-docker-compose.md) | 17 | Docker Compose | Proposta |
+| [0021](0021-modelo-de-branches.md) | 18 | Modelo de branches | Proposta |
+| [0022](0022-agente-a-chamar-harness-task.md) | 19 | Agente a chamar `harness task` | Proposta |
+| [0023](0023-como-o-agente-conhece-e-usa-a-harness.md) | 20 | Como o agente conhece e usa a harness | Proposta |
+| [0024](0024-mensagens-de-commit.md) | 21 | Mensagens de commit | Proposta |
+| [0025](0025-versionamento.md) | 22 | Versionamento | Proposta |
