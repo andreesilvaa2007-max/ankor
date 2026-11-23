@@ -2,7 +2,7 @@
 
 ## Decisões tomadas
 
-Ver [`adr/README.md`](adr/README.md) (decisões do plano 1–23).
+Ver [`explicacao/adr/README.md`](explicacao/adr/README.md) (decisões do plano 1–23).
 
 ## Decisões por tomar
 
