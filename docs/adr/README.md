@@ -67,3 +67,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0057](0057-permissoes-do-agente.md) | 49 | Permissões do agente | Proposta |
 | [0058](0058-hooks-do-claude-code.md) | 50 | Hooks do Claude Code | Proposta |
 | [0059](0059-conteudo-do-agents-md.md) | 51 | Conteúdo do AGENTS.md | Proposta |
+| [0060](0060-registos-das-tarefas-do-agente.md) | 52 | Registos das tarefas do agente | Proposta |
