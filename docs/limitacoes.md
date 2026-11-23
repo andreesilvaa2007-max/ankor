@@ -28,3 +28,9 @@ O template não tem opção de versão de Java; outros projetos têm de editar o
 ## Proteção de branches em repositórios privados
 
 O `harness new --github` configura a proteção da `main`; em repositórios privados isso pode exigir um plano pago do GitHub ([ADR-0016](adr/0016-passos-do-harness-new.md)).
+
+## Testes alterados por agentes
+
+Um agente pode "resolver" um teste que falha apagando-o ou enfraquecendo-o, e o `harness check` fica verde. Por agora não há proteção automática; depende da revisão humana do PR ([ADR-0034](adr/0034-quem-escreve-os-testes.md)).
+
+**Próximo passo:** fazer o `check` falhar quando o agente altera ou apaga testes existentes, com uma exceção explícita (`--allow-test-changes`) destacada no PR.
