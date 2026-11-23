@@ -50,7 +50,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [ ] 44b `harness profile` — decidir depois do Guião 9 (30 nov)
 
 **Agente**
-- [ ] 45 Agentes suportados
+- [x] 45 Agentes suportados → ADR-0053
 - [ ] 46 Modo automático (headless)
 - [ ] 47 Limite de tentativas check → corrige
 - [ ] 48 Credenciais do agente no contentor
