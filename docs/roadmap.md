@@ -10,7 +10,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 
 **Git e processo**
 - [x] 23 Changelog → ADR-0026
-- [ ] 24 Regras de proteção da `main` e revisão de PRs
+- [ ] 24 Regras de proteção da `main` e revisão de PRs — adiada
 - [ ] 25 Templates de PR / issues
 - [ ] 26 Licença
 
