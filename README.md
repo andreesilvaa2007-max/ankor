@@ -4,7 +4,7 @@ Ferramenta de linha de comandos (`harness`) que **cria e mantém projetos de sof
 
 Projeto da unidade curricular de Práticas de Engenharia de Software (FCUL, 2026/2027).
 
-> **Estado:** em planeamento. As decisões técnicas estão a ser registadas em [`docs/adr/`](docs/adr/); a implementação ainda não começou. Ver [`docs/roadmap.md`](docs/roadmap.md).
+> **Estado:** em planeamento. As decisões técnicas estão a ser registadas em [`docs/explicacao/adr/`](docs/explicacao/adr/); a implementação ainda não começou. Ver [`docs/roadmap.md`](docs/roadmap.md).
 
 ## A ideia
 
@@ -36,18 +36,18 @@ harness doctor                    # diagnostica o ambiente e o projeto
 - Organizada em camadas: `cli` → `commands` → `services` (git, docker, agente, templates).
 - Cada linguagem suportada é um **pack** — uma pasta com `pack.yaml` + templates. Adicionar uma linguagem não exige alterar o núcleo. Pack principal: **Java (Maven)**; 2.º exemplo mínimo: Python.
 
-Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
+Detalhes em [`docs/explicacao/arquitetura.md`](docs/explicacao/arquitetura.md).
 
 ## Documentação
 
 | Documento | Conteúdo |
 |---|---|
-| [`docs/arquitetura.md`](docs/arquitetura.md) | estrutura, comandos, fluxos, integração com agentes |
+| [`docs/explicacao/arquitetura.md`](docs/explicacao/arquitetura.md) | estrutura, comandos, fluxos, integração com agentes |
 | [`docs/referencia/harness-yaml.md`](docs/referencia/harness-yaml.md) | campos do `.harness.yaml` de cada projeto |
 | [`docs/referencia/projeto-gerado.md`](docs/referencia/projeto-gerado.md) | cada ficheiro do projeto gerado: origem, quem edita, se o agente pode alterar |
-| [`docs/requisitos.md`](docs/requisitos.md) | como cada requisito do enunciado é cumprido |
-| [`docs/adr/`](docs/adr/) | registo das decisões técnicas (contexto, alternativas, justificação) |
-| [`docs/limitacoes.md`](docs/limitacoes.md) | limitações conhecidas e assumidas |
+| [`docs/explicacao/requisitos.md`](docs/explicacao/requisitos.md) | como cada requisito do enunciado é cumprido |
+| [`docs/explicacao/adr/`](docs/explicacao/adr/) | registo das decisões técnicas (contexto, alternativas, justificação) |
+| [`docs/explicacao/limitacoes.md`](docs/explicacao/limitacoes.md) | limitações conhecidas e assumidas |
 | [`docs/roadmap.md`](docs/roadmap.md) | decisões por tomar, checklist de entrega |
 
 ## Instalação e utilização
@@ -58,7 +58,7 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 
 - GitHub Flow: branches curtas (`feat/`, `fix/`, `docs/`, `ci/`…) a partir da `main`; tudo entra por **pull request** com CI verde e revisão.
 - Mensagens de commit em [Conventional Commits](https://www.conventionalcommits.org/) (`feat: …`, `fix: …`, `docs: …`).
-- Decisões técnicas novas ou alteradas → nova ADR em `docs/adr/`.
+- Decisões técnicas novas ou alteradas → nova ADR em `docs/explicacao/adr/`.
 
 ## Licença
 
