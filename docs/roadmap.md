@@ -44,7 +44,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 41 Release/distribuição da harness → ADR-0049
 
 **Diagnóstico**
-- [ ] 42 Verificações do `harness doctor`
+- [x] 42 Verificações do `harness doctor` → ADR-0050
 - [ ] 43 Logs e modo `--verbose`
 - [ ] 44 Profiling sim/não
 
