@@ -57,3 +57,7 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 - GitHub Flow: branches curtas (`feat/`, `fix/`, `docs/`, `ci/`…) a partir da `main`; tudo entra por **pull request** com CI verde e revisão.
 - Mensagens de commit em [Conventional Commits](https://www.conventionalcommits.org/) (`feat: …`, `fix: …`, `docs: …`).
 - Decisões técnicas novas ou alteradas → nova ADR em `docs/adr/`.
+
+## Licença
+
+[Apache License 2.0](LICENSE). Quem redistribuir este software, alterado ou não, tem de manter o ficheiro [`NOTICE`](NOTICE) com a atribuição de autoria.
