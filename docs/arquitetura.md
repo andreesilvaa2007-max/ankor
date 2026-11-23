@@ -73,7 +73,7 @@ notas/
 ├── README.md  .gitignore
 ```
 
-Ferramentas de teste, cobertura e análise estática: por decidir.
+Descrição de cada ficheiro (origem, quem edita, se o agente o pode alterar): [`referencia/projeto-gerado.md`](referencia/projeto-gerado.md). Campos do `.harness.yaml`: [`referencia/harness-yaml.md`](referencia/harness-yaml.md).
 
 ## Comandos
 
