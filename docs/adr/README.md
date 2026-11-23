@@ -59,3 +59,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0049](0049-release-e-distribuicao-da-harness.md) | 41 | Release e distribuição da harness | Proposta |
 | [0050](0050-verificacoes-do-harness-doctor.md) | 42 | Verificações do harness doctor | Proposta |
 | [0051](0051-logs-e-modos-verbose-e-debug.md) | 43 | Logs e modos verbose e debug | Proposta |
+| [0052](0052-profiling.md) | 44 | Profiling | Proposta |
