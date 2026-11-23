@@ -43,6 +43,8 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 | Documento | Conteúdo |
 |---|---|
 | [`docs/arquitetura.md`](docs/arquitetura.md) | estrutura, comandos, fluxos, integração com agentes |
+| [`docs/referencia/harness-yaml.md`](docs/referencia/harness-yaml.md) | campos do `.harness.yaml` de cada projeto |
+| [`docs/referencia/projeto-gerado.md`](docs/referencia/projeto-gerado.md) | cada ficheiro do projeto gerado: origem, quem edita, se o agente pode alterar |
 | [`docs/requisitos.md`](docs/requisitos.md) | como cada requisito do enunciado é cumprido |
 | [`docs/adr/`](docs/adr/) | registo das decisões técnicas (contexto, alternativas, justificação) |
 | [`docs/limitacoes.md`](docs/limitacoes.md) | limitações conhecidas e assumidas |
