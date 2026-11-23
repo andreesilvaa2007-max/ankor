@@ -1,22 +1,31 @@
+---
+status: proposta
+date: 2026-11-24
+---
+
 # ADR-0046: Workflows e jobs da CI
 
-- **Estado:** Proposta
-- **Data:** 2026-11-23
-- **Decisão do plano:** 38b
+## Contexto e problema
 
-## Contexto
+Várias decisões exigem verificações na CI: matriz de Python, testes, CI semanal, perfis, commits, releases.
 
-Várias decisões anteriores exigem verificações na CI: matriz de versões de Python ([ADR-0007](0007-versao-de-python.md)), testes da harness ([ADR-0038](0038-testes-da-propria-harness.md)), CI semanal de dependências ([ADR-0011](0011-versoes-das-dependencias-para-utilizadores.md)), perfis de análise ([ADR-0041](0041-conflitos-entre-ferramentas-e-combinacoes-testadas.md)), Conventional Commits ([ADR-0024](0024-mensagens-de-commit.md)) e releases. É preciso organizá-las.
+## Fatores de decisão
+
+* responsabilidades claras
+* sem repetição
+* poupar minutos
 
 ## Opções consideradas
 
-- três workflows separados
-- um workflow com condições por gatilho
-- três workflows + action composta reutilizável
-- o anterior + cancelamento de execuções obsoletas
-- **o anterior + templates equivalentes nos projetos gerados**
+* Três workflows
+* Um workflow com condições
+* Três + action composta
+* + `concurrency`
+* + templates nos projetos gerados
 
-## Decisão
+## Resultado da decisão
+
+Opção escolhida: «+ templates nos projetos gerados», porque organização clara, sem repetição, coerente nos projetos.
 
 | Workflow | Gatilho | Jobs |
 |---|---|---|
@@ -28,10 +37,44 @@ Várias decisões anteriores exigem verificações na CI: matriz de versões de 
 - `concurrency` cancela a execução anterior quando chega um push novo ao mesmo PR.
 - Os projetos gerados recebem templates de `ci.yml` e `release.yml` com a mesma estrutura.
 
-## Justificação
+**Justificação.** Cada workflow tem uma responsabilidade clara; não há passos repetidos; poupam-se minutos de CI; a harness e os projetos seguem a mesma organização.
 
-Cada workflow tem uma responsabilidade clara; não há passos repetidos; poupam-se minutos de CI; a harness e os projetos seguem a mesma organização.
+### Consequências
 
-## Consequências
+* Bom, porque `ci.yml`, `weekly.yml`, `release.yml`
 
 Mais templates para manter e testar.
+
+### Confirmação
+
+Workflows presentes e verdes.
+
+## Prós e contras das opções
+
+### Três workflows
+
+* Bom, porque claros
+* Mau, porque passos repetidos
+
+### Um workflow com condições
+
+* Bom, porque um ficheiro
+* Mau, porque confuso
+
+### Três + action composta
+
+* Bom, porque sem repetição
+* Mau, porque mais um conceito
+
+### + `concurrency`
+
+* Bom, porque poupa minutos
+
+### + templates nos projetos gerados (escolhida)
+
+* Bom, porque coerência harness/projetos
+* Mau, porque mais templates
+
+## Mais informação
+
+* Decisão n.º 38b do plano de decisões ([roadmap](../../roadmap.md)).
