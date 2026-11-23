@@ -34,3 +34,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0024](0024-mensagens-de-commit.md) | 21 | Mensagens de commit | Proposta |
 | [0025](0025-versionamento.md) | 22 | Versionamento | Proposta |
 | [0026](0026-changelog.md) | 23 | Changelog | Proposta |
+| [0027](0027-templates-de-pr-e-issues.md) | 25 | Templates de PR e issues | Proposta |
