@@ -1,6 +1,6 @@
 # Arquitetura
 
-> Estado: desenho. Reflete as decisões registadas em [`adr/`](adr/). Partes ainda por decidir estão assinaladas e listadas em [`roadmap.md`](roadmap.md).
+> Estado: desenho. Reflete as decisões registadas em [`adr/`](adr/). Partes ainda por decidir estão assinaladas e listadas em [`../roadmap.md`](../roadmap.md).
 
 ## Princípios
 
@@ -73,7 +73,7 @@ notas/
 ├── README.md  .gitignore
 ```
 
-Descrição de cada ficheiro (origem, quem edita, se o agente o pode alterar): [`referencia/projeto-gerado.md`](referencia/projeto-gerado.md). Campos do `.harness.yaml`: [`referencia/harness-yaml.md`](referencia/harness-yaml.md).
+Descrição de cada ficheiro (origem, quem edita, se o agente o pode alterar): [`referencia/projeto-gerado.md`](../referencia/projeto-gerado.md). Campos do `.harness.yaml`: [`referencia/harness-yaml.md`](../referencia/harness-yaml.md).
 
 ## Comandos
 
