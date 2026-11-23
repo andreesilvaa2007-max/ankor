@@ -16,7 +16,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 
 **Build e dependências (pack Java)**
 - [x] 27 Estrutura do projeto Java gerado (nome de pacote, ficheiros de exemplo) → ADR-0029
-- [ ] 28 Formato do artefacto (`.jar` simples / "fat jar")
+- [x] 28 Formato do artefacto (`.jar` simples / "fat jar") → ADR-0030
 - [ ] 29 Atualização de dependências (Dependabot / Renovate / manual)
 
 **Testes**
