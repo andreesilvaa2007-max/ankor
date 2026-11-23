@@ -18,7 +18,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 27 Estrutura do projeto Java gerado (nome de pacote, ficheiros de exemplo) → ADR-0029
 - [x] 28 Formato do artefacto (`.jar` simples / "fat jar") → ADR-0030
 - [x] 29 Atualização de dependências (Dependabot / Renovate / manual) → ADR-0031
-- [ ] 29b Política quando uma atualização de dependência parte o projeto
+- [x] 29b Política quando uma atualização de dependência parte o projeto → ADR-0032
 
 **Testes**
 - [ ] 30 Framework e bibliotecas de teste Java
