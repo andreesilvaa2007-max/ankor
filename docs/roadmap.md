@@ -23,7 +23,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 **Testes**
 - [x] 30 Framework e bibliotecas de teste Java → ADR-0033
 - [x] 30b Quem escreve os testes e proteção dos testes existentes → ADR-0034
-- [ ] 31 Cobertura: ferramenta e limiar mínimo
+- [x] 31 Cobertura: ferramenta e limiar mínimo → ADR-0035
 - [ ] 31b Como se definem os limiares de cobertura ao criar o projeto
 - [ ] 32 Testes de mutação sim/não
 - [ ] 33 Testes da própria harness
