@@ -57,3 +57,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0047](0047-cache-na-ci.md) | 39 | Cache na CI | Proposta |
 | [0048](0048-release-dos-projetos-gerados.md) | 40 | Release dos projetos gerados | Proposta |
 | [0049](0049-release-e-distribuicao-da-harness.md) | 41 | Release e distribuição da harness | Proposta |
+| [0050](0050-verificacoes-do-harness-doctor.md) | 42 | Verificações do harness doctor | Proposta |
