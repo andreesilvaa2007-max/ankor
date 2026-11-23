@@ -56,3 +56,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0046](0046-workflows-e-jobs-da-ci.md) | 38b | Workflows e jobs da CI | Proposta |
 | [0047](0047-cache-na-ci.md) | 39 | Cache na CI | Proposta |
 | [0048](0048-release-dos-projetos-gerados.md) | 40 | Release dos projetos gerados | Proposta |
+| [0049](0049-release-e-distribuicao-da-harness.md) | 41 | Release e distribuição da harness | Proposta |
