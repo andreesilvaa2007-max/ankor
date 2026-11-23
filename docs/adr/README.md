@@ -35,3 +35,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0025](0025-versionamento.md) | 22 | Versionamento | Proposta |
 | [0026](0026-changelog.md) | 23 | Changelog | Proposta |
 | [0027](0027-templates-de-pr-e-issues.md) | 25 | Templates de PR e issues | Proposta |
+| [0028](0028-licenca-e-visibilidade.md) | 26 | Licença e visibilidade | Proposta |
