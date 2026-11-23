@@ -52,3 +52,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0042](0042-ferramentas-de-qualidade-python-da-harness.md) | 35 | Ferramentas de qualidade Python da harness | Proposta |
 | [0043](0043-hooks-de-pre-commit.md) | 36 | Hooks de pre-commit | Proposta |
 | [0044](0044-comportamento-do-harness-check.md) | 37 | Comportamento do harness check | Proposta |
+| [0045](0045-plataforma-de-ci.md) | 38a | Plataforma de CI | Proposta |
