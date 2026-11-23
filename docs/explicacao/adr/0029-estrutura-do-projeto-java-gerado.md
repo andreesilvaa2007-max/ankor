@@ -1,22 +1,31 @@
+---
+status: proposta
+date: 2026-11-24
+---
+
 # ADR-0029: Estrutura do projeto Java gerado
 
-- **Estado:** Proposta
-- **Data:** 2026-11-23
-- **Decisão do plano:** 27
+## Contexto e problema
 
-## Contexto
+O exemplo gerado tem de ter conteúdo real para o `check` final; em Java, a pasta tem de corresponder ao pacote.
 
-O projeto Java gerado precisa de código de exemplo: o `harness check` final ([ADR-0016](0016-passos-do-harness-new.md)) e a análise estática precisam de algo real para verificar. Em Java, a estrutura de pastas tem de corresponder ao pacote, e mudar de pacote mais tarde obriga a mover pastas.
+## Fatores de decisão
+
+* desenho testável
+* pacote certo desde o início
+* sem código de exemplo inútil
 
 ## Opções consideradas
 
-- só `Main.java` e um teste
-- exemplo pequeno com a lógica separada do `main`
-- o anterior + opção `--package`
-- **o anterior + `--describe` substitui o exemplo**
-- o anterior + comando `harness run`
+* Só `Main` + teste
+* Lógica separada do `main`
+* + `--package`
+* + `--describe` substitui o exemplo
+* + `harness run`
 
-## Decisão
+## Resultado da decisão
+
+Opção escolhida: «+ `--describe` substitui o exemplo», porque mostra o desenho testável e o projeto nasce com o pacote certo.
 
 ```
 src/main/java/<pacote>/
@@ -29,10 +38,44 @@ src/test/java/<pacote>/
 - `harness new … --package <pacote>`; se faltar, pergunta, com valor por defeito derivado do nome do projeto. O `groupId`/`artifactId` do `pom.xml` seguem o pacote e o nome.
 - Com `--describe`, o pedido ao agente inclui criar o código do domínio pedido e apagar o exemplo.
 
-## Justificação
+**Justificação.** Separar a entrada/saída da lógica é o desenho testável recomendado: há casos reais para testar e para a análise estática. O pacote correto desde o início evita renomeações. O código de exemplo não fica no projeto quando o agente cria o domínio.
 
-Separar a entrada/saída da lógica é o desenho testável recomendado: há casos reais para testar e para a análise estática. O pacote correto desde o início evita renomeações. O código de exemplo não fica no projeto quando o agente cria o domínio.
+### Consequências
 
-## Consequências
 
 O pedido gerado pelo `harness task` para o `--describe` tem de incluir a instrução de apagar o exemplo. Um comando `harness run` é tratado noutra decisão (comandos extra).
+
+### Confirmação
+
+Teste ponta a ponta com `--package`.
+
+## Prós e contras das opções
+
+### Só `Main` + teste
+
+* Bom, porque mínimo
+* Mau, porque pouco para testar e analisar
+
+### Lógica separada do `main`
+
+* Bom, porque desenho testável
+* Mau, porque ficheiros de exemplo a apagar
+
+### + `--package`
+
+* Bom, porque pacote correto à nascença
+* Mau, porque mais uma opção
+
+### + `--describe` substitui o exemplo (escolhida)
+
+* Bom, porque coerente com o papel do LLM; projeto sem lixo
+* Mau, porque instrução extra no pedido ao agente
+
+### + `harness run`
+
+* Bom, porque correr sem saber Maven
+* Mau, porque comando extra (decidido noutra ADR)
+
+## Mais informação
+
+* Decisão n.º 27 do plano de decisões ([roadmap](../../roadmap.md)).
