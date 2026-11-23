@@ -60,6 +60,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [ ] 56 `harness init` para projetos existentes
 - [ ] 57 Comandos extra (ex.: `harness shell`)
 - [ ] 58 Localização dos packs na harness instalada
+- [ ] 63 Dogfooding: a harness gere o próprio repositório
 
 **Documentação e organização**
 - [ ] 59 Língua do código, docs e mensagens
