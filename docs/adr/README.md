@@ -70,3 +70,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0060](0060-registos-das-tarefas-do-agente.md) | 52 | Registos das tarefas do agente | Proposta |
 | [0061](0061-documentacao-dos-ficheiros-gerados.md) | 60a | Documentação dos ficheiros gerados | Proposta |
 | [0062](0062-template-das-adrs.md) | 60b | Template das ADRs | Proposta |
+| [0063](0063-template-do-readme.md) | 60c | Template do README | Proposta |
