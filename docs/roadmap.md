@@ -47,6 +47,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 42 Verificações do `harness doctor` → ADR-0050
 - [x] 43 Logs e modo `--verbose` → ADR-0051
 - [x] 44 Profiling sim/não → ADR-0052
+- [ ] 44b `harness profile` — decidir depois do Guião 9 (30 nov)
 
 **Agente**
 - [ ] 45 Agentes suportados
