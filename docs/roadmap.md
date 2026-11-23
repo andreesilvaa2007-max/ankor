@@ -52,7 +52,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 **Agente**
 - [x] 45 Agentes suportados → ADR-0053
 - [x] 46 Modo automático (headless) → ADR-0054
-- [ ] 47 Limite de tentativas check → corrige
+- [x] 47 Limite de tentativas check → corrige → ADR-0055
 - [ ] 48 Credenciais do agente no contentor
 - [ ] 49 Permissões do agente
 - [ ] 50 Hooks do Claude Code
