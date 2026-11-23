@@ -32,7 +32,7 @@ Licença dos projetos gerados:
 ## Decisão
 
 - O repositório fica **privado até à avaliação** e pode tornar-se público depois.
-- A harness é distribuída sob **Apache License 2.0**, com um ficheiro [`NOTICE`](../../NOTICE) de atribuição; `license = "Apache-2.0"` no `pyproject.toml`.
+- A harness é distribuída sob **Apache License 2.0**, com um ficheiro [`NOTICE`](../../../NOTICE) de atribuição; `license = "Apache-2.0"` no `pyproject.toml`.
 - `harness new --license mit|apache-2.0|gpl-3.0|none` define a licença do projeto gerado (por defeito `none`). A escolha é escrita em `LICENSE`, no bloco `<licenses>` do `pom.xml`, no `.harness.yaml` e no README.
 
 ## Justificação
