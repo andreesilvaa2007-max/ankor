@@ -29,7 +29,7 @@ O `AGENTS.md` é gerado a partir de `AGENTS.md.j2` com os valores do `.harness.y
 
 Apenas são mencionadas as ferramentas e os limiares ativos no projeto.
 
-Como extensão opcional: o conteúdo gerado fica entre os marcadores `<!-- harness:begin -->` e `<!-- harness:end -->`, com uma secção livre "Notas do projeto" fora deles. O `harness doctor` gera o bloco a partir do `.harness.yaml` atual e avisa se for diferente do existente; `harness sync` mostra as diferenças, pede confirmação e reescreve apenas o bloco.
+Como extensão opcional: o conteúdo gerado fica entre os marcadores `<!-- harness:begin -->` e `<!-- harness:end -->`, com uma secção livre "Notas do projeto" fora deles. O `harness doctor` gera o bloco a partir do `.harness.yaml` atual e avisa se for diferente do existente; `harness regenerate` mostra as diferenças, pede confirmação e reescreve apenas o bloco.
 
 ## Justificação
 
@@ -37,4 +37,8 @@ As instruções correspondem exatamente ao projeto. Explicar a razão das regras
 
 ## Consequências
 
-Sem o `sync`, alterar o `.harness.yaml` manualmente deixa o `AGENTS.md` desatualizado. O `harness sync` é executado por pessoas, já que o agente não pode editar este ficheiro.
+Sem o `sync`, alterar o `.harness.yaml` manualmente deixa o `AGENTS.md` desatualizado. O `harness regenerate` é executado por pessoas, já que o agente não pode editar este ficheiro.
+
+## Notas
+
+- Nome do comando: `harness regenerate [ficheiro]` (sem argumento regenera todos os blocos gerados desatualizados; mostra o diff e pede confirmação).
