@@ -1,22 +1,30 @@
+---
+status: proposta
+date: 2026-11-24
+---
+
 # ADR-0053: Agentes suportados
 
-- **Estado:** Proposta
-- **Data:** 2026-11-23
-- **Decisão do plano:** 45
+## Contexto e problema
 
-## Contexto
+O `harness task` lança agentes em modo automático; cada agente tem comando próprio.
 
-O `harness task` tem de lançar um agente em modo automático dentro do contentor, e cada agente tem um comando e um formato de saída próprios. As instruções passivas (`AGENTS.md`) já são lidas por vários agentes ([ADR-0023](0023-como-o-agente-conhece-e-usa-a-harness.md)).
+## Fatores de decisão
+
+* sem dependência de um fornecedor
+* declarar suportado só o que é testado
 
 ## Opções consideradas
 
-- só Claude Code
-- Claude Code e Codex
-- Claude Code, Codex e OpenCode
-- **adaptadores por configuração, com Claude Code implementado e testado**
-- o anterior + OpenCode testado com um modelo gratuito
+* Só Claude Code
+* Claude + Codex
+* Claude + Codex + OpenCode
+* Adaptadores `agents/<nome>.yaml`; Claude testado
+* + OpenCode testado com modelo gratuito
 
-## Decisão
+## Resultado da decisão
+
+Opção escolhida: «Adaptadores `agents/<nome>.yaml`; Claude testado», porque reutiliza a arquitetura dos packs e mantém a honestidade sobre o que foi testado.
 
 Cada agente é descrito num ficheiro `agents/<nome>.yaml`:
 
@@ -29,10 +37,45 @@ headless: claude -p "{{ pedido }}" --output-format json
 
 Os adaptadores são validados com Pydantic e descobertos automaticamente, como os packs. O Claude Code é implementado e testado; Codex e OpenCode são fornecidos como exemplos não testados. O agente usa-se com `harness task --agent <nome>`, sendo o valor por defeito o do `.harness.yaml`.
 
-## Justificação
+**Justificação.** Reutiliza a arquitetura dos packs: acrescentar um agente é escrever configuração, sem alterar o núcleo. A harness não depende de um fornecedor, e apenas se declara como suportado o que foi testado.
 
-Reutiliza a arquitetura dos packs: acrescentar um agente é escrever configuração, sem alterar o núcleo. A harness não depende de um fornecedor, e apenas se declara como suportado o que foi testado.
+### Consequências
 
-## Consequências
+* Mau, porque exemplos de Codex/OpenCode não testados (limitação)
 
 Agentes com comportamentos muito diferentes podem não caber num adaptador simples. Os adaptadores de exemplo podem não funcionar e ficam documentados como limitação.
+
+### Confirmação
+
+Adaptador do Claude Code testado manualmente.
+
+## Prós e contras das opções
+
+### Só Claude Code
+
+* Bom, porque testável
+* Mau, porque preso a um fornecedor
+
+### Claude + Codex
+
+* Bom, porque dois mais conhecidos
+* Mau, porque conta OpenAI para testar
+
+### Claude + Codex + OpenCode
+
+* Bom, porque abrangente
+* Mau, porque três integrações por testar
+
+### Adaptadores `agents/<nome>.yaml`; Claude testado (escolhida)
+
+* Bom, porque mesma arquitetura dos packs
+* Mau, porque agentes diferentes podem não caber
+
+### + OpenCode testado com modelo gratuito
+
+* Bom, porque prova com dois agentes, poupa o plano
+* Mau, porque configuração extra
+
+## Mais informação
+
+* Decisão n.º 45 do plano de decisões ([roadmap](../../roadmap.md)).
