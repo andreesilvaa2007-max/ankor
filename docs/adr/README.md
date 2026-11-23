@@ -47,3 +47,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0037](0037-testes-de-mutacao.md) | 32 | Testes de mutação | Proposta |
 | [0038](0038-testes-da-propria-harness.md) | 33 | Testes da própria harness | Proposta |
 | [0039](0039-ferramentas-de-analise-estatica-java.md) | 34 | Ferramentas de análise estática Java | Proposta |
+| [0040](0040-perfis-de-analise-estatica.md) | 34b | Perfis de análise estática | Proposta |
