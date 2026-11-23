@@ -11,7 +11,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 **Git e processo**
 - [x] 23 Changelog → ADR-0026
 - [ ] 24 Regras de proteção da `main` e revisão de PRs — adiada
-- [ ] 25 Templates de PR / issues
+- [x] 25 Templates de PR / issues → ADR-0027
 - [ ] 26 Licença
 
 **Build e dependências (pack Java)**
