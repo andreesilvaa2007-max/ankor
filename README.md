@@ -1,65 +1,72 @@
 # Software Engineering Harness
 
-Ferramenta de linha de comandos (`harness`) que **cria e mantém projetos de software com as práticas de engenharia já montadas** — ambiente reproduzível em contentor, build, testes, análise estática, hooks, CI/CD e instruções para agentes de IA — e que **apoia agentes de desenvolvimento** (Claude Code, Codex, OpenCode…) a trabalhar dentro dessas regras.
+> Cria projetos de software com as práticas de engenharia já montadas e põe agentes de IA a trabalhar dentro dessas regras.
 
-Projeto da unidade curricular de Práticas de Engenharia de Software (FCUL, 2026/2027).
-
-> **Estado:** em planeamento. As decisões técnicas estão a ser registadas em [`docs/explicacao/adr/`](docs/explicacao/adr/); a implementação ainda não começou. Ver [`docs/roadmap.md`](docs/roadmap.md).
-
-## A ideia
-
-Uma *harness* é o "arnês" à volta de um projeto: tudo o que não é código de negócio mas garante que o código é construído, testado e verificado **sempre da mesma maneira** — por uma pessoa, pela CI ou por um agente.
+A `harness` é uma ferramenta de linha de comandos que gera projetos com ambiente reproduzível em contentor, build, testes, análise estática, hooks, CI/CD e instruções para agentes — e que verifica, sempre da mesma forma, se um projeto está bom. Os agentes de desenvolvimento (Claude Code e outros) usam a harness para verificar o seu trabalho, e a harness consegue orquestrar uma tarefa completa de um agente até um pull request para revisão humana.
 
 > **O LLM propõe, a harness verifica, o humano aprova.**
 
+Projeto da unidade curricular de Práticas de Engenharia de Software (FCUL, 2026/2027).
+
+> **Estado:** em planeamento. As decisões estão em [`docs/explicacao/adr/`](docs/explicacao/adr/README.md); a implementação ainda não começou ([roadmap](docs/roadmap.md)).
+
+## Conteúdo
+
+- [Contexto](#contexto)
+- [Instalação](#instalação)
+- [Utilização](#utilização)
+- [Documentação](#documentação)
+- [Contribuir](#contribuir)
+- [Licença](#licença)
+
+## Contexto
+
+Uma *harness* é o arnês à volta de um projeto: tudo o que não é código de negócio, mas garante que o código é construído, testado e verificado sempre da mesma maneira — por uma pessoa, pela CI ou por um agente. O ponto central é um único comando, `harness check`, que decide se o projeto está bom e corre sempre dentro do mesmo contentor.
+
+Um projeto gerado (pack Java) traz:
+
+- ambiente em contentor (`Dockerfile`, `compose.yaml`, devcontainer);
+- Maven com Maven Wrapper, JUnit 5, AssertJ e cobertura com JaCoCo;
+- análise estática por perfis (Spotless, NullAway, Checkstyle, SpotBugs, Checker Framework, LiquidJava);
+- hooks de Git, Conventional Commits, GitHub Flow e SemVer;
+- CI e entrega contínua no GitHub Actions, com Dependabot;
+- `AGENTS.md`, `CLAUDE.md` e configuração para agentes.
+
+## Instalação
+
+*A preencher com a primeira versão (`v0.1.0`).* Requisitos previstos: Git, Docker e [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv tool install .        # a partir do repositório (por exemplo, do ZIP de entrega)
 ```
-harness new notas --lang java     # cria um projeto Java com tudo configurado
+
+## Utilização
+
+```sh
+harness new notas --lang java                 # cria um projeto Java configurado
 cd notas
-harness check                     # verifica o projeto dentro do contentor
-harness task "adiciona o cálculo da média"   # um agente faz a tarefa → check → PR para revisão
-harness doctor                    # diagnostica o ambiente e o projeto
+harness check                                 # verifica o projeto no contentor
+harness task "adiciona o cálculo da média"    # um agente faz a tarefa → check → PR
+harness doctor                                # diagnostica o ambiente e o projeto
 ```
 
-## O que um projeto gerado traz
-
-- **Ambiente isolado e reproduzível:** `Dockerfile` (Java 21 + ferramentas), `compose.yaml` e `.devcontainer/` — o mesmo ambiente no terminal, no editor, na CI e para o agente.
-- **Build e dependências:** Maven com Maven Wrapper (`mvnw`), versão fixa no projeto.
-- **Testes, cobertura e análise estática** *(ferramentas a decidir)*.
-- **Processo rastreável:** Git com GitHub Flow, Conventional Commits verificados por hook, SemVer, proteção da `main`.
-- **CI/CD:** GitHub Actions — verificação em cada PR e entrega contínua por tags.
-- **Apoio a agentes:** `AGENTS.md`, `CLAUDE.md`, comandos e skills em `.claude/`, saída `--json` em todos os comandos.
-- **`.harness.yaml`:** regista como o projeto foi criado e com que versão da harness.
-
-## Arquitetura (resumo)
-
-- Escrita em **Python**, com Click (linha de comandos), Pydantic (validação), Jinja2 (templates) e Rich (saída); gerida e instalada com **uv**.
-- Organizada em camadas: `cli` → `commands` → `services` (git, docker, agente, templates).
-- Cada linguagem suportada é um **pack** — uma pasta com `pack.yaml` + templates. Adicionar uma linguagem não exige alterar o núcleo. Pack principal: **Java (Maven)**; 2.º exemplo mínimo: Python.
-
-Detalhes em [`docs/explicacao/arquitetura.md`](docs/explicacao/arquitetura.md).
+Todos os comandos: [`docs/referencia/comandos.md`](docs/referencia/comandos.md).
 
 ## Documentação
 
-| Documento | Conteúdo |
-|---|---|
-| [`docs/explicacao/arquitetura.md`](docs/explicacao/arquitetura.md) | estrutura, comandos, fluxos, integração com agentes |
-| [`docs/referencia/harness-yaml.md`](docs/referencia/harness-yaml.md) | campos do `.harness.yaml` de cada projeto |
-| [`docs/referencia/projeto-gerado.md`](docs/referencia/projeto-gerado.md) | cada ficheiro do projeto gerado: origem, quem edita, se o agente pode alterar |
-| [`docs/explicacao/requisitos.md`](docs/explicacao/requisitos.md) | como cada requisito do enunciado é cumprido |
-| [`docs/explicacao/adr/`](docs/explicacao/adr/) | registo das decisões técnicas (contexto, alternativas, justificação) |
-| [`docs/explicacao/limitacoes.md`](docs/explicacao/limitacoes.md) | limitações conhecidas e assumidas |
-| [`docs/roadmap.md`](docs/roadmap.md) | decisões por tomar, checklist de entrega |
+A documentação segue o [Diátaxis](https://diataxis.fr/) — índice em [`docs/README.md`](docs/README.md):
 
-## Instalação e utilização
-
-*A preencher quando houver uma primeira versão (`v0.1.0`).* Requisitos previstos: Git, Docker e [uv](https://docs.astral.sh/uv/).
+- **Tutorial:** [primeiro projeto](docs/tutorial/README.md)
+- **Guias práticos:** [lista](docs/guias/README.md)
+- **Referência:** [comandos](docs/referencia/comandos.md), [`.harness.yaml`](docs/referencia/harness-yaml.md), [ficheiros gerados](docs/referencia/projeto-gerado.md)
+- **Explicação:** [arquitetura](docs/explicacao/arquitetura.md), [requisitos](docs/explicacao/requisitos.md), [limitações](docs/explicacao/limitacoes.md), [decisões (ADRs)](docs/explicacao/adr/README.md)
 
 ## Contribuir
 
-- GitHub Flow: branches curtas (`feat/`, `fix/`, `docs/`, `ci/`…) a partir da `main`; tudo entra por **pull request** com CI verde e revisão.
-- Mensagens de commit em [Conventional Commits](https://www.conventionalcommits.org/) (`feat: …`, `fix: …`, `docs: …`).
-- Decisões técnicas novas ou alteradas → nova ADR em `docs/explicacao/adr/`.
+- GitHub Flow: branches curtas (`feat/`, `fix/`, `docs/`, `ci/`…) a partir da `main`; o código entra por pull request com CI verde e revisão.
+- Mensagens de commit em [Conventional Commits](https://www.conventionalcommits.org/).
+- Decisões técnicas novas ou revistas → nova ADR em [`docs/explicacao/adr/`](docs/explicacao/adr/README.md), com o [template MADR](docs/explicacao/adr/template.md).
 
 ## Licença
 
-[Apache License 2.0](LICENSE). Quem redistribuir este software, alterado ou não, tem de manter o ficheiro [`NOTICE`](NOTICE) com a atribuição de autoria.
+[Apache License 2.0](LICENSE) © 2026 André Gonçalves e João Pires. Quem redistribuir este software, alterado ou não, tem de manter o ficheiro [`NOTICE`](NOTICE).
