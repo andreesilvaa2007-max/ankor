@@ -12,7 +12,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 23 Changelog → ADR-0026
 - [ ] 24 Regras de proteção da `main` e revisão de PRs — adiada
 - [x] 25 Templates de PR / issues → ADR-0027
-- [ ] 26 Licença
+- [x] 26 Licença → ADR-0028
 
 **Build e dependências (pack Java)**
 - [ ] 27 Estrutura do projeto Java gerado (nome de pacote, ficheiros de exemplo)
