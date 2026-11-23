@@ -45,7 +45,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 
 **Diagnóstico**
 - [x] 42 Verificações do `harness doctor` → ADR-0050
-- [ ] 43 Logs e modo `--verbose`
+- [x] 43 Logs e modo `--verbose` → ADR-0051
 - [ ] 44 Profiling sim/não
 
 **Agente**
