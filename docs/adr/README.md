@@ -41,3 +41,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0031](0031-atualizacao-de-dependencias.md) | 29 | Atualização de dependências | Proposta |
 | [0032](0032-politica-quando-uma-atualizacao-parte-o-projeto.md) | 29b | Política quando uma atualização parte o projeto | Proposta |
 | [0033](0033-framework-e-bibliotecas-de-teste-java.md) | 30 | Framework e bibliotecas de teste Java | Proposta |
+| [0034](0034-quem-escreve-os-testes.md) | 30b | Quem escreve os testes | Proposta |
