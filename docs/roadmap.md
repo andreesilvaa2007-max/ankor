@@ -29,7 +29,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 33 Testes da própria harness → ADR-0038
 
 **Análise estática e qualidade**
-- [ ] 34 Ferramentas Java
+- [x] 34 Ferramentas Java → ADR-0039
 - [ ] 35 Ferramentas Python da harness
 - [ ] 36 Hooks de pre-commit
 - [ ] 37 Ordem e comportamento do `harness check`
