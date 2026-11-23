@@ -43,3 +43,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0033](0033-framework-e-bibliotecas-de-teste-java.md) | 30 | Framework e bibliotecas de teste Java | Proposta |
 | [0034](0034-quem-escreve-os-testes.md) | 30b | Quem escreve os testes | Proposta |
 | [0035](0035-cobertura-de-testes.md) | 31 | Cobertura de testes | Proposta |
+| [0036](0036-definir-os-limiares-de-cobertura-ao-criar-o-projeto.md) | 31b | Definir os limiares de cobertura ao criar o projeto | Proposta |
