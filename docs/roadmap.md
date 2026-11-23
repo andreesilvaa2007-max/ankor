@@ -32,7 +32,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 34 Ferramentas Java → ADR-0039
 - [x] 34b Ferramentas de análise ativas por defeito e como se escolhem → ADR-0040
 - [x] 34c Conflitos entre ferramentas e combinações testadas no e2e → ADR-0041
-- [ ] 35 Ferramentas Python da harness
+- [x] 35 Ferramentas Python da harness → ADR-0042
 - [ ] 36 Hooks de pre-commit
 - [ ] 37 Ordem e comportamento do `harness check`
 
