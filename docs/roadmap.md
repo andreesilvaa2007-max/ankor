@@ -25,7 +25,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 30b Quem escreve os testes e proteção dos testes existentes → ADR-0034
 - [x] 31 Cobertura: ferramenta e limiar mínimo → ADR-0035
 - [x] 31b Como se definem os limiares de cobertura ao criar o projeto → ADR-0036
-- [ ] 32 Testes de mutação sim/não
+- [x] 32 Testes de mutação sim/não → ADR-0037
 - [ ] 33 Testes da própria harness
 
 **Análise estática e qualidade**
