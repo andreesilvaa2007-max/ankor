@@ -1,137 +1,156 @@
 # Arquitetura
 
-> Estado: desenho. Reflete as decisões registadas em [`adr/`](adr/). Partes ainda por decidir estão assinaladas e listadas em [`../roadmap.md`](../roadmap.md).
+> **Tipo:** explicação ([Diátaxis](https://diataxis.fr/)). Estrutura baseada nas secções relevantes do [arc42](https://arc42.org/).
+> **Estado:** desenho — reflete as decisões em [`adr/`](adr/README.md); a implementação ainda não começou.
 
-## Princípios
+## 1. Objetivos
 
-- **O LLM propõe, a harness verifica, o humano aprova.** Nada do que um agente produz entra na `main` sem verificações determinísticas (testes, análise estática, validação) e revisão humana.
-- **Uma só definição de "está bom":** `harness check`, igual para pessoa, hook, CI e agente, sempre dentro do contentor.
-- **A configuração vive no projeto:** `.harness.yaml`, `Dockerfile`, `compose.yaml`, `mvnw` ficam versionados no Git de cada projeto, em vez de escondidos no código da harness.
-- **Base determinística, LLM opcional:** os templates garantem uma base sempre igual; o LLM só entra em passos opcionais e verificados ([ADR-0012](adr/0012-papel-do-llm-na-criacao-de-projetos.md)).
+A harness cria e mantém projetos de software com práticas de engenharia já montadas e apoia agentes de IA a trabalhar dentro dessas regras.
 
-## Tecnologias
+**Requisitos principais** (do enunciado; detalhe em [`requisitos.md`](requisitos.md)): configuração de novos projetos; ambiente reproduzível e isolado; processo rastreável; build, testes e qualidade automatizados; CI/CD; análise estática e diagnóstico; documentação; apoio a um agente de desenvolvimento.
+
+**Objetivos de qualidade**
+
+| Prioridade | Objetivo | Significa |
+|---|---|---|
+| 1 | Verificabilidade | "está bom" é decidido por um comando determinístico, igual para pessoa, hook, CI e agente |
+| 2 | Reprodutibilidade | mesmo ambiente e mesmas versões em qualquer máquina |
+| 3 | Segurança do agente | o agente não publica nada sem verificação nem altera as regras que o avaliam |
+| 4 | Extensibilidade | novas linguagens e agentes por configuração, sem alterar o núcleo |
+
+**Partes interessadas:** quem cria e desenvolve projetos; agentes de IA; quem avalia o trabalho (docentes); quem desenvolve a harness.
+
+## 2. Contexto e âmbito
+
+```mermaid
+flowchart LR
+    P([Pessoa]) -->|harness new / check / task / doctor| H[Harness]
+    AG([Agente da pessoa]) -->|harness check / task| H
+    H -->|docker compose| D[(Contentor do projeto)]
+    D --> AI[Agente em modo headless]
+    D --> MV[Maven, JDK, ferramentas de análise]
+    H -->|git| G[(Repositório local)]
+    H -->|gh| GH[(GitHub: PRs, CI, Releases)]
+    MV -->|dependências| MC[(Maven Central)]
+    AI -->|API| LLM[(Fornecedor do modelo)]
+```
+
+**Dentro do âmbito:** gerar projetos a partir de packs; verificar projetos; orquestrar tarefas de agentes; diagnosticar o ambiente.
+**Fora do âmbito:** ser um agente; deployment para servidores (os projetos de terminal fazem entrega contínua de artefactos).
+
+## 3. Estratégia de solução
+
+**Princípios**
+
+- **O LLM propõe, a harness verifica, o humano aprova.** Nada do que um agente produz chega à `main` sem `harness check` e revisão humana.
+- **Uma só definição de "está bom":** `harness check`, sempre dentro do contentor.
+- **A configuração vive no projeto:** `.harness.yaml`, `Dockerfile`, `compose.yaml` e `mvnw` são versionados em cada projeto.
+- **Base determinística, LLM opcional:** templates garantem uma base sempre igual; o LLM só entra em passos opcionais e verificados.
+
+**Tecnologias**
 
 | Para quê | O quê | ADR |
 |---|---|---|
 | Linguagem da harness | Python (`>=3.12`; versão exata em `.python-version`) | [0004](adr/0004-linguagem-da-propria-harness.md), [0007](adr/0007-versao-de-python.md) |
-| Linha de comandos | Click | [0005](adr/0005-biblioteca-de-linha-de-comandos.md) |
-| Dependências / instalação | uv (`uv.lock`, `uv tool install`) | [0006](adr/0006-instalacao-e-gestao-de-dependencias.md), [0011](adr/0011-versoes-das-dependencias-para-utilizadores.md) |
-| Configuração dos packs | YAML (`yaml.safe_load`) validado com Pydantic | [0009](adr/0009-formato-da-configuracao-dos-packs.md), [0010](adr/0010-validacao-dos-packs.md) |
-| Templates | Jinja2 só em ficheiros `*.j2` | [0013](adr/0013-motor-de-templates.md) |
-| Perguntas / saída | `click.prompt` + Rich (✓/✗, tabelas) | [0015](adr/0015-perguntas-e-saida-no-terminal.md) |
-| Ambiente | Docker + Compose + devcontainer | [0017](adr/0017-ambiente-isolado.md), [0018](adr/0018-imagem-base.md), [0020](adr/0020-docker-compose.md) |
+| Linha de comandos | Click; perguntas com `click.prompt`; saída com Rich | [0005](adr/0005-biblioteca-de-linha-de-comandos.md), [0015](adr/0015-perguntas-e-saida-no-terminal.md) |
+| Dependências e instalação | uv (`uv.lock`, `uv tool install`) | [0006](adr/0006-instalacao-e-gestao-de-dependencias.md) |
+| Configuração | YAML validado com Pydantic; JSON Schema exportado | [0009](adr/0009-formato-da-configuracao-dos-packs.md), [0010](adr/0010-validacao-dos-packs.md), [0061](adr/0061-documentacao-dos-ficheiros-gerados.md) |
+| Templates | Jinja2 nos ficheiros `*.j2` | [0013](adr/0013-motor-de-templates.md) |
+| Ambiente | Docker + Compose + devcontainer | [0017](adr/0017-ambiente-isolado.md), [0020](adr/0020-docker-compose.md) |
+| CI/CD | GitHub Actions com workflows finos | [0045](adr/0045-plataforma-de-ci.md), [0046](adr/0046-workflows-e-jobs-da-ci.md) |
 
-## Estrutura do repositório (prevista)
+## 4. Vista de blocos
 
-```
-.
-├── pyproject.toml            # dependências (mínimos) e entry point `harness = "harness.cli:main"`
-├── uv.lock                   # versões exatas testadas
-├── .python-version
-├── src/harness/
-│   ├── cli.py                # Click: comandos e opções; só delega
-│   ├── commands/             # new.py, check.py, task.py, doctor.py, pack.py
-│   ├── services/             # git.py, docker.py, agent.py, templates.py, packs.py, output.py
-│   └── models/               # Pydantic: Pack (pack.yaml), ProjectConfig (.harness.yaml)
-├── packs/                    # um diretório por linguagem: só configuração + templates
-│   ├── java/
-│   │   ├── pack.yaml
-│   │   └── template/         # *.j2 preenchidos com Jinja2; restantes copiados
-│   └── python/               # 2.º exemplo mínimo
-├── tests/
-├── docs/
-├── AGENTS.md  CLAUDE.md      # instruções para agentes que desenvolvem a própria harness
-└── .github/workflows/
+```mermaid
+flowchart TB
+    CLI[cli.py<br/>Click: argumentos e opções] --> CMD
+    subgraph CMD[commands/]
+        NEW[new] & CHECK[check] & TASK[task] & DOC[doctor] & REG[regenerate]
+    end
+    CMD --> SVC
+    CMD --> MOD
+    subgraph SVC[services/ — únicos a falar com o exterior]
+        GIT[git] & DOCK[docker] & AGT[agent] & TPL[templates] & PK[packs] & OUT[output/logging]
+    end
+    subgraph MOD[models/ — Pydantic]
+        MP[Pack] & MC[ProjectConfig] & MA[AgentAdapter]
+    end
+    PK --> PACKS[(packs/&lt;lang&gt;/<br/>pack.yaml + template/)]
+    AGT --> AGENTS[(agents/&lt;nome&gt;.yaml)]
 ```
 
-Onde ficam os packs depois de instalada a harness: por decidir.
-
-### Camadas
-
-- **`cli`** — lê argumentos e chama o comando.
-- **`commands`** — lógica de cada comando, usando serviços.
-- **`services`** — o único sítio que fala com cada ferramenta externa (`git`, `docker compose`, agente, Jinja2). Permite testar os comandos com *mocks*.
-- **`models`** — formato validado dos ficheiros de configuração.
-- **`packs`** — fora do código Python; descobertos automaticamente. Adicionar uma linguagem = criar uma pasta com `pack.yaml` + templates ([ADR-0008](adr/0008-organizacao-do-codigo.md)).
-
-## Projeto gerado (pack Java)
-
-```
-notas/
-├── .harness.yaml             # pack, opções escolhidas, harness_version
-├── AGENTS.md                 # regras e comandos para qualquer agente
-├── CLAUDE.md                 # @AGENTS.md
-├── .claude/                  # comandos (/check, /task), skills, hooks
-├── Dockerfile                # eclipse-temurin:21-jdk + git + Node + Claude Code + utilizador não-root
-├── compose.yaml              # serviço app: pasta montada, cache Maven, limites
-├── .devcontainer/devcontainer.json
-├── pom.xml  mvnw  mvnw.cmd  .mvn/wrapper/
-├── src/main/java/…           # programa de terminal de exemplo
-├── src/test/java/…
-├── .pre-commit-config.yaml   # inclui verificação de Conventional Commits
-├── .github/workflows/        # CI e release
-├── README.md  .gitignore
-```
-
-Descrição de cada ficheiro (origem, quem edita, se o agente o pode alterar): [`referencia/projeto-gerado.md`](../referencia/projeto-gerado.md). Campos do `.harness.yaml`: [`referencia/harness-yaml.md`](../referencia/harness-yaml.md).
-
-## Comandos
-
-| Comando | O que faz |
+| Bloco | Responsabilidade |
 |---|---|
-| `harness new <nome> [--lang java] [--github] [--describe "…"] [--no-input] [--no-git] [--no-docker] [--skip-check]` | gera o projeto a partir do pack; pergunta o que faltar; grava `.harness.yaml`; git init + commit; hooks; docker build; GitHub opcional; `check` final |
-| `harness check [--json]` | verifica o projeto dentro do contentor (`docker compose run --rm app …`) |
-| `harness task "<descrição>" [--json]` | orquestra uma tarefa de um agente até um PR |
-| `harness doctor [--json]` | diagnostica o ambiente e o projeto (incl. diferença de versão da harness) |
-| `harness pack create <lang>` | *(extra)* o agente gera um rascunho de pack, validado e revisto por um humano |
+| `cli` | lê argumentos e chama o comando; não tem lógica |
+| `commands` | lógica de cada comando, usando serviços |
+| `services` | o único sítio que fala com cada ferramenta externa; substituível por mocks nos testes |
+| `models` | formato validado de `pack.yaml`, `.harness.yaml` e adaptadores de agentes |
+| `packs/` | uma pasta por linguagem (configuração + templates); descobertos automaticamente |
+| `agents/` | um adaptador por agente (comando headless, instalação, autenticação, permissões) |
 
-Todos os comandos têm saída para humanos (Rich) e `--json` para agentes e CI.
+Comandos e opções: [`../referencia/comandos.md`](../referencia/comandos.md). Ficheiros gerados: [`../referencia/projeto-gerado.md`](../referencia/projeto-gerado.md).
 
-### `harness new`
+## 5. Conceitos transversais
 
-```
-argumentos + perguntas ─▶ valida o pack (Pydantic)
-  ─▶ copia o template (Jinja2 nos *.j2) ─▶ grava .harness.yaml
-  ─▶ git init + commit "chore: projeto gerado pela harness vX.Y.Z"
-  ─▶ pre-commit install ─▶ docker build
-  ─▶ [--github] gh repo create + push + proteção da main
-  ─▶ harness check (linha de base verde)
-  ─▶ [--describe] harness task "<descrição>"
-  ─▶ mensagem final, incluindo "Agentes: leiam <projeto>/AGENTS.md"
-```
+### Fluxo do `harness new`
 
-Se um passo opcional falhar, a harness avisa e diz como fazer à mão; nunca apaga o projeto. O `check` final prova que o template e o ambiente funcionam e dá uma linha de base verde ([ADR-0016](adr/0016-passos-do-harness-new.md)).
-
-### `harness task`
-
-```
-pessoa (ou o seu agente, se HARNESS_TASK_DEPTH = 0)
- └─▶ harness task "adiciona média das notas"
-      ├─ cria a branch agent/<tarefa>
-      ├─ lança o agente no contentor (HARNESS_TASK_DEPTH=1)
-      │    └─ o agente lê AGENTS.md, edita, os hooks dão feedback, corre harness check
-      ├─ harness check ── falhou? ─▶ devolve os erros ao agente (limite de tentativas: por decidir)
-      ├─ commit(s) em Conventional Commits com trailers Harness-Task / Agent
-      └─ PR ─▶ CI ─▶ revisão humana ─▶ main
+```mermaid
+flowchart LR
+    A[argumentos + perguntas] --> B[valida pack] --> C[copia template<br/>Jinja2 nos *.j2] --> D[grava .harness.yaml]
+    D --> E[git init + commit] --> F[pre-commit install] --> G[docker build]
+    G --> H{--github?}
+    H -->|sim| I[gh repo create + push + proteção]
+    H -->|não| J
+    I --> J[harness check<br/>linha de base verde] --> K{--describe?}
+    K -->|sim| L[harness task]
 ```
 
-Um agente pode chamar `harness task` (delegar), mas o agente interno não pode delegar outra vez: profundidade máxima 1 ([ADR-0022](adr/0022-agente-a-chamar-harness-task.md)).
+Um passo opcional que falhe é reportado com a correção manual; o projeto nunca é apagado.
 
-## Integração com agentes
+### Fluxo do `harness task`
 
-| Ponto | O que o agente faz |
+```mermaid
+sequenceDiagram
+    participant P as Pessoa ou agente (profundidade 0)
+    participant H as Harness
+    participant A as Agente (contentor, profundidade 1)
+    P->>H: harness task "…" / --file / --issue
+    H->>H: branch agent/<tarefa>; permissões e hooks do agente
+    loop até max_attempts ou sem progresso
+        H->>A: pedido (template) ou erros (mesma sessão)
+        A->>A: edita; hook PostToolUse: check --fast
+        A->>H: Stop → harness check
+    end
+    H->>H: commits com trailers; registo em .harness/tasks/
+    alt pessoa presente
+        H->>P: diff + guardar / descartar / PR
+    else sem pessoa e com GitHub
+        H->>P: PR (rascunho se falhou)
+    else sem GitHub
+        H->>P: branch local + resumo
+    end
+```
+
+### Outros conceitos
+
+- **Configuração no projeto:** o `.harness.yaml` é a fonte de verdade de cada projeto (limiares de cobertura, perfil de análise, agente); os ficheiros gerados derivam dele e o `harness regenerate` mantém-nos coerentes.
+- **Extensibilidade por configuração:** linguagens (`packs/`) e agentes (`agents/`) acrescentam-se com YAML validado.
+- **Segurança do agente:** menor privilégio, sem push, sem acesso à memória pessoal, instruções e CI protegidas ([ADR-0057](adr/0057-permissoes-do-agente.md)).
+- **Diagnóstico:** `harness doctor`, logs por execução, `--verbose`/`--debug`, `--json` em todos os comandos.
+- **Versionamento e release:** SemVer; a tag é a única fonte da versão; changelog gerado; checksums e atestação quando público.
+
+## 6. Decisões
+
+Todas as decisões, com alternativas e prós e contras, estão em [`adr/`](adr/README.md) (formato MADR).
+
+## 7. Riscos e dívida técnica
+
+| Risco | Mitigação |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`), `.claude/` | lê as regras; usa `/check` e `/task` |
-| `--json` | lê resultados estruturados sem ambiguidade |
-| `harness task` | faz uma tarefa completa, verificada, até PR |
-| `harness new --describe` | cria o código inicial do domínio |
-| `harness pack create` | *(extra)* rascunho de pack para uma linguagem nova |
-| Servidor MCP | *(extra opcional)* ferramentas nativas para agentes |
+| Âmbito maior do que o esforço previsto | construção por camadas; extensões opcionais assinaladas |
+| Agente com isolamento fraco no devcontainer | permissões do agente; ver [`limitacoes.md`](limitacoes.md) |
+| LiquidJava incompatível com Java 21 | confirmar antes de implementar o perfil `rigoroso` |
+| Custo/limites do plano do agente em testes | agente simulado nos testes automáticos |
+| Dependências novas partirem a harness | CI semanal com versões mais recentes e mínimas |
 
-Um `CLAUDE.md` criado a meio de uma sessão não é garantidamente carregado pelo agente; por isso a saída do `harness new` indica explicitamente o `AGENTS.md` a ler ([ADR-0023](adr/0023-como-o-agente-conhece-e-usa-a-harness.md)).
-
-## Processo
-
-- **GitHub Flow** — `main` sempre funcional; branches curtas tipificadas; PR com CI verde + revisão ([ADR-0021](adr/0021-modelo-de-branches.md)).
-- **Conventional Commits** verificados por hook e na CI ([ADR-0024](adr/0024-mensagens-de-commit.md)).
-- **SemVer**, com a versão da harness gravada em cada projeto gerado ([ADR-0025](adr/0025-versionamento.md)).
+Limitações assumidas: [`limitacoes.md`](limitacoes.md).
