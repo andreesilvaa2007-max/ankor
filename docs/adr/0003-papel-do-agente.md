@@ -27,3 +27,7 @@ Mostra o ciclo inteiro (agente → verificação → revisão humana → CI). As
 ## Consequências
 
 Cada teste gasta uso do plano do Claude. O passo do agente não é reprodutível, e por isso é sempre verificado e revisto.
+
+## Notas
+
+- O fim da tarefa (PR, pergunta no terminal ou branch local) foi revisto na [ADR-0055](0055-limite-de-tentativas-e-fim-da-tarefa.md): sem repositório remoto não há PR.
