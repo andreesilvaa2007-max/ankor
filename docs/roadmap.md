@@ -37,7 +37,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 37 Ordem e comportamento do `harness check` → ADR-0044
 
 **CI/CD**
-- [ ] 38a Plataforma de CI
+- [x] 38a Plataforma de CI → ADR-0045
 - [ ] 38b Gatilhos, workflows e jobs da CI
 - [ ] 39 Cache na CI
 - [ ] 40 Release dos projetos gerados
