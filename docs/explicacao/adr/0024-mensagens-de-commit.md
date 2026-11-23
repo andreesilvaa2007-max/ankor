@@ -1,33 +1,71 @@
+---
+status: proposta
+date: 2026-11-23
+---
+
 # ADR-0024: Mensagens de commit
 
-- **Estado:** Proposta
-- **Data:** 2026-11-23
-- **Decisão do plano:** 21
+## Contexto e problema
 
-## Contexto
+As mensagens de commit são a parte mais visível da rastreabilidade, incluindo os commits do agente.
 
-É preciso decidir: mensagens de commit.
+## Fatores de decisão
+
+* histórico filtrável
+* ligação ao versionamento
+* identificar trabalho do agente
 
 ## Opções consideradas
 
-- livres
-- regras só documentadas
-- **Conventional Commits verificado**
-- + changelog/versão automáticos
-- **+ trailers do agente**
+* Livres
+* Regras documentadas
+* Conventional Commits verificado
+* + changelog e versão automáticos
+* + trailers do agente
 
-## Decisão
+## Resultado da decisão
+
+Opções escolhidas: «Conventional Commits verificado», «+ trailers do agente», porque dá um histórico filtrável e ligado ao SemVer e regista a responsabilidade pelo trabalho do agente.
 
 Conventional Commits (`feat`, `fix`, `docs`, `test`, `ci`, `refactor`, `chore`…), verificados por um hook `commit-msg` e na CI. Os commits do `harness task` levam `Harness-Task: <descrição>` e `Agent: <agente>`.
 
-## Justificação
+**Justificação.** Histórico filtrável e ligado ao SemVer. Fica rastreável o que foi feito por um agente e porquê ("o uso de IA não retira responsabilidade").
 
-Histórico filtrável e ligado ao SemVer. Fica rastreável o que foi feito por um agente e porquê ("o uso de IA não retira responsabilidade").
+### Consequências
 
-## Consequências
+* Bom, porque trailers `Harness-Task:` e `Agent:`
 
-—
+### Confirmação
 
-## Notas
+Hook `commit-msg` e verificação na CI.
 
-- Os trailers aplicam-se apenas aos commits feitos pelo `harness task`, não a commits feitos por pessoas.
+## Prós e contras das opções
+
+### Livres
+
+* Bom, porque sem esforço
+* Mau, porque histórico inútil
+
+### Regras documentadas
+
+* Bom, porque legível
+* Mau, porque sem verificação
+
+### Conventional Commits verificado (escolhida)
+
+* Bom, porque filtrável; liga ao SemVer
+* Mau, porque hook ocasionalmente incómodo
+
+### + changelog e versão automáticos
+
+* Bom, porque automação máxima
+* Mau, porque mais uma ferramenta (tratado depois)
+
+### + trailers do agente (escolhida)
+
+* Bom, porque rastreia o que foi feito por agentes e porquê
+
+## Mais informação
+
+* Decisão n.º 21 do plano de decisões ([roadmap](../../roadmap.md)).
+* Os trailers aplicam-se apenas aos commits feitos pelo `harness task`.
