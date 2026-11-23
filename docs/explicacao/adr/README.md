@@ -1,10 +1,11 @@
-# Architecture Decision Records (ADRs)
+# Registos de decisões (ADRs)
 
-Cada decisão técnica relevante fica registada num ficheiro próprio: o contexto, as opções consideradas, a decisão, a justificação e as consequências.
+Cada decisão técnica relevante fica registada num ficheiro próprio, no formato **[MADR](https://adr.github.io/madr/)** (*Markdown Any Decision Records*), com as secções traduzidas: contexto e problema, fatores de decisão, opções consideradas, resultado, consequências, confirmação e prós e contras de cada opção.
 
-- **Estados:** `Proposta` → `Aceite` (após revisão por PR) → `Substituída por ADR-XXXX` (se for revista mais tarde; o ficheiro antigo não se apaga).
-- **Nova ADR:** copiar o formato de uma existente, com o número seguinte.
-- A coluna "Decisão do plano" refere a numeração de [`../roadmap.md`](../../roadmap.md).
+- **Template:** [`template.md`](template.md).
+- **Estados:** `proposta` → `aceite` (após revisão) → `obsoleta` ou `substituída por ADR-XXXX`. As ADRs não se apagam: uma decisão revista dá origem a uma ADR nova que a substitui.
+- **Nova ADR:** copiar o template, com o número seguinte.
+- A coluna "Decisão do plano" refere a numeração de [`../../roadmap.md`](../../roadmap.md).
 
 | ADR | Decisão do plano | Título | Estado |
 |---|---|---|---|
