@@ -30,6 +30,8 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 
 **Análise estática e qualidade**
 - [x] 34 Ferramentas Java → ADR-0039
+- [ ] 34b Ferramentas de análise ativas por defeito e como se escolhem
+- [ ] 34c Conflitos entre ferramentas e combinações testadas no e2e
 - [ ] 35 Ferramentas Python da harness
 - [ ] 36 Hooks de pre-commit
 - [ ] 37 Ordem e comportamento do `harness check`
