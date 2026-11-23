@@ -37,3 +37,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0027](0027-templates-de-pr-e-issues.md) | 25 | Templates de PR e issues | Proposta |
 | [0028](0028-licenca-e-visibilidade.md) | 26 | Licença e visibilidade | Proposta |
 | [0029](0029-estrutura-do-projeto-java-gerado.md) | 27 | Estrutura do projeto Java gerado | Proposta |
+| [0030](0030-formato-do-artefacto-java.md) | 28 | Formato do artefacto Java | Proposta |
