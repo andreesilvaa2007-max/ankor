@@ -65,3 +65,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0055](0055-limite-de-tentativas-e-fim-da-tarefa.md) | 47 | Limite de tentativas e fim da tarefa | Proposta |
 | [0056](0056-credenciais-do-agente-no-contentor.md) | 48 | Credenciais do agente no contentor | Proposta |
 | [0057](0057-permissoes-do-agente.md) | 49 | Permissões do agente | Proposta |
+| [0058](0058-hooks-do-claude-code.md) | 50 | Hooks do Claude Code | Proposta |
