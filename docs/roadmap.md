@@ -72,7 +72,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [ ] 59 Língua do código, docs e mensagens
 - [x] 60a Documentação dos ficheiros gerados (na harness) → ADR-0061
 - [x] 60b Template das ADRs → ADR-0062
-- [ ] 60c Template do README
+- [x] 60c Template do README → ADR-0063
 - [ ] 60d Documentação geral e arquitetura
 - [ ] 60e Publicar a documentação como site (ex.: MkDocs) ou só Markdown no repo
 - [ ] 61 Nome da ferramenta
