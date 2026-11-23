@@ -56,7 +56,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 48 Credenciais do agente no contentor → ADR-0056
 - [x] 49 Permissões do agente → ADR-0057
 - [x] 50 Hooks do Claude Code → ADR-0058
-- [ ] 51 Conteúdo do `AGENTS.md`
+- [x] 51 Conteúdo do `AGENTS.md` → ADR-0059
 - [ ] 52 Registos das tarefas do agente
 - [ ] 53 Limites de tempo/custo por tarefa
 
