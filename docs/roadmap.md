@@ -21,7 +21,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 29b Política quando uma atualização de dependência parte o projeto → ADR-0032
 
 **Testes**
-- [ ] 30 Framework e bibliotecas de teste Java
+- [x] 30 Framework e bibliotecas de teste Java → ADR-0033
 - [ ] 31 Cobertura: ferramenta e limiar mínimo
 - [ ] 32 Testes de mutação sim/não
 - [ ] 33 Testes da própria harness
