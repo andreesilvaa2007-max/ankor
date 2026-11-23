@@ -34,7 +34,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 34c Conflitos entre ferramentas e combinações testadas no e2e → ADR-0041
 - [x] 35 Ferramentas Python da harness → ADR-0042
 - [x] 36 Hooks de pre-commit → ADR-0043
-- [ ] 37 Ordem e comportamento do `harness check`
+- [x] 37 Ordem e comportamento do `harness check` → ADR-0044
 
 **CI/CD**
 - [ ] 38 Gatilhos e jobs da CI
