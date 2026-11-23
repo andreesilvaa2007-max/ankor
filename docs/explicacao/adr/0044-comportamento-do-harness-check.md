@@ -1,22 +1,30 @@
+---
+status: proposta
+date: 2026-11-24
+---
+
 # ADR-0044: Comportamento do harness check
 
-- **Estado:** Proposta
-- **Data:** 2026-11-23
-- **Decisão do plano:** 37
+## Contexto e problema
 
-## Contexto
+O `check` tem passos com dependências; o agente corrige com base nos erros de cada execução.
 
-O `harness check` executa vários passos (formatação, análise estática, compilação, testes, cobertura). Alguns dependem de outros: os testes precisam do código compilado e a cobertura precisa dos testes. O agente corrige com base nos erros de cada execução, por isso importa quantos erros reais vê de cada vez.
+## Fatores de decisão
+
+* todos os erros reais de uma vez
+* um comando para todos os usos
 
 ## Opções consideradas
 
-- parar no primeiro erro
-- correr tudo e mostrar todos os erros
-- parar no primeiro erro, ordenando do mais barato para o mais caro
-- **correr os passos independentes e saltar os que dependem de um passo falhado**
-- **o anterior + modos `--fast`, `--step` e saída `--json`**
+* Parar no primeiro erro
+* Correr tudo
+* Parar no primeiro, ordenado por custo
+* Independentes correm, dependentes saltados
+* O anterior + `--fast`, `--step`, `--json`
 
-## Decisão
+## Resultado da decisão
+
+Opção escolhida: «O anterior + `--fast`, `--step`, `--json`», porque reduz as tentativas do agente e serve todos os usos.
 
 - Todos os passos cujas dependências passaram são executados; um passo cuja dependência falhou fica com estado `saltado`, não `falhou`.
 - Cada pack declara no `pack.yaml` os passos, as dependências entre eles e se são rápidos.
@@ -34,10 +42,46 @@ O `harness check` executa vários passos (formatação, análise estática, comp
 – cobertura: saltado (depende dos testes)
 ```
 
-## Justificação
+**Justificação.** Mostra todos os erros reais numa execução, sem falhas em cascata, o que reduz o número de tentativas do agente. O mesmo comando serve pessoas, hooks, CI e agente. A duração por passo apoia o diagnóstico.
 
-Mostra todos os erros reais numa execução, sem falhas em cascata, o que reduz o número de tentativas do agente. O mesmo comando serve pessoas, hooks, CI e agente. A duração por passo apoia o diagnóstico.
+### Consequências
 
-## Consequências
+* Bom, porque duração por passo
+* Mau, porque dependências corretas em cada `pack.yaml`
 
 Mais modos para implementar e testar. As dependências declaradas em cada `pack.yaml` têm de estar corretas.
+
+### Confirmação
+
+Testes com passos simulados a falhar.
+
+## Prós e contras das opções
+
+### Parar no primeiro erro
+
+* Bom, porque falha depressa
+* Mau, porque várias tentativas para erros independentes
+
+### Correr tudo
+
+* Bom, porque quadro completo
+* Mau, porque erros em cascata
+
+### Parar no primeiro, ordenado por custo
+
+* Bom, porque erros triviais em segundos
+* Mau, porque um erro de cada vez
+
+### Independentes correm, dependentes saltados
+
+* Bom, porque todos os erros reais
+* Mau, porque dependências declaradas
+
+### O anterior + `--fast`, `--step`, `--json` (escolhida)
+
+* Bom, porque serve pessoa, hook, CI e agente
+* Mau, porque mais modos a testar
+
+## Mais informação
+
+* Decisão n.º 37 do plano de decisões ([roadmap](../../roadmap.md)).
