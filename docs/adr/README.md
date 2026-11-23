@@ -39,3 +39,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0029](0029-estrutura-do-projeto-java-gerado.md) | 27 | Estrutura do projeto Java gerado | Proposta |
 | [0030](0030-formato-do-artefacto-java.md) | 28 | Formato do artefacto Java | Proposta |
 | [0031](0031-atualizacao-de-dependencias.md) | 29 | Atualização de dependências | Proposta |
+| [0032](0032-politica-quando-uma-atualizacao-parte-o-projeto.md) | 29b | Política quando uma atualização parte o projeto | Proposta |
