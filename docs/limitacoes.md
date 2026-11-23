@@ -40,3 +40,7 @@ Um agente pode "resolver" um teste que falha apagando-o ou enfraquecendo-o, e o 
 A qualidade dos testes só é medida pela cobertura, que não deteta testes sem verificações ([ADR-0037](adr/0037-testes-de-mutacao.md)).
 
 **Próximo passo:** PIT incremental na CI dos PRs, com limiar configurável no `.harness.yaml`.
+
+## Agentes não testados
+
+Só o Claude Code é testado. Os adaptadores de Codex e OpenCode são exemplos e podem não funcionar ([ADR-0053](adr/0053-agentes-suportados.md)).
