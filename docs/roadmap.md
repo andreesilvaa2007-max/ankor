@@ -41,7 +41,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 38b Gatilhos, workflows e jobs da CI → ADR-0046
 - [x] 39 Cache na CI → ADR-0047
 - [x] 40 Release dos projetos gerados → ADR-0048
-- [ ] 41 Release/distribuição da harness
+- [x] 41 Release/distribuição da harness → ADR-0049
 
 **Diagnóstico**
 - [ ] 42 Verificações do `harness doctor`
