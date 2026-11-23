@@ -4,7 +4,7 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 
 - **Estados:** `Proposta` → `Aceite` (após revisão por PR) → `Substituída por ADR-XXXX` (se for revista mais tarde; o ficheiro antigo não se apaga).
 - **Nova ADR:** copiar o formato de uma existente, com o número seguinte.
-- A coluna "Decisão do plano" refere a numeração de [`../roadmap.md`](../roadmap.md).
+- A coluna "Decisão do plano" refere a numeração de [`../roadmap.md`](../../roadmap.md).
 
 | ADR | Decisão do plano | Título | Estado |
 |---|---|---|---|
