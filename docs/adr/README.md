@@ -63,3 +63,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0053](0053-agentes-suportados.md) | 45 | Agentes suportados | Proposta |
 | [0054](0054-modo-headless-e-como-se-passa-a-tarefa.md) | 46 | Modo headless e como se passa a tarefa | Proposta |
 | [0055](0055-limite-de-tentativas-e-fim-da-tarefa.md) | 47 | Limite de tentativas e fim da tarefa | Proposta |
+| [0056](0056-credenciais-do-agente-no-contentor.md) | 48 | Credenciais do agente no contentor | Proposta |
