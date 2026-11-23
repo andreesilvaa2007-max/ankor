@@ -71,3 +71,4 @@ Cada decisão técnica relevante fica registada num ficheiro próprio: o context
 | [0061](0061-documentacao-dos-ficheiros-gerados.md) | 60a | Documentação dos ficheiros gerados | Proposta |
 | [0062](0062-template-das-adrs.md) | 60b | Template das ADRs | Proposta |
 | [0063](0063-template-do-readme.md) | 60c | Template do README | Proposta |
+| [0064](0064-documentacao-geral-e-arquitetura.md) | 60d | Documentação geral e arquitetura | Proposta |
