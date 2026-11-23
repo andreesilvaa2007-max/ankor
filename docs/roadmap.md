@@ -38,7 +38,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 
 **CI/CD**
 - [x] 38a Plataforma de CI → ADR-0045
-- [ ] 38b Gatilhos, workflows e jobs da CI
+- [x] 38b Gatilhos, workflows e jobs da CI → ADR-0046
 - [ ] 39 Cache na CI
 - [ ] 40 Release dos projetos gerados
 - [ ] 41 Release/distribuição da harness
