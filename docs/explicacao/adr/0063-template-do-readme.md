@@ -1,29 +1,70 @@
+---
+status: proposta
+date: 2026-11-24
+---
+
 # ADR-0063: Template do README
 
-- **Estado:** Proposta
-- **Data:** 2026-11-23
-- **Decisão do plano:** 60c
+## Contexto e problema
 
-## Contexto
+Há formatos padronizados de README: Standard Readme, makeareadme e The Good Docs Project.
 
-O README é o primeiro documento que alguém lê. Existem formatos padronizados: a especificação Standard Readme (secções obrigatórias numa ordem fixa), o guia makeareadme.com e os templates do The Good Docs Project.
+## Fatores de decisão
+
+* estrutura previsível
+* coerência harness/projetos
 
 ## Opções consideradas
 
-- formato livre
-- Standard Readme
-- template do makeareadme
-- template do The Good Docs Project
-- **Standard Readme na harness e versão simplificada nos projetos gerados**
+* Formato livre
+* Standard Readme
+* makeareadme
+* Good Docs
+* Standard Readme + versão simplificada nos projetos
 
-## Decisão
+## Resultado da decisão
+
+Opção escolhida: «Standard Readme + versão simplificada nos projetos», porque estrutura reconhecida e igual entre harness e projetos.
 
 O README deste repositório segue a especificação Standard Readme. O template do README dos projetos gerados usa uma versão simplificada da mesma estrutura.
 
-## Justificação
+**Justificação.** Uma estrutura reconhecida e previsível facilita a leitura. A harness e os projetos que gera seguem a mesma organização.
 
-Uma estrutura reconhecida e previsível facilita a leitura. A harness e os projetos que gera seguem a mesma organização.
+### Consequências
 
-## Consequências
 
 O README atual tem de ser reescrito.
+
+### Confirmação
+
+README segue as secções da especificação.
+
+## Prós e contras das opções
+
+### Formato livre
+
+* Bom, porque sem trabalho
+* Mau, porque imprevisível
+
+### Standard Readme
+
+* Bom, porque especificação com ordem fixa
+
+### makeareadme
+
+* Bom, porque amigável
+* Mau, porque menos formal
+
+### Good Docs
+
+* Bom, porque alinhado com Diátaxis
+* Mau, porque menos conhecido
+
+### Standard Readme + versão simplificada nos projetos (escolhida)
+
+* Bom, porque coerente
+* Mau, porque reescrever o README
+
+## Mais informação
+
+* Decisão n.º 60c do plano de decisões ([roadmap](../../roadmap.md)).
