@@ -57,7 +57,7 @@ A numeração continua a do plano e vai para a coluna "Decisão do plano" das AD
 - [x] 49 Permissões do agente → ADR-0057
 - [x] 50 Hooks do Claude Code → ADR-0058
 - [x] 51 Conteúdo do `AGENTS.md` → ADR-0059
-- [ ] 52 Registos das tarefas do agente
+- [x] 52 Registos das tarefas do agente → ADR-0060
 - [ ] 53 Limites de tempo/custo por tarefa
 
 **Pack Python e extensões**
