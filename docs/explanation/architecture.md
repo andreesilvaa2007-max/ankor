@@ -75,8 +75,8 @@ flowchart TB
     subgraph MOD[models/ — Pydantic]
         MP[Pack] & MC[ProjectConfig] & MA[AgentAdapter]
     end
-    PK --> PACKS[(packs/&lt;language&gt;/<br/>pack.yaml + template/)]
-    AGT --> AGENTS[(agents/&lt;name&gt;.yaml)]
+    PK --> PACKS[(src/harness/packs/&lt;language&gt;/<br/>pack.yaml + template/)]
+    AGT --> AGENTS[(src/harness/agents/&lt;name&gt;.yaml)]
 ```
 
 | Block | Responsibility |
@@ -85,8 +85,8 @@ flowchart TB
 | `commands` | logic of each command, using services |
 | `services` | the only place that talks to each external tool; replaced by mocks in tests |
 | `models` | validated formats of `pack.yaml`, `.harness.yaml` and agent adapters |
-| `packs/` | one folder per language (configuration and templates), discovered automatically |
-| `agents/` | one adapter per agent (headless command, installation, authentication, permissions) |
+| `src/harness/packs/` | one folder per language (configuration and templates, no code), shipped as package data and discovered automatically ([ADR-0073](adr/0073-location-of-packs-in-the-installed-harness.md)) |
+| `src/harness/agents/` | one adapter per agent (headless command, installation, authentication, permissions) |
 
 Commands and options: [`../reference/commands.md`](../reference/commands.md). Generated files: [`../reference/generated-project.md`](../reference/generated-project.md).
 
