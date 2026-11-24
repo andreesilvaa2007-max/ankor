@@ -7,7 +7,7 @@ date: 2026-11-24
 
 ## Context and problem statement
 
-`harness task` launches agents in headless mode; each agent has its own command.
+`ankor task` launches agents in headless mode; each agent has its own command.
 
 ## Decision drivers
 
@@ -26,7 +26,7 @@ date: 2026-11-24
 
 Chosen option: "Adapters in `agents/<name>.yaml`; Claude Code tested", because it reuses the pack architecture and is honest about what has been tested.
 
-Each agent is described in `agents/<name>.yaml` (installation, headless command template, installation check, output format, supported authentication, permissions), validated with Pydantic and discovered automatically. Claude Code is implemented and tested; Codex and OpenCode ship as untested examples. `harness task --agent <name>` selects the adapter.
+Each agent is described in `agents/<name>.yaml` (installation, headless command template, installation check, output format, supported authentication, permissions), validated with Pydantic and discovered automatically. Claude Code is implemented and tested; Codex and OpenCode ship as untested examples. `ankor task --agent <name>` selects the adapter.
 
 ### Consequences
 
