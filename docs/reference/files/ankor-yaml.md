@@ -1,4 +1,4 @@
-# `.harness.yaml`
+# `.ankor.yaml`
 
 > **Status:** specification. The example is illustrative.
 
@@ -13,8 +13,8 @@ Records how the project was created (harness version, pack, choices) and configu
 ## Example
 
 ```yaml
-# yaml-language-server: $schema=https://…/harness-yaml.schema.json
-harness_version: 0.3.0
+# yaml-language-server: $schema=https://…/ankor-yaml.schema.json
+ankor_version: 0.3.0
 pack: java
 analysis:
   profile: recommended
@@ -26,13 +26,13 @@ coverage:
 ## Ownership
 
 - **Edited after generation by:** The team (editable fields are listed in the format reference).
-- **May the `harness task` agent change it?** No.
+- **May the `ankor task` agent change it?** No.
 
 ## Notes
 
-Full field reference: [`../harness-yaml.md`](../harness-yaml.md).
+Full field reference: [`../ankor-yaml.md`](../ankor-yaml.md).
 
 ## See also
 
-- [ADR-0014](../../explanation/adr/0014-interaction-model-of-harness-new.md)
+- [ADR-0014](../../explanation/adr/0014-interaction-model-of-ankor-new.md)
 - [Overview of generated files](../generated-project.md)
