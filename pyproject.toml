@@ -56,6 +56,12 @@ check_untyped_defs = true
 warn_unused_ignores = true
 warn_return_any = true
 
+[tool.pyright]
+# Tell the language server (and the pyright-lsp plugin) to use the project's
+# virtual environment, so it finds the installed dependencies and the package.
+venvPath = "."
+venv = ".venv"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
