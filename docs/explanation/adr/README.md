@@ -79,3 +79,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0068](0068-time-and-cost-limits-per-task.md) | 53 | Time and cost limits per task | Proposed |
 | [0069](0069-minimal-content-of-the-python-pack.md) | 54 | Minimal content of the Python pack | Proposed |
 | [0070](0070-user-pack-directory.md) | 55 | User pack directory | Proposed |
+| [0071](0071-adopting-existing-projects-with-harness-init.md) | 56 | Adopting existing projects with harness init | Proposed |
