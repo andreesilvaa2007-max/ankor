@@ -14,12 +14,15 @@ How a command reaches this file:
    subcommand was requested, converts the options and calls the matching function.
 """
 
+import sys
+
 import click
 
 from ankor import __version__
 
 # Imported under another name so it does not clash with the `run` function below:
 # `run` is the terminal-facing function, `run_command.run` does the actual work.
+from ankor.commands import new as new_command
 from ankor.commands import run as run_command
 from ankor.errors import AnkorError
 from ankor.options import GlobalOptions, common_options
@@ -33,6 +36,78 @@ from ankor.options import GlobalOptions, common_options
 @click.version_option(__version__, "--version", "-V", prog_name="ankor")
 def cli() -> None:
     """Create and verify software projects, and orchestrate coding agents."""
+
+
+def split_tools(
+    context: click.Context, parameter: click.Parameter, value: str | None
+) -> tuple[str, ...] | None:
+    """Click callback: turn ``--analysis "a, b"`` into ``("a", "b")``."""
+    if value is None:
+        return None
+    return tuple(tool.strip() for tool in value.split(",") if tool.strip())
+
+
+@cli.command()
+@common_options
+@click.argument("name")
+@click.option("--lang", help="Language pack, for example java.")
+@click.option("--package", help="Java package (default derived from NAME).")
+@click.option(
+    "--license",
+    "license_",  # `license` is a Python built-in, so the parameter gets another name
+    type=click.Choice(["mit", "apache-2.0", "gpl-3.0", "none"]),
+    help="Project licence (default: none).",
+)
+@click.option("--analysis-profile", help="Static analysis profile: basic, recommended or strict.")
+@click.option(
+    "--analysis",
+    "analysis_tools",
+    callback=split_tools,
+    help="Comma-separated analysis tools, instead of a profile.",
+)
+# `IntRange` rejects values outside 0-100 before the command runs.
+@click.option("--coverage-lines", type=click.IntRange(0, 100), help="Minimum line coverage (%).")
+@click.option(
+    "--coverage-branches", type=click.IntRange(0, 100), help="Minimum branch coverage (%)."
+)
+@click.option("--no-input", is_flag=True, help="Never ask; use defaults for missing values.")
+@click.option("--no-git", is_flag=True, help="Do not create a Git repository.")
+def new(
+    json_output: bool,
+    verbose: bool,
+    debug: bool,
+    name: str,
+    lang: str | None,
+    package: str | None,
+    license_: str | None,
+    analysis_profile: str | None,
+    analysis_tools: tuple[str, ...] | None,
+    coverage_lines: int | None,
+    coverage_branches: int | None,
+    no_input: bool,
+    no_git: bool,
+) -> None:
+    """Create a new project called NAME in the current folder.
+
+    Missing values are asked for, unless --no-input is given, for example:
+
+        ankor new notas --lang java --no-input
+    """
+    options = GlobalOptions(json_output=json_output, verbose=verbose, debug=debug)
+    request = new_command.NewRequest(
+        name=name,
+        lang=lang,
+        package=package,
+        license=license_,
+        analysis_profile=analysis_profile,
+        analysis_tools=analysis_tools,
+        coverage_lines=coverage_lines,
+        coverage_branches=coverage_branches,
+        # Without a terminal (CI, an agent) nobody can answer, so never ask.
+        no_input=no_input or not sys.stdin.isatty(),
+        no_git=no_git,
+    )
+    raise SystemExit(new_command.run(options, request))
 
 
 # `@cli.command` registers `run` as a subcommand of the `cli` group.

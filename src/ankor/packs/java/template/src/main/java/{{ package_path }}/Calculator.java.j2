@@ -1,0 +1,27 @@
+package {{ project.package }};
+
+import java.util.List;
+
+/** Calculations on lists of numbers. Contains the logic; {@link Main} handles input and output. */
+public final class Calculator {
+
+  private Calculator() {}
+
+  /**
+   * Returns the arithmetic mean of the given values.
+   *
+   * @param values the numbers to average; must not be empty
+   * @return the sum of the values divided by their count
+   * @throws IllegalArgumentException if {@code values} is empty
+   */
+  public static double average(List<Double> values) {
+    if (values.isEmpty()) {
+      throw new IllegalArgumentException("at least one value is required");
+    }
+    double sum = 0;
+    for (double value : values) {
+      sum += value;
+    }
+    return sum / values.size();
+  }
+}

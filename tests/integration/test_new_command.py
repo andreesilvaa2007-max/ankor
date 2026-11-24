@@ -1,0 +1,102 @@
+"""Integration tests for ``ankor new``: the real Java pack, real files, real Git."""
+
+import json
+from pathlib import Path
+
+import pytest
+from click.testing import CliRunner
+
+from ankor.cli import cli
+from ankor.models.project_config import ProjectConfig
+from ankor.services.config_files import load_yaml_model
+from ankor.services.git import git
+
+
+def run_new(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *args: str) -> tuple[int, str]:
+    """Run ``ankor new`` inside ``tmp_path``; return the exit code and output."""
+    monkeypatch.chdir(tmp_path)  # the project is created in the current folder
+    result = CliRunner().invoke(cli, ["new", *args])
+    return result.exit_code, result.output
+
+
+def test_creates_a_java_project_with_a_first_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    code, output = run_new(
+        tmp_path, monkeypatch, "notas", "--no-input", "--package", "pt.ulisboa.notas"
+    )
+
+    project = tmp_path / "notas"
+    assert code == 0, output
+    assert "✓ files" in output
+    assert "✓ git" in output
+    for relative in [
+        ".ankor.yaml",
+        ".gitignore",
+        "README.md",
+        "pom.xml",
+        "src/main/java/pt/ulisboa/notas/Main.java",
+        "src/main/java/pt/ulisboa/notas/Calculator.java",
+        "src/test/java/pt/ulisboa/notas/CalculatorTest.java",
+        "src/test/java/pt/ulisboa/notas/MainTest.java",
+    ]:
+        assert (project / relative).is_file(), relative
+
+    # Templates were rendered with the chosen values.
+    assert (
+        "package pt.ulisboa.notas;"
+        in (project / "src/main/java/pt/ulisboa/notas/Main.java").read_text()
+    )
+    assert "<artifactId>notas</artifactId>" in (project / "pom.xml").read_text()
+
+    # `.ankor.yaml` is valid and records the choices.
+    config = load_yaml_model(project / ".ankor.yaml", ProjectConfig)
+    assert config.project.package == "pt.ulisboa.notas"
+
+    # Everything is committed on main.
+    assert git(project, "status", "--porcelain").stdout == ""
+    assert git(project, "log", "--format=%s").stdout.startswith("chore: create notas with Ankor")
+
+
+def test_no_git_creates_only_the_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--no-input", "--no-git")
+
+    assert code == 0, output
+    assert "- git  --no-git" in output
+    assert not (tmp_path / "notas" / ".git").exists()
+
+
+def test_json_output_is_one_document(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--no-input", "--json")
+
+    document = json.loads(output)
+    assert code == 0
+    assert document["ok"] is True
+    assert [step["name"] for step in document["steps"]] == ["files", "git"]
+    assert document["result"]["pack"] == "java"
+
+
+def test_an_existing_non_empty_folder_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    (tmp_path / "notas").mkdir()
+    (tmp_path / "notas" / "mine.txt").write_text("keep me", encoding="utf-8")
+
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--no-input")
+
+    assert code == 1
+    assert "already exists" in output
+    assert (tmp_path / "notas" / "mine.txt").read_text() == "keep me"
+
+
+def test_out_of_range_coverage_is_rejected_by_the_cli(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--coverage-lines", "120")
+
+    assert code == 2  # Click's exit code for invalid usage
+    assert "120" in output
