@@ -1,0 +1,52 @@
+# The Java language pack (ADR-0008, ADR-0009): a Java 21 command-line program
+# built with Maven. The format of this file is the `Pack` model in
+# src/ankor/models/pack.py; `ankor new` validates it before using it.
+name: java
+description: Java 21 command-line program built with Maven
+uses_package: true
+
+# Default thresholds offered by `ankor new` (ADR-0035, ADR-0036).
+coverage:
+  lines: 80
+  branches: 70
+
+# Static analysis tools and profiles (ADR-0039, ADR-0040, ADR-0041):
+#   spotless   formatting (the only tool that owns formatting)
+#   nullaway   Error Prone with NullAway, run by the compiler
+#   checkstyle naming, imports, method length, Javadoc (no formatting rules)
+#   spotbugs   bug patterns in the compiled classes
+#   checker    Checker Framework checkers other than nullness
+#   liquidjava refinement types
+analysis:
+  tools: [spotless, nullaway, checkstyle, spotbugs, checker, liquidjava]
+  profiles:
+    basic: [spotless, nullaway]
+    recommended: [spotless, nullaway, checkstyle, spotbugs]
+    strict: [spotless, nullaway, checkstyle, spotbugs, checker, liquidjava]
+  default_profile: recommended
+
+# Steps of `ankor check`, run inside the project container (ADR-0044). A step
+# with `tool` only runs when that tool is enabled in `.ankor.yaml`; a step whose
+# `needs` failed is reported as skipped. Error Prone, NullAway, the Checker
+# Framework and LiquidJava run as compiler plugins, so they are part of `compile`.
+steps:
+  - name: format
+    command: ["./mvnw", "--quiet", "spotless:check"]
+    fast: true
+    tool: spotless
+  - name: checkstyle
+    command: ["./mvnw", "--quiet", "checkstyle:check"]
+    fast: true
+    tool: checkstyle
+  - name: compile
+    command: ["./mvnw", "--quiet", "compile"]
+  - name: tests
+    command: ["./mvnw", "--quiet", "test"]
+    needs: [compile]
+  - name: coverage
+    command: ["./mvnw", "--quiet", "jacoco:report", "jacoco:check"]
+    needs: [tests]
+  - name: spotbugs
+    command: ["./mvnw", "--quiet", "spotbugs:check"]
+    needs: [compile]
+    tool: spotbugs
