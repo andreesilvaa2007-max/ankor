@@ -27,11 +27,11 @@ Beyond the commands already decided, small commands are common in tools of this 
 
 Chosen option: "`--version`, `shell` and `run`", because it covers everyday use with little effort; `clean` is deferred because deleting resources needs extra care.
 
-`harness --version` prints the harness version. `harness shell` opens a shell in the project container. `harness run -- <args>` builds and runs the project's program in the container, using the run command declared in `pack.yaml` (so the Python pack supports it too). As an optional extension, `harness clean` removes stopped containers, cache volumes and old logs; it always asks for confirmation and never removes the agent credentials volume without an explicit, separate confirmation.
+`ankor --version` prints the harness version. `ankor shell` opens a shell in the project container. `ankor run -- <args>` builds and runs the project's program in the container, using the run command declared in `pack.yaml` (so the Python pack supports it too). As an optional extension, `ankor clean` removes stopped containers, cache volumes and old logs; it always asks for confirmation and never removes the agent credentials volume without an explicit, separate confirmation.
 
 ### Consequences
 
-* Good, because simple demonstration: `harness run -- 12 15 18`
+* Good, because simple demonstration: `ankor run -- 12 15 18`
 
 ### Confirmation
 
