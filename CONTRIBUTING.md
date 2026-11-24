@@ -10,6 +10,7 @@ Requirements: Git, [uv](https://docs.astral.sh/uv/) and Docker.
 git clone <repository-url>
 cd ankor
 uv sync                  # creates .venv with the exact versions from uv.lock
+uv run pre-commit install   # installs the Git hooks (see below)
 ```
 
 - The Python version used for development and CI is pinned in `.python-version`; uv installs it automatically ([ADR-0007](docs/explanation/adr/0007-python-version.md)).
@@ -83,6 +84,16 @@ Each commit should do one thing. Unrelated changes go into separate commits, eve
 - YAML is always loaded with `yaml.safe_load` ([ADR-0009](docs/explanation/adr/0009-pack-configuration-format.md)).
 - Code, identifiers, CLI messages and option values are in English ([ADR-0067](docs/explanation/adr/0067-language-of-cli-messages-values-and-source-code.md)).
 - Every command supports `--json`; human output uses Rich, with ✓/✗ status symbols and no decorative emoji ([ADR-0015](docs/explanation/adr/0015-prompts-and-terminal-output.md), [ADR-0023](docs/explanation/adr/0023-how-agents-discover-and-use-the-harness.md)).
+
+## Git hooks
+
+[`.pre-commit-config.yaml`](.pre-commit-config.yaml) runs the checks on every commit and push, whoever makes them and with whatever tool ([ADR-0079](docs/explanation/adr/0079-git-hooks-for-the-harness-repository.md)):
+
+- before each commit: `ruff format`, `ruff check --fix` and `mypy`;
+- after the message is written: the message must follow Conventional Commits (`scripts/check_commit_message.py`);
+- before each push: the whole `pytest` suite.
+
+Install them once per clone with `uv run pre-commit install`, and run them on every file with `uv run pre-commit run --all-files`. If ruff reformats a file, the commit stops: add the changed files and commit again.
 
 ## Claude Code hooks
 
