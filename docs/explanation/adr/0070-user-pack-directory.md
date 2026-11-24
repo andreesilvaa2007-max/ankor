@@ -19,7 +19,7 @@ Packs currently live only inside the harness, so adding a language requires chan
 
 * Bundled packs only
 * Plus a user directory
-* Plus `HARNESS_PACKS_PATH` with several directories
+* Plus `ANKOR_PACKS_PATH` with several directories
 * Plus `pack list` and `pack validate`
 * Plus installing packs from Git repositories
 
@@ -27,7 +27,7 @@ Packs currently live only inside the harness, so adding a language requires chan
 
 Chosen options: "Plus a user directory", "Plus `pack list` and `pack validate`", because it demonstrates extensibility with minimal effort; a search path variable has no use case in this project and can be added later without changes elsewhere.
 
-The harness discovers bundled packs and packs in `~/.config/harness/packs/`. A user pack with the same name as a bundled pack does not override it; a warning is shown. As an optional extension, `harness pack list` shows available packs and their origin, and `harness pack validate <dir>` checks a pack (format, template files, and a trial `new` plus `check`). There is no `HARNESS_PACKS_PATH` variable.
+The harness discovers bundled packs and packs in `~/.config/ankor/packs/`. A user pack with the same name as a bundled pack does not override it; a warning is shown. As an optional extension, `ankor pack list` shows available packs and their origin, and `ankor pack validate <dir>` checks a pack (format, template files, and a trial `new` plus `check`). There is no `ANKOR_PACKS_PATH` variable.
 
 ### Consequences
 
@@ -50,7 +50,7 @@ A test discovers a pack placed in a temporary user directory.
 * Good, because clear demonstration of extensibility with very little code
 * Bad, because user packs are not tested by our CI
 
-### Plus `HARNESS_PACKS_PATH` with several directories
+### Plus `ANKOR_PACKS_PATH` with several directories
 
 * Good, because supports team-shared pack repositories, packs under development and CI checkouts
 * Bad, because another mechanism to explain and test, with no current use case
