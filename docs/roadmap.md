@@ -1,5 +1,7 @@
 # Roadmap
 
+Planning of the project's technical decisions and the submission checklist.
+
 ## Decisions
 
 Decisions are numbered as in the decision plan; the number appears in the "Plan" column of the [ADR index](explanation/adr/README.md). Decisions 1–22 are recorded in ADR-0001 to ADR-0025.
