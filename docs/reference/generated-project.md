@@ -2,21 +2,21 @@
 
 > **Status:** specification. Reflects the decisions in [`../explanation/adr/`](../explanation/adr/README.md); to be updated whenever templates change.
 
-Detailed page for each file (what it is, purpose, example): [`files/`](files/README.md). For each file below: where it comes from, who edits it after generation, and whether the `harness task` agent may change it ([ADR-0057](../explanation/adr/0057-agent-permissions.md), [ADR-0065](../explanation/adr/0065-agent-access-to-environment-configuration.md)).
+Detailed page for each file (what it is, purpose, example): [`files/`](files/README.md). For each file below: where it comes from, who edits it after generation, and whether the `ankor task` agent may change it ([ADR-0057](../explanation/adr/0057-agent-permissions.md), [ADR-0065](../explanation/adr/0065-agent-access-to-environment-configuration.md)).
 
-**Origin:** *template* = rendered with Jinja2 from a `*.j2` file using `.harness.yaml`; *copy* = copied unchanged; *generated* = created by a command at another time.
+**Origin:** *template* = rendered with Jinja2 from a `*.j2` file using `.ankor.yaml`; *copy* = copied unchanged; *generated* = created by a command at another time.
 
 ## Harness and agent configuration
 
 | File | Origin | Purpose | Edited by | Agent may change | ADR |
 |---|---|---|---|---|---|
-| [`.harness.yaml`](files/harness-yaml.md) | template | project configuration ([format](harness-yaml.md)) | team | no | [0014](../explanation/adr/0014-interaction-model-of-harness-new.md) |
+| [`.ankor.yaml`](files/ankor-yaml.md) | template | project configuration ([format](ankor-yaml.md)) | team | no | [0014](../explanation/adr/0014-interaction-model-of-ankor-new.md) |
 | [`AGENTS.md`](files/agents-md.md) | template | instructions for any agent | generated block: harness; "Project notes": team | no | [0059](../explanation/adr/0059-content-of-agents-md.md) |
 | [`CLAUDE.md`](files/claude-md.md) | copy | imports `AGENTS.md` | nobody | no | [0023](../explanation/adr/0023-how-agents-discover-and-use-the-harness.md) |
 | [`.claude/`](files/claude-dir.md) | copy | Claude Code commands and skills | team | no | [0023](../explanation/adr/0023-how-agents-discover-and-use-the-harness.md) |
-| [`.harness/prompts/task.md.j2`](files/harness-prompts.md) | copy | template of the request sent to the agent | team | no | [0054](../explanation/adr/0054-headless-mode-and-task-input.md) |
-| [`.harness/agent-settings.json`](files/harness-agent-settings.md) | generated (each task) | agent permissions and hooks | nobody | no | [0057](../explanation/adr/0057-agent-permissions.md), [0058](../explanation/adr/0058-claude-code-hooks.md) |
-| [`.harness/logs/`, `tasks/`, `profiles/`](files/harness-generated-folders.md) | generated | logs and task records | nobody | — | [0051](../explanation/adr/0051-logging-verbose-and-debug-modes.md), [0060](../explanation/adr/0060-agent-task-records.md) |
+| [`.ankor/prompts/task.md.j2`](files/ankor-prompts.md) | copy | template of the request sent to the agent | team | no | [0054](../explanation/adr/0054-headless-mode-and-task-input.md) |
+| [`.ankor/agent-settings.json`](files/ankor-agent-settings.md) | generated (each task) | agent permissions and hooks | nobody | no | [0057](../explanation/adr/0057-agent-permissions.md), [0058](../explanation/adr/0058-claude-code-hooks.md) |
+| [`.ankor/logs/`, `tasks/`, `profiles/`](files/ankor-generated-folders.md) | generated | logs and task records | nobody | — | [0051](../explanation/adr/0051-logging-verbose-and-debug-modes.md), [0060](../explanation/adr/0060-agent-task-records.md) |
 
 ## Environment
 
@@ -49,6 +49,6 @@ Detailed page for each file (what it is, purpose, example): [`files/`](files/REA
 | [`README.md`](files/readme.md) | template | project documentation | team | yes | [0063](../explanation/adr/0063-readme-template.md) |
 | [`CHANGELOG.md`](files/changelog.md) | generated (git-cliff, each release) | changelog | nobody | yes | [0026](../explanation/adr/0026-changelog.md) |
 | [`docs/adr/`](files/docs-adr.md) | template | the project's own ADRs (MADR) | team | yes | [0062](../explanation/adr/0062-adr-template.md) |
-| [`.gitignore`](files/gitignore.md) | copy | ignores `target/`, `.env` and generated `.harness/` folders | team | yes | — |
+| [`.gitignore`](files/gitignore.md) | copy | ignores `target/`, `.env` and generated `.ankor/` folders | team | yes | — |
 
-> **Note:** only the generated subfolders of `.harness/` are ignored, not the whole folder, because `.harness/prompts/` is versioned.
+> **Note:** only the generated subfolders of `.ankor/` are ignored, not the whole folder, because `.ankor/prompts/` is versioned.
