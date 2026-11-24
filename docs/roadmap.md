@@ -67,7 +67,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 
 **Documentation and organisation**
 - [x] 59a Documentation language → ADR-0066
-- [ ] 59b Language of CLI messages, values and source code
+- [x] 59b Language of CLI messages, values and source code → ADR-0067
 - [x] 60a Documentation of generated files → ADR-0061
 - [x] 60b ADR template → ADR-0062
 - [x] 60c README template → ADR-0063
