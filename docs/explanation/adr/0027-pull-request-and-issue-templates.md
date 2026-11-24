@@ -27,7 +27,7 @@ Without structure, pull requests and issues are described inconsistently; pull r
 
 Chosen option: "Issue forms plus agent pull requests filled in automatically", because it makes human review easier and bug reports reproducible.
 
-`.github/pull_request_template.md` (what changes, why, how it was verified, with a checklist) and YAML issue forms in `.github/ISSUE_TEMPLATE/` (bug: harness version, OS, steps, expected vs actual, `harness doctor` output; feature request). `harness task` fills in the template with the original request, changes, `check` result and number of attempts.
+`.github/pull_request_template.md` (what changes, why, how it was verified, with a checklist) and YAML issue forms in `.github/ISSUE_TEMPLATE/` (bug: harness version, OS, steps, expected vs actual, `ankor doctor` output; feature request). `ankor task` fills in the template with the original request, changes, `check` result and number of attempts.
 
 ### Consequences
 
@@ -35,7 +35,7 @@ Chosen option: "Issue forms plus agent pull requests filled in automatically", b
 
 ### Confirmation
 
-Pull requests from `harness task` use the template (tested with a simulated agent).
+Pull requests from `ankor task` use the template (tested with a simulated agent).
 
 ## Pros and cons of the options
 
@@ -62,7 +62,7 @@ Pull requests from `harness task` use the template (tested with a simulated agen
 ### Issue forms plus agent pull requests filled in automatically (chosen)
 
 * Good, because consistent pull requests from people and agents
-* Bad, because work in `harness task`
+* Bad, because work in `ankor task`
 
 ## More information
 
