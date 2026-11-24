@@ -66,4 +66,4 @@ The profile is recorded in `.harness.yaml`.
 ## More information
 
 * Decision 34b in the decision plan ([roadmap](../../roadmap.md)).
-* Profile names were translated to English when the documentation moved to English (originally `basico`, `recomendado`, `rigoroso`).
+* Profile names were translated to English when the documentation moved to English (originally `basico`, `recomendado`, `rigoroso`); confirmed by [ADR-0067](0067-language-of-cli-messages-values-and-source-code.md).
