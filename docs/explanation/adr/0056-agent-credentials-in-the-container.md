@@ -27,7 +27,7 @@ The container does not have the host's login; options are a subscription login, 
 
 Chosen option: "Volume login by default, token as alternative, API key documented", because it uses the existing plan without exposing the host's personal configuration.
 
-By default, `harness agent login` (also offered by `doctor --fix`) logs in once inside the container and stores the credentials in a dedicated Docker volume. Alternatively, a long-lived subscription token is passed through `compose.yaml` from the host environment or a Git-ignored `.env`. API keys are documented. The host's `~/.claude` is never mounted. CI needs no credentials.
+By default, `ankor agent login` (also offered by `doctor --fix`) logs in once inside the container and stores the credentials in a dedicated Docker volume. Alternatively, a long-lived subscription token is passed through `compose.yaml` from the host environment or a Git-ignored `.env`. API keys are documented. The host's `~/.claude` is never mounted. CI needs no credentials.
 
 ### Consequences
 
@@ -35,7 +35,7 @@ By default, `harness agent login` (also offered by `doctor --fix`) logs in once 
 
 ### Confirmation
 
-`harness doctor` shows the active authentication method.
+`ankor doctor` shows the active authentication method.
 
 ## Pros and cons of the options
 
