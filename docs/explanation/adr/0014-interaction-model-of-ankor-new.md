@@ -3,11 +3,11 @@ status: accepted
 date: 2026-11-23
 ---
 
-# ADR-0014: Interaction model of `harness new`
+# ADR-0014: Interaction model of `ankor new`
 
 ## Context and problem statement
 
-`harness new` needs several choices and must serve both people and automation.
+`ankor new` needs several choices and must serve both people and automation.
 
 ## Decision drivers
 
@@ -21,13 +21,13 @@ date: 2026-11-23
 * Interactive only
 * Hybrid
 * Configuration file only
-* Hybrid, recording choices in `.harness.yaml`
+* Hybrid, recording choices in `.ankor.yaml`
 
 ## Decision outcome
 
-Chosen option: "Hybrid, recording choices in `.harness.yaml`", because it serves people and automation, and `.harness.yaml` is needed by the other commands anyway.
+Chosen option: "Hybrid, recording choices in `.ankor.yaml`", because it serves people and automation, and `.ankor.yaml` is needed by the other commands anyway.
 
-Arguments and options are accepted; missing values are prompted for unless `--no-input` is given. The final choices are written to `.harness.yaml` in the generated project.
+Arguments and options are accepted; missing values are prompted for unless `--no-input` is given. The final choices are written to `.ankor.yaml` in the generated project.
 
 ### Consequences
 
@@ -60,7 +60,7 @@ Tests cover runs with and without `--no-input`.
 * Good, because reproducible
 * Bad, because inconvenient day to day
 
-### Hybrid, recording choices in `.harness.yaml` (chosen)
+### Hybrid, recording choices in `.ankor.yaml` (chosen)
 
 * Good, because records how the project was created; other commands know the pack
 * Bad, because one more file
