@@ -1,0 +1,247 @@
+"""``ankor new``: create a project from a language pack (ADR-0014, ADR-0016).
+
+The command runs in two phases:
+
+1. **resolve the choices** (:func:`resolve_choices`): every value comes from a
+   command-line option when given; otherwise the user is asked, unless
+   ``--no-input`` was passed, in which case the pack's default is used. The result
+   is a validated :class:`~ankor.models.project_config.ProjectConfig`;
+2. **create the project** (:func:`run`): render the pack template, write
+   ``.ankor.yaml`` and, unless ``--no-git``, create the Git repository with a first
+   commit. Each step is reported with ✓/✗ through
+   :class:`~ankor.services.output.Output`.
+
+The remaining steps of ADR-0016 (Git hooks, ``docker build``, ``--github`` and the
+final ``ankor check``) are added together with the services they need.
+"""
+
+import re
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, get_args
+
+from ankor import __version__
+from ankor.errors import AnkorError
+from ankor.models.pack import Pack
+from ankor.models.project_config import (
+    AnalysisChoice,
+    License,
+    ProjectConfig,
+)
+from ankor.options import GlobalOptions
+from ankor.services import prompts
+from ankor.services.config_files import write_yaml_model
+from ankor.services.git import commit_all, init_repository
+from ankor.services.logs import configure_logging
+from ankor.services.output import Output
+from ankor.services.packs import LoadedPack, discover_packs, load_pack
+from ankor.services.templates import render_tree
+
+# Same rule as `ProjectInfo.name`, checked first so the error names the argument.
+NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_-]*$")
+DEFAULT_PACK = "java"
+CUSTOM_PROFILE = "custom"  # recorded when tools are picked with --analysis
+CONFIG_FILE = ".ankor.yaml"
+CONFIG_HEADER = (
+    "Ankor project configuration, written by `ankor new`.\n"
+    "Reference: https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/reference/ankor-yaml.md"
+)
+
+
+@dataclass(frozen=True)
+class NewRequest:
+    """What was typed on the command line; ``None`` means "not given"."""
+
+    name: str
+    lang: str | None = None
+    package: str | None = None
+    license: str | None = None
+    analysis_profile: str | None = None
+    analysis_tools: tuple[str, ...] | None = None
+    coverage_lines: int | None = None
+    coverage_branches: int | None = None
+    no_input: bool = False
+    no_git: bool = False
+    parent: Path = Path()  # folder in which the project folder is created
+
+
+def default_package(name: str) -> str:
+    """Derive a Java package from the project name: ``my-App`` → ``com.example.myapp``.
+
+    A package segment may only contain lower-case letters, digits and ``_`` and
+    must start with a letter, so other characters are removed.
+    """
+    segment = re.sub(r"[^a-z0-9_]", "", name.lower())
+    return f"com.example.{segment}"
+
+
+def resolve_choices(
+    request: NewRequest, now: datetime | None = None
+) -> tuple[LoadedPack, ProjectConfig]:
+    """Combine options, answers and defaults into the project's configuration.
+
+    Raises :class:`AnkorError` for an invalid name, unknown pack, unknown profile
+    or tool, or any value the configuration model rejects.
+    """
+    if not NAME_PATTERN.match(request.name):
+        raise AnkorError(
+            f"Invalid project name '{request.name}'.",
+            hint="Use letters, digits, '-' and '_', starting with a letter (for example: notas).",
+        )
+    ask = not request.no_input
+
+    # 1. Language pack.
+    lang = request.lang
+    if lang is None:
+        available = sorted(discover_packs())
+        default = DEFAULT_PACK if DEFAULT_PACK in available else (available or [DEFAULT_PACK])[0]
+        lang = prompts.ask_choice("Language", available, default) if ask and available else default
+    loaded = load_pack(lang)
+    pack = loaded.pack
+
+    # 2. Package (only for packs that use one, such as Java).
+    package = None
+    if pack.uses_package:
+        package = request.package
+        if package is None:
+            suggestion = default_package(request.name)
+            package = prompts.ask_text("Package", suggestion) if ask else suggestion
+
+    # 3. Licence.
+    license_choices = list(get_args(License))  # the values allowed by the model
+    license_ = request.license
+    if license_ is None:
+        license_ = prompts.ask_choice("Licence", license_choices, "none") if ask else "none"
+
+    # 4. Static analysis.
+    analysis = resolve_analysis(pack, request, ask)
+
+    # 5. Coverage thresholds; the pack provides the defaults (ADR-0036).
+    lines = request.coverage_lines
+    if lines is None:
+        default_lines = pack.coverage.lines
+        lines = (
+            prompts.ask_percentage("Minimum line coverage (%)", default_lines)
+            if ask
+            else default_lines
+        )
+    branches = request.coverage_branches
+    if branches is None:
+        default_branches = pack.coverage.branches
+        branches = (
+            prompts.ask_percentage("Minimum branch coverage (%)", default_branches)
+            if ask
+            else default_branches
+        )
+
+    # Building the model validates everything again (package format, licence…).
+    # `model_validate` on plain data is used so that Pydantic reports which field
+    # is wrong instead of a Python type error.
+    data: dict[str, Any] = {
+        "ankor_version": __version__,
+        "created_at": (now or datetime.now(UTC)).replace(microsecond=0),
+        "project": {"name": request.name, "package": package},
+        "pack": pack.name,
+        "license": license_,
+        "analysis": analysis.model_dump() if analysis else None,
+        "coverage": {"lines": lines, "branches": branches},
+    }
+    try:
+        config = ProjectConfig.model_validate(data)
+    except ValueError as error:  # pydantic.ValidationError is a ValueError
+        raise AnkorError(f"Invalid project options:\n{error}") from error
+    return loaded, config
+
+
+def resolve_analysis(pack: Pack, request: NewRequest, ask: bool) -> AnalysisChoice | None:
+    """Pick the analysis tools: ``--analysis`` wins, then the profile (ADR-0040)."""
+    if pack.analysis is None:
+        return None
+    offered = pack.analysis
+
+    if request.analysis_tools is not None:
+        unknown = sorted(set(request.analysis_tools) - set(offered.tools))
+        if unknown:
+            raise AnkorError(
+                f"Unknown analysis tools: {', '.join(unknown)}.",
+                hint=f"The {pack.name} pack offers: {', '.join(offered.tools)}.",
+            )
+        # Keep the pack's order so generated files do not depend on typing order.
+        tools = [tool for tool in offered.tools if tool in request.analysis_tools]
+        return AnalysisChoice(profile=CUSTOM_PROFILE, tools=tools)
+
+    profile = request.analysis_profile
+    if profile is None:
+        default = offered.default_profile
+        profile = (
+            prompts.ask_choice("Analysis profile", list(offered.profiles), default)
+            if ask
+            else default
+        )
+    if profile not in offered.profiles:
+        raise AnkorError(
+            f"Unknown analysis profile '{profile}'.",
+            hint=f"Profiles of the {pack.name} pack: {', '.join(offered.profiles)}.",
+        )
+    return AnalysisChoice(profile=profile, tools=list(offered.profiles[profile]))
+
+
+def template_context(config: ProjectConfig) -> dict[str, Any]:
+    """The values templates can use, for example ``{{ project.name }}``.
+
+    ``package_path`` turns ``pt.ulisboa.notas`` into ``pt/ulisboa/notas`` for folder
+    names; ``tools`` is the list of enabled analysis tools, so a template can write
+    ``{% if "spotless" in tools %}``.
+    """
+    package = config.project.package or ""
+    return {
+        "config": config,
+        "project": config.project,
+        "package_path": package.replace(".", "/"),
+        "tools": config.analysis.tools if config.analysis else [],
+        "coverage": config.coverage,
+        "license": config.license,
+        "year": config.created_at.year,
+        "ankor_version": config.ankor_version,
+    }
+
+
+def run(options: GlobalOptions, request: NewRequest, output: Output | None = None) -> int:
+    """Create the project described by ``request``; return the exit code."""
+    output = output or Output(options)
+    configure_logging(options, log_dir=None, command="new")
+    target = request.parent / request.name
+    try:
+        if target.exists() and any(target.iterdir()):
+            raise AnkorError(
+                f"The folder {target} already exists and is not empty.",
+                hint="Choose another name, or remove the folder first.",
+            )
+        loaded, config = resolve_choices(request)
+
+        files = render_tree(loaded.template_dir, target, template_context(config))
+        write_yaml_model(target / CONFIG_FILE, config, header=CONFIG_HEADER)
+        output.step(
+            "files", "ok", details=f"{len(files) + 1} files from the {loaded.pack.name} pack"
+        )
+
+        if request.no_git:
+            output.step("git", "skipped", details="--no-git")
+        else:
+            init_repository(target)
+            commit = commit_all(
+                target, f"chore: create {config.project.name} with Ankor {__version__}"
+            )
+            output.step("git", "ok", details=f"repository on main, first commit {commit[:7]}")
+    except AnkorError as error:
+        # Expected failures are shown here (and not only by `main`) so that JSON
+        # mode still prints its document. Files already created are kept: a failed
+        # later step never deletes the project (ADR-0016).
+        output.error(error)
+        output.finish(ok=False, result={"path": str(target)})
+        return 1
+
+    output.info(f"Created {target}")
+    output.finish(ok=True, result={"path": str(target), "pack": config.pack})
+    return 0
