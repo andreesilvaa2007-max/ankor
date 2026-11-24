@@ -21,6 +21,7 @@ from ankor import __version__
 # Imported under another name so it does not clash with the `run` function below:
 # `run` is the terminal-facing function, `run_command.run` does the actual work.
 from ankor.commands import run as run_command
+from ankor.errors import AnkorError
 from ankor.options import GlobalOptions, common_options
 
 
@@ -61,6 +62,13 @@ def main() -> None:
     """Run the command-line interface (called by the ``ankor`` executable)."""
     try:
         cli()
+    except AnkorError as error:
+        # An expected failure the user can fix (ADR-0051): print the message and the
+        # hint on stderr and exit with code 1, without a Python traceback.
+        click.echo(f"Error: {error.message}", err=True)
+        if error.hint:
+            click.echo(f"  → {error.hint}", err=True)
+        raise SystemExit(1) from error
     except NotImplementedError as error:
         # Commands that are not implemented yet raise NotImplementedError; show a
         # short message on stderr (`err=True`) instead of a Python traceback.
