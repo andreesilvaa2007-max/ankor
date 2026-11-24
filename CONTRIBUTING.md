@@ -77,6 +77,7 @@ Each commit should do one thing. Unrelated changes go into separate commits, eve
 
 ## Code conventions
 
+- Every module, class and function has a docstring explaining what it does, and comments explain how each non-obvious step works and why. Code is written to be understood by every team member, not only by its author.
 - Python 3.12+, fully type-annotated; checked with **mypy** and the Pydantic plugin ([ADR-0042](docs/explanation/adr/0042-python-quality-tools-for-the-harness.md)).
 - Formatting and linting with **ruff**, including the security rules (`S`). Any justified exception (for example a reviewed `subprocess` call) must carry an inline comment explaining why.
 - YAML is always loaded with `yaml.safe_load` ([ADR-0009](docs/explanation/adr/0009-pack-configuration-format.md)).
