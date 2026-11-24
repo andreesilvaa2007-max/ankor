@@ -9,6 +9,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 **Git and process**
 - [x] 23 Changelog → ADR-0026
 - [ ] 24 Branch protection and pull request review rules — deferred
+- [ ] 24a Pull request merge method
 - [x] 25 Pull request and issue templates → ADR-0027
 - [x] 26 Licence and visibility → ADR-0028
 
