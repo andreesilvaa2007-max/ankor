@@ -88,6 +88,9 @@ class Pack(StrictModel):
 
     name: str = Field(pattern=r"^[a-z][a-z0-9-]*$", description="Used with `--lang`.")
     description: str
+    uses_package: bool = Field(
+        default=False, description="Whether `ankor new` asks for a package name (Java)."
+    )
     run: list[str] | None = Field(default=None, description="Command used by `ankor run`.")
     coverage: CoverageThresholds = Field(default_factory=CoverageThresholds)
     analysis: AnalysisOptions | None = None
