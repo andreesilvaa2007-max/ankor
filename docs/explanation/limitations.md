@@ -1,0 +1,46 @@
+# Known limitations
+
+> **Type:** explanation. Limitations accepted deliberately, each with the step that would follow in a production project.
+
+## Agent isolation
+
+The agent runs in the same devcontainer as the developer ([ADR-0017](adr/0017-isolated-environment.md)). The devcontainer shares the project folder (read-write) and Git credentials with the host, and containers share the host kernel. An agent that makes a mistake or is manipulated (prompt injection) could delete project files. Permissions mitigate this: the agent cannot push, cannot read credentials, cannot change its instructions or the environment configuration ([ADR-0057](adr/0057-agent-permissions.md), [ADR-0065](adr/0065-agent-access-to-environment-configuration.md)).
+
+**Rationale:** for an academic project, a single shared environment is worth the weaker isolation.
+**Next step:** a hardened container for the agent built from the same image (no credentials, restricted network, no root, no access to the host Docker socket), or a virtual machine for full isolation.
+
+## Minimal Python pack
+
+The Python pack exists to demonstrate extensibility and covers only the essentials ([ADR-0001](adr/0001-languages-of-generated-projects.md)).
+
+## LLM steps are not reproducible
+
+`harness task`, `harness new --describe` and `harness pack create` depend on an LLM and do not produce the same result twice. They are optional, verified by `harness check` and reviewed by a person before reaching `main` ([ADR-0012](adr/0012-role-of-the-llm-in-project-creation.md)).
+
+## Minimum-only dependency constraints
+
+A new dependency release can break the harness until the weekly CI run detects it ([ADR-0011](adr/0011-dependency-version-constraints-for-users.md)).
+
+## Java fixed at version 21
+
+The template has no Java version option; projects that need another version edit their own `Dockerfile` and `pom.xml` ([ADR-0019](adr/0019-configurable-java-version.md)).
+
+## Branch protection on private repositories
+
+`harness new --github` configures protection of `main`; on private repositories this may require a paid GitHub plan ([ADR-0016](adr/0016-steps-of-harness-new.md)).
+
+## Tests changed by agents
+
+An agent can "fix" a failing test by deleting or weakening it, turning `harness check` green. There is no automatic protection yet; it relies on human review of the pull request ([ADR-0034](adr/0034-who-writes-the-tests.md)).
+
+**Next step:** make `check` fail when the agent changes or deletes existing tests, with an explicit `--allow-test-changes` exception highlighted in the pull request.
+
+## No mutation testing
+
+Test quality is measured only through coverage, which does not detect tests without meaningful assertions ([ADR-0037](adr/0037-mutation-testing.md)).
+
+**Next step:** incremental PIT in pull request CI, with a threshold configurable in `.harness.yaml`.
+
+## Untested agents
+
+Only Claude Code is tested. The Codex and OpenCode adapters are examples and may not work ([ADR-0053](adr/0053-supported-agents.md)).
