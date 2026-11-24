@@ -84,6 +84,14 @@ Each commit should do one thing. Unrelated changes go into separate commits, eve
 - Code, identifiers, CLI messages and option values are in English ([ADR-0067](docs/explanation/adr/0067-language-of-cli-messages-values-and-source-code.md)).
 - Every command supports `--json`; human output uses Rich, with ✓/✗ status symbols and no decorative emoji ([ADR-0015](docs/explanation/adr/0015-prompts-and-terminal-output.md), [ADR-0023](docs/explanation/adr/0023-how-agents-discover-and-use-the-harness.md)).
 
+## Claude Code hooks
+
+When an AI agent (Claude Code) works on this repository, the hooks in [`.claude/`](.claude/settings.json) apply the same rules automatically — the mechanism Ankor itself uses for generated projects ([ADR-0058](docs/explanation/adr/0058-claude-code-hooks.md)):
+
+- after every edit of a Python file: `ruff format` and `ruff check --fix`, with remaining problems reported to the agent;
+- before every `git commit -m`: the message must follow Conventional Commits;
+- before the agent finishes: ruff, mypy and pytest must pass.
+
 ## Testing
 
 - New code requires new tests ([ADR-0034](docs/explanation/adr/0034-who-writes-the-tests.md)). Never weaken or delete a test to make it pass; if a test is wrong, explain why in the pull request.
