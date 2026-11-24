@@ -27,7 +27,7 @@ The Python pack demonstrates that the architecture supports other languages and 
 
 Chosen option: "Plus container, Compose and devcontainer", because it is the smallest pack that supports the complete flow and the end-to-end test while showing the contract is language-independent.
 
-The Python pack generates a uv project (`pyproject.toml`, sample module and test). Its `check` steps are ruff (format and lint), pytest and coverage with `pytest-cov`, using `coverage.lines` and `coverage.branches` from `.harness.yaml`. It includes a `Dockerfile` (Python, uv and the agent), `compose.yaml` and `.devcontainer/` with the same structure as the Java pack. It has no analysis profiles, CI or release workflow of its own.
+The Python pack generates a uv project (`pyproject.toml`, sample module and test). Its `check` steps are ruff (format and lint), pytest and coverage with `pytest-cov`, using `coverage.lines` and `coverage.branches` from `.ankor.yaml`. It includes a `Dockerfile` (Python, uv and the agent), `compose.yaml` and `.devcontainer/` with the same structure as the Java pack. It has no analysis profiles, CI or release workflow of its own.
 
 ### Consequences
 
@@ -36,7 +36,7 @@ The Python pack generates a uv project (`pyproject.toml`, sample module and test
 
 ### Confirmation
 
-The end-to-end test generates a Python project and runs `harness check`.
+The end-to-end test generates a Python project and runs `ankor check`.
 
 ## Pros and cons of the options
 
