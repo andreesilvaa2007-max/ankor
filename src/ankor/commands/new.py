@@ -32,7 +32,7 @@ from ankor.models.project_config import (
 from ankor.options import GlobalOptions
 from ankor.services import prompts
 from ankor.services.config_files import write_yaml_model
-from ankor.services.git import commit_all, init_repository
+from ankor.services.git import commit_all, github_username, init_repository
 from ankor.services.logs import configure_logging
 from ankor.services.output import Output
 from ankor.services.packs import LoadedPack, discover_packs, load_pack
@@ -66,14 +66,31 @@ class NewRequest:
     parent: Path = Path()  # folder in which the project folder is created
 
 
-def default_package(name: str) -> str:
-    """Derive a Java package from the project name: ``my-App`` → ``com.example.myapp``.
+def package_segment(text: str) -> str:
+    """Turn ``text`` into a valid package segment: ``my-App`` → ``myapp``.
 
-    A package segment may only contain lower-case letters, digits and ``_`` and
-    must start with a letter, so other characters are removed.
+    A segment may only contain lower-case letters, digits and ``_``, so any other
+    character is removed. The result may still be invalid (empty, or starting
+    with a digit); callers check it.
     """
-    segment = re.sub(r"[^a-z0-9_]", "", name.lower())
-    return f"com.example.{segment}"
+    return re.sub(r"[^a-z0-9_]", "", text.lower())
+
+
+def default_package(name: str, github_user: str | None) -> str:
+    """Suggest a Java package for project ``name``.
+
+    The Java convention is a reversed domain name followed by the project
+    (``pt.ulisboa.fc.notas``). People without a domain use their GitHub account:
+    ``io.github.<username>.<project>``, the rule Maven Central applies to
+    GitHub-based projects. Without a usable username the placeholder
+    ``com.example`` is used.
+    """
+    project = package_segment(name)
+    user = package_segment(github_user or "")
+    # Each segment must start with a letter, so a username such as "123abc" is unusable.
+    if user[:1].isalpha():
+        return f"io.github.{user}.{project}"
+    return f"com.example.{project}"
 
 
 def resolve_choices(
@@ -105,7 +122,9 @@ def resolve_choices(
     if pack.uses_package:
         package = request.package
         if package is None:
-            suggestion = default_package(request.name)
+            # `parent` is used as the folder for `git config`, because the project
+            # folder does not exist yet; it reads the user's global settings anyway.
+            suggestion = default_package(request.name, github_username(request.parent))
             package = prompts.ask_text("Package", suggestion) if ask else suggestion
 
     # 3. Licence.

@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 
 import pytest
 
+import ankor.commands.new
 from ankor.commands.new import NewRequest, default_package, resolve_choices, template_context
 from ankor.errors import AnkorError
 from ankor.services import prompts
@@ -121,11 +122,24 @@ def test_an_invalid_package_is_rejected() -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "package"),
-    [("notas", "com.example.notas"), ("my-App", "com.example.myapp"), ("a_b", "com.example.a_b")],
+    ("name", "user", "package"),
+    [
+        ("notas", "andre", "io.github.andre.notas"),
+        ("my-App", "Andre-Silva", "io.github.andresilva.myapp"),
+        ("a_b", None, "com.example.a_b"),  # no username found
+        ("notas", "123abc", "com.example.notas"),  # a segment cannot start with a digit
+    ],
 )
-def test_default_package(name: str, package: str) -> None:
-    assert default_package(name) == package
+def test_default_package(name: str, user: str | None, package: str) -> None:
+    assert default_package(name, user) == package
+
+
+def test_the_github_username_is_used_when_found(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ankor.commands.new, "github_username", lambda project: "andre")
+
+    _, config = resolve_choices(NewRequest(name="notas", no_input=True))
+
+    assert config.project.package == "io.github.andre.notas"
 
 
 def test_template_context_has_the_package_path() -> None:
