@@ -27,7 +27,7 @@ The sample code must be substantial enough for the final `check`; in Java, the f
 
 Chosen option: "Plus `--describe` replacing the sample", because it shows testable design and the project starts with the right package.
 
-`Main.java` handles input and output, `Calculadora.java` holds the logic and `CalculadoraTest.java` tests it. `--package` sets the package (prompted for, with a default derived from the project name). With `--describe`, the agent request includes creating the domain code and deleting the sample.
+`Main.java` handles input and output, `Calculator.java` holds the logic and `CalculatorTest.java` tests it. `--package` sets the package (prompted for, with a default derived from the project name). With `--describe`, the agent request includes creating the domain code and deleting the sample.
 
 ### Consequences
 
@@ -67,3 +67,4 @@ The end-to-end test uses `--package`.
 ## More information
 
 * Decision 27 in the decision plan ([roadmap](../../roadmap.md)).
+* Sample class names were changed to English (`Calculator`) by [ADR-0067](0067-language-of-cli-messages-values-and-source-code.md).
