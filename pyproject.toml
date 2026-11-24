@@ -25,6 +25,7 @@ ankor = "ankor.cli:main"
 [dependency-groups]
 dev = [
     "mypy>=1.10",
+    "pre-commit>=4.0",
     "pytest>=8.0",
     "ruff>=0.6",
     "types-pyyaml>=6.0",
@@ -49,7 +50,7 @@ select = ["E", "W", "F", "I", "UP", "B", "SIM", "S", "RUF"]
 
 [tool.mypy]
 python_version = "3.12"
-files = ["src", "tests"]
+files = ["src", "tests", "scripts"]
 plugins = ["pydantic.mypy"]
 disallow_untyped_defs = true
 check_untyped_defs = true

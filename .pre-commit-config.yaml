@@ -1,0 +1,54 @@
+# Git hooks for this repository, managed with pre-commit (ADR-0079).
+#
+# Install them once per clone:   uv run pre-commit install
+# Run them on every file:        uv run pre-commit run --all-files
+#
+# All hooks are "local": they run the tools already installed in the project's
+# virtual environment with `uv run`, so the versions are the ones pinned in uv.lock
+# and CI, the hooks and every developer use exactly the same ruff and mypy.
+
+# `pre-commit install` installs all three kinds of hook, not only pre-commit.
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+# Hooks without their own `stages` run only before a commit; without this line
+# they would also run again at the commit-msg and pre-push stages.
+default_stages: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      # Before each commit, on the staged Python files.
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      # mypy checks the whole project at once (types cross files), so it ignores
+      # the list of changed files and only runs when some Python file changed.
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      # After the message is written: Conventional Commits.
+      - id: conventional-commit-message
+        name: commit message follows Conventional Commits
+        entry: uv run python scripts/check_commit_message.py
+        language: system
+        stages: [commit-msg]
+
+      # Before each push: the whole test suite. Kept out of the commit hook so
+      # committing stays fast; CI runs it again on every pull request.
+      - id: pytest
+        name: pytest
+        entry: uv run pytest -q
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
