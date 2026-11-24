@@ -11,7 +11,7 @@ Creates a project from a pack. Prompts for missing values unless `--no-input` is
 | Option | Default | Description | ADR |
 |---|---|---|---|
 | `--lang <pack>` | prompted | language (pack) | [0008](../explanation/adr/0008-code-organisation.md) |
-| `--package <package>` | derived from the name | Java package | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md) |
+| `--package <package>` | `io.github.<github-user>.<name>` (the user from the GitHub noreply email or `gh`; otherwise `com.example.<name>`) | Java package | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md) |
 | `--license mit\|apache-2.0\|gpl-3.0\|none` | `none` | project licence | [0028](../explanation/adr/0028-licence-and-visibility.md) |
 | `--analysis-profile basic\|recommended\|strict` | `recommended` | static analysis profile | [0040](../explanation/adr/0040-static-analysis-profiles.md) |
 | `--analysis a,b,c` | — | individual analysis tools | [0039](../explanation/adr/0039-java-static-analysis-tools.md) |

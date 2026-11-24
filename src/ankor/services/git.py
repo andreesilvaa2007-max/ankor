@@ -7,6 +7,7 @@ Git's own error message, because that message usually says exactly what to fix
 (for example "Please tell me who you are").
 """
 
+import re
 from pathlib import Path
 
 from ankor.errors import AnkorError
@@ -61,3 +62,29 @@ def commit_all(project: Path, message: str) -> str:
     # not installed yet, and the initial files were generated, not written by hand.
     git(project, "commit", "--quiet", "--no-verify", "--message", message)
     return git(project, "rev-parse", "HEAD").stdout.strip()
+
+
+# GitHub's private commit emails look like `12345678+username@users.noreply.github.com`
+# (older accounts: `username@users.noreply.github.com`); the username is captured.
+NOREPLY_EMAIL = re.compile(r"^(?:\d+\+)?([A-Za-z0-9-]+)@users\.noreply\.github\.com$")
+
+
+def github_username(project: Path) -> str | None:
+    """Guess the user's GitHub username, or return ``None`` if it cannot be found.
+
+    Two sources are tried, from the cheapest to the slowest:
+
+    1. the Git email, when it is a GitHub ``noreply`` address (no network needed);
+    2. the GitHub CLI, when it is installed and logged in (``gh api user``).
+    """
+    email = run_command(["git", "-C", str(project), "config", "user.email"])
+    match = NOREPLY_EMAIL.match(email.stdout.strip()) if email.ok else None
+    if match:
+        return match.group(1)
+    try:
+        login = run_command(["gh", "api", "user", "--jq", ".login"])
+    except AnkorError:  # `gh` is not installed
+        return None
+    if not login.ok:  # not logged in, or no network
+        return None
+    return login.stdout.strip() or None

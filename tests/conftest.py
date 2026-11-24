@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 
+import ankor.commands.new
+
 
 @pytest.fixture
 def isolated_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
@@ -20,3 +22,14 @@ def isolated_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(config))
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     return config
+
+
+@pytest.fixture(autouse=True)
+def no_github_lookup(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Stop ``ankor new`` from asking the GitHub CLI for a username during tests.
+
+    ``autouse=True`` applies this fixture to every test without naming it. Tests
+    must not depend on the network or on who is logged in to ``gh``, so the lookup
+    behaves as if no username were found; tests of the lookup itself replace it.
+    """
+    monkeypatch.setattr(ankor.commands.new, "github_username", lambda project: None)
