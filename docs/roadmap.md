@@ -75,7 +75,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [x] 60c README template → ADR-0063
 - [x] 60d General documentation and architecture → ADR-0064
 - [x] 60e Publish the documentation as a site (e.g. MkDocs) or keep Markdown only → ADR-0074
-- [ ] 61 Name of the tool
+- [ ] 61 Name of the tool — to be decided together
 
 ## Submission checklist
 
