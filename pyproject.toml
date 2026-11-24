@@ -50,7 +50,7 @@ select = ["E", "W", "F", "I", "UP", "B", "SIM", "S", "RUF"]
 
 [tool.mypy]
 python_version = "3.12"
-files = ["src", "tests"]
+files = ["src", "tests", "scripts"]
 plugins = ["pydantic.mypy"]
 disallow_untyped_defs = true
 check_untyped_defs = true
