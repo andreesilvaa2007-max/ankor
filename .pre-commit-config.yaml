@@ -9,6 +9,9 @@
 
 # `pre-commit install` installs all three kinds of hook, not only pre-commit.
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
+# Hooks without their own `stages` run only before a commit; without this line
+# they would also run again at the commit-msg and pre-push stages.
+default_stages: [pre-commit]
 
 repos:
   - repo: local
