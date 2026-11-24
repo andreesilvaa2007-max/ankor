@@ -27,7 +27,7 @@ Without a limit, an impossible task consumes resources. Without a remote there i
 
 Chosen option: "Hybrid, depending on the situation", because it works with and without a remote and with and without a person, and stops when there is no progress.
 
-`max_attempts` in `.harness.yaml` (default 3) and `--max-attempts N`; the task stops early if the error list from `harness check --json` repeats. On completion, with a person present the harness shows `git diff --stat` and remaining errors and asks whether to keep, discard, inspect or open a pull request (with GitHub). Without a person, it opens a pull request (draft if `check` failed) when GitHub is configured, or keeps a local branch with a summary in `.harness/tasks/<id>.md`. `--list` and `--clean` are optional extensions.
+`max_attempts` in `.ankor.yaml` (default 3) and `--max-attempts N`; the task stops early if the error list from `ankor check --json` repeats. On completion, with a person present the harness shows `git diff --stat` and remaining errors and asks whether to keep, discard, inspect or open a pull request (with GitHub). Without a person, it opens a pull request (draft if `check` failed) when GitHub is configured, or keeps a local branch with a summary in `.ankor/tasks/<id>.md`. `--list` and `--clean` are optional extensions.
 
 ### Consequences
 
