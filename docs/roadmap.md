@@ -77,6 +77,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [x] 60d General documentation and architecture → ADR-0064
 - [x] 60e Publish the documentation as a site (e.g. MkDocs) or keep Markdown only → ADR-0074
 - [x] 61 Name of the tool — to be decided together → ADR-0078
+- [x] 64 Git hooks for the harness repository → ADR-0079
 
 ## Submission checklist
 
