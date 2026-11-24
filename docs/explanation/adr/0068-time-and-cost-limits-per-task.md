@@ -27,7 +27,7 @@ The attempt limit ([ADR-0055](0055-attempt-limit-and-task-completion.md)) does n
 
 Chosen option: "Plus conservative defaults and warnings", because it bounds both time and plan usage with safe defaults, using data the harness already records.
 
-Per attempt: maximum duration (default 10 minutes) and maximum turns (default 30). Per task: total duration (default 30 minutes) and a cost budget `max_cost_usd`. Limits are configured in `.harness.yaml` (`agent.limits`) and through `--timeout`, `--task-timeout`, `--max-turns` and `--max-cost`. The active limits are shown before the task starts, a warning is printed at 80% of the budget, and the task stops with a recorded reason (`timeout`, `budget reached`). `harness doctor` shows recent usage. The default budget will be set after measuring a typical task.
+Per attempt: maximum duration (default 10 minutes) and maximum turns (default 30). Per task: total duration (default 30 minutes) and a cost budget `max_cost_usd`. Limits are configured in `.ankor.yaml` (`agent.limits`) and through `--timeout`, `--task-timeout`, `--max-turns` and `--max-cost`. The active limits are shown before the task starts, a warning is printed at 80% of the budget, and the task stops with a recorded reason (`timeout`, `budget reached`). `ankor doctor` shows recent usage. The default budget will be set after measuring a typical task.
 
 ### Consequences
 
