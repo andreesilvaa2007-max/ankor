@@ -77,3 +77,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0066](0066-documentation-language.md) | 59a | Documentation language | Proposed |
 | [0067](0067-language-of-cli-messages-values-and-source-code.md) | 59b | Language of CLI messages, values and source code | Proposed |
 | [0068](0068-time-and-cost-limits-per-task.md) | 53 | Time and cost limits per task | Proposed |
+| [0069](0069-minimal-content-of-the-python-pack.md) | 54 | Minimal content of the Python pack | Proposed |
