@@ -1,0 +1,54 @@
+# Reference: files of a generated project (Java pack)
+
+> **Status:** specification. Reflects the decisions in [`../explanation/adr/`](../explanation/adr/README.md); to be updated whenever templates change.
+
+Detailed page for each file (what it is, purpose, example): [`files/`](files/README.md). For each file below: where it comes from, who edits it after generation, and whether the `harness task` agent may change it ([ADR-0057](../explanation/adr/0057-agent-permissions.md), [ADR-0065](../explanation/adr/0065-agent-access-to-environment-configuration.md)).
+
+**Origin:** *template* = rendered with Jinja2 from a `*.j2` file using `.harness.yaml`; *copy* = copied unchanged; *generated* = created by a command at another time.
+
+## Harness and agent configuration
+
+| File | Origin | Purpose | Edited by | Agent may change | ADR |
+|---|---|---|---|---|---|
+| [`.harness.yaml`](files/harness-yaml.md) | template | project configuration ([format](harness-yaml.md)) | team | no | [0014](../explanation/adr/0014-interaction-model-of-harness-new.md) |
+| [`AGENTS.md`](files/agents-md.md) | template | instructions for any agent | generated block: harness; "Project notes": team | no | [0059](../explanation/adr/0059-content-of-agents-md.md) |
+| [`CLAUDE.md`](files/claude-md.md) | copy | imports `AGENTS.md` | nobody | no | [0023](../explanation/adr/0023-how-agents-discover-and-use-the-harness.md) |
+| [`.claude/`](files/claude-dir.md) | copy | Claude Code commands and skills | team | no | [0023](../explanation/adr/0023-how-agents-discover-and-use-the-harness.md) |
+| [`.harness/prompts/task.md.j2`](files/harness-prompts.md) | copy | template of the request sent to the agent | team | no | [0054](../explanation/adr/0054-headless-mode-and-task-input.md) |
+| [`.harness/agent-settings.json`](files/harness-agent-settings.md) | generated (each task) | agent permissions and hooks | nobody | no | [0057](../explanation/adr/0057-agent-permissions.md), [0058](../explanation/adr/0058-claude-code-hooks.md) |
+| [`.harness/logs/`, `tasks/`, `profiles/`](files/harness-generated-folders.md) | generated | logs and task records | nobody | — | [0051](../explanation/adr/0051-logging-verbose-and-debug-modes.md), [0060](../explanation/adr/0060-agent-task-records.md) |
+
+## Environment
+
+| File | Origin | Purpose | Edited by | Agent may change | ADR |
+|---|---|---|---|---|---|
+| [`Dockerfile`](files/dockerfile.md) | template | project image | team | no | [0018](../explanation/adr/0018-base-image.md), [0065](../explanation/adr/0065-agent-access-to-environment-configuration.md) |
+| [`compose.yaml`](files/compose-yaml.md) | template | run configuration | team | no | [0020](../explanation/adr/0020-docker-compose.md), [0065](../explanation/adr/0065-agent-access-to-environment-configuration.md) |
+| [`.devcontainer/devcontainer.json`](files/devcontainer-json.md) | template | editor inside the container | team | no | [0017](../explanation/adr/0017-isolated-environment.md), [0065](../explanation/adr/0065-agent-access-to-environment-configuration.md) |
+| [`.env`](files/env.md) | — (optional, created by the user) | agent token | user | no (reading denied) | [0056](../explanation/adr/0056-agent-credentials-in-the-container.md) |
+
+## Build, code and tests
+
+| File | Origin | Purpose | Edited by | Agent may change | ADR |
+|---|---|---|---|---|---|
+| [`pom.xml`](files/pom-xml.md) | template | Maven build; plugins from `analysis.tools`; `${revision}`; `${coverage.*}` | team | yes | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md), [0048](../explanation/adr/0048-releases-of-generated-projects.md) |
+| [`mvnw`, `mvnw.cmd`, `.mvn/wrapper/`](files/maven-wrapper.md) | copy | pinned Maven version | nobody | yes | [0018](../explanation/adr/0018-base-image.md) |
+| `src/main/java/<package>/Main.java`, `Calculadora.java` | template | sample code (replaced with `--describe`) | team or agent | yes | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md) |
+| `src/test/java/<package>/CalculadoraTest.java` | template | sample test | team or agent | yes | [0033](../explanation/adr/0033-java-test-framework-and-libraries.md) |
+| [`config/checkstyle.xml`](files/checkstyle-xml.md) | copy | team coding conventions (no formatting rules) | team | yes | [0041](../explanation/adr/0041-tool-conflicts-and-tested-combinations.md) |
+
+## Process, CI and documentation
+
+| File | Origin | Purpose | Edited by | Agent may change | ADR |
+|---|---|---|---|---|---|
+| [`.pre-commit-config.yaml`](files/pre-commit-config.md) | template | Git hooks from `analysis.tools` | team | yes | [0043](../explanation/adr/0043-pre-commit-hooks.md) |
+| [`.github/workflows/ci.yml`, `release.yml`](files/workflows.md) | template | CI and releases | team | no | [0046](../explanation/adr/0046-ci-workflows-and-jobs.md), [0048](../explanation/adr/0048-releases-of-generated-projects.md) |
+| [`.github/dependabot.yml`](files/dependabot-yml.md) | copy | dependency updates | team | no | [0031](../explanation/adr/0031-dependency-updates.md) |
+| [`.github/pull_request_template.md`, `ISSUE_TEMPLATE/`](files/templates-pr-issues.md) | copy | pull request and issue templates | team | no | [0027](../explanation/adr/0027-pull-request-and-issue-templates.md) |
+| [`LICENSE`](files/license.md) | template (only if a licence is chosen) | project licence | team | yes | [0028](../explanation/adr/0028-licence-and-visibility.md) |
+| [`README.md`](files/readme.md) | template | project documentation | team | yes | [0063](../explanation/adr/0063-readme-template.md) |
+| [`CHANGELOG.md`](files/changelog.md) | generated (git-cliff, each release) | changelog | nobody | yes | [0026](../explanation/adr/0026-changelog.md) |
+| [`docs/adr/`](files/docs-adr.md) | template | the project's own ADRs (MADR) | team | yes | [0062](../explanation/adr/0062-adr-template.md) |
+| [`.gitignore`](files/gitignore.md) | copy | ignores `target/`, `.env` and generated `.harness/` folders | team | yes | — |
+
+> **Note:** only the generated subfolders of `.harness/` are ignored, not the whole folder, because `.harness/prompts/` is versioned.
