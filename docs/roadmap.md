@@ -58,7 +58,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [x] 53 Time and cost limits per task → ADR-0068
 
 **Python pack and extensions**
-- [ ] 54 Minimal content of the Python pack
+- [x] 54 Minimal content of the Python pack → ADR-0069
 - [ ] 55 User pack directory
 - [ ] 56 `harness init` for existing projects
 - [ ] 57 Additional commands (e.g. `harness shell`)
