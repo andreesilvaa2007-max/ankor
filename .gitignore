@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+*.egg-info/
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Documentation site build output
+site/
+
+# Harness runtime output
+.harness/logs/
+.harness/tasks/
+.harness/profiles/
+
+# Secrets
+.env
