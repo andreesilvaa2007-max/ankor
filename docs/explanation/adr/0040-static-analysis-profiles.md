@@ -34,7 +34,7 @@ Chosen option: "Profiles (`basic`, `recommended`, `strict`) with `recommended` a
 
 ### Confirmation
 
-The profile is recorded in `.harness.yaml`.
+The profile is recorded in `.ankor.yaml`.
 
 ## Pros and cons of the options
 
