@@ -85,3 +85,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0074](0074-documentation-site.md) | 60e | Documentation site | Accepted |
 | [0075](0075-dogfooding-the-harness-manages-its-own-repository.md) | 63 | Dogfooding: the harness manages its own repository | Accepted |
 | [0076](0076-pull-request-merge-method.md) | 24a | Pull request merge method | Accepted |
+| [0077](0077-branch-protection-of-main.md) | 24 | Branch protection of main | Accepted |
