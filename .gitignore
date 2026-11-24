@@ -23,3 +23,6 @@ site/
 
 # Secrets
 .env
+
+# Graphify knowledge graph (local tooling output)
+graphify-out/
