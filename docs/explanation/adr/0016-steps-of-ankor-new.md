@@ -3,7 +3,7 @@ status: accepted
 date: 2026-11-23
 ---
 
-# ADR-0016: Steps of `harness new`
+# ADR-0016: Steps of `ankor new`
 
 ## Context and problem statement
 
@@ -21,13 +21,13 @@ After writing the files, several steps are possible: git, hooks, Docker image, r
 * Plus `git init` and an initial commit
 * Plus hooks and Docker image
 * Plus optional GitHub repository
-* Plus a final `harness check`
+* Plus a final `ankor check`
 
 ## Decision outcome
 
-Chosen option: "Plus a final `harness check`", because an agent can only judge its own work if the starting point is verifiably green.
+Chosen option: "Plus a final `ankor check`", because an agent can only judge its own work if the starting point is verifiably green.
 
-Files → `git init` and initial commit (recording the harness version) → `pre-commit install` → `docker build` → optional `--github` (create repository, push, protect `main`) → `harness check`. Each step can be disabled (`--no-git`, `--no-docker`, `--skip-check`). A failing optional step reports the manual fix and never deletes the project.
+Files → `git init` and initial commit (recording the harness version) → `pre-commit install` → `docker build` → optional `--github` (create repository, push, protect `main`) → `ankor check`. Each step can be disabled (`--no-git`, `--no-docker`, `--skip-check`). A failing optional step reports the manual fix and never deletes the project.
 
 ### Consequences
 
@@ -36,7 +36,7 @@ Files → `git init` and initial commit (recording the harness version) → `pre
 
 ### Confirmation
 
-The end-to-end test ends with a green `harness check`.
+The end-to-end test ends with a green `ankor check`.
 
 ## Pros and cons of the options
 
@@ -60,7 +60,7 @@ The end-to-end test ends with a green `harness check`.
 * Good, because end-to-end setup
 * Bad, because requires `gh` and a login
 
-### Plus a final `harness check` (chosen)
+### Plus a final `ankor check` (chosen)
 
 * Good, because proves template and environment work; green baseline; warms caches
 * Bad, because slowest first run
