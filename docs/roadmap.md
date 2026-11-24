@@ -33,7 +33,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [x] 34c Tool conflicts and tested combinations → ADR-0041
 - [x] 35 Python quality tools for the harness → ADR-0042
 - [x] 36 Pre-commit hooks → ADR-0043
-- [x] 37 Behaviour of `harness check` → ADR-0044
+- [x] 37 Behaviour of `ankor check` → ADR-0044
 
 **CI/CD**
 - [x] 38a CI platform → ADR-0045
@@ -43,10 +43,10 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [x] 41 Releasing and distributing the harness → ADR-0049
 
 **Diagnostics**
-- [x] 42 Checks performed by `harness doctor` → ADR-0050
+- [x] 42 Checks performed by `ankor doctor` → ADR-0050
 - [x] 43 Logging, verbose and debug modes → ADR-0051
 - [x] 44 Profiling → ADR-0052
-- [ ] 44b `harness profile` — decide after the profiling lab session (30 Nov)
+- [ ] 44b `ankor profile` — decide after the profiling lab session (30 Nov)
 
 **Agent**
 - [x] 45 Supported agents → ADR-0053
@@ -63,8 +63,8 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 **Python pack and extensions**
 - [x] 54 Minimal content of the Python pack → ADR-0069
 - [x] 55 User pack directory → ADR-0070
-- [x] 56 `harness init` for existing projects → ADR-0071
-- [x] 57 Additional commands (e.g. `harness shell`) → ADR-0072
+- [x] 56 `ankor init` for existing projects → ADR-0071
+- [x] 57 Additional commands (e.g. `ankor shell`) → ADR-0072
 - [x] 58 Location of packs in the installed harness → ADR-0073
 - [x] 63 Dogfooding: the harness manages its own repository → ADR-0075
 
@@ -83,5 +83,5 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [ ] All branches exist locally (`git branch -a`)
 - [ ] All tags exist locally (`git tag`)
 - [ ] The ZIP includes the `.git` folder and is created from a fresh clone (no backup copies, no stale references)
-- [ ] Test in a clean folder: unzip, `git log --all --oneline`, `git tag`, install with uv, `harness new demo --lang java --no-input`
+- [ ] Test in a clean folder: unzip, `git log --all --oneline`, `git tag`, install with uv, `ankor new demo --lang java --no-input`
 - [ ] The README explains how to reproduce the setup on a machine with only Git, Docker and uv
