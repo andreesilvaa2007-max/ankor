@@ -3,7 +3,7 @@ status: accepted
 date: 2026-11-24
 ---
 
-# ADR-0044: Behaviour of harness check
+# ADR-0044: Behaviour of ankor check
 
 ## Context and problem statement
 
