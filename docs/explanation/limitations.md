@@ -15,7 +15,7 @@ The Python pack exists to demonstrate extensibility and covers only the essentia
 
 ## LLM steps are not reproducible
 
-`harness task`, `harness new --describe` and `harness pack create` depend on an LLM and do not produce the same result twice. They are optional, verified by `harness check` and reviewed by a person before reaching `main` ([ADR-0012](adr/0012-role-of-the-llm-in-project-creation.md)).
+`ankor task`, `ankor new --describe` and `ankor pack create` depend on an LLM and do not produce the same result twice. They are optional, verified by `ankor check` and reviewed by a person before reaching `main` ([ADR-0012](adr/0012-role-of-the-llm-in-project-creation.md)).
 
 ## Minimum-only dependency constraints
 
@@ -27,11 +27,11 @@ The template has no Java version option; projects that need another version edit
 
 ## Branch protection on private repositories
 
-`harness new --github` configures protection of `main`; on private repositories this may require a paid GitHub plan ([ADR-0016](adr/0016-steps-of-harness-new.md)).
+`ankor new --github` configures protection of `main`; on private repositories this may require a paid GitHub plan ([ADR-0016](adr/0016-steps-of-ankor-new.md)).
 
 ## Tests changed by agents
 
-An agent can "fix" a failing test by deleting or weakening it, turning `harness check` green. There is no automatic protection yet; it relies on human review of the pull request ([ADR-0034](adr/0034-who-writes-the-tests.md)).
+An agent can "fix" a failing test by deleting or weakening it, turning `ankor check` green. There is no automatic protection yet; it relies on human review of the pull request ([ADR-0034](adr/0034-who-writes-the-tests.md)).
 
 **Next step:** make `check` fail when the agent changes or deletes existing tests, with an explicit `--allow-test-changes` exception highlighted in the pull request.
 
@@ -39,7 +39,7 @@ An agent can "fix" a failing test by deleting or weakening it, turning `harness 
 
 Test quality is measured only through coverage, which does not detect tests without meaningful assertions ([ADR-0037](adr/0037-mutation-testing.md)).
 
-**Next step:** incremental PIT in pull request CI, with a threshold configurable in `.harness.yaml`.
+**Next step:** incremental PIT in pull request CI, with a threshold configurable in `.ankor.yaml`.
 
 ## Untested agents
 
