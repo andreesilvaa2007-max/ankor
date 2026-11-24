@@ -84,3 +84,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0073](0073-location-of-packs-in-the-installed-harness.md) | 58 | Location of packs in the installed harness | Proposed |
 | [0074](0074-documentation-site.md) | 60e | Documentation site | Proposed |
 | [0075](0075-dogfooding-the-harness-manages-its-own-repository.md) | 63 | Dogfooding: the harness manages its own repository | Proposed |
+| [0076](0076-pull-request-merge-method.md) | 24a | Pull request merge method | Proposed |
