@@ -1,14 +1,14 @@
-# Documentação
+# Documentation
 
-Organizada segundo o [Diátaxis](https://diataxis.fr/): cada tipo de documento responde a uma necessidade diferente.
+The documentation follows the [Diátaxis](https://diataxis.fr/) framework: each type of document serves a different need.
 
-| Tipo | Para quando… | Conteúdo |
+| Type | Use it when you want to… | Contents |
 |---|---|---|
-| [Tutorial](tutorial/README.md) | queres **aprender** a usar a harness | primeiro projeto, passo a passo |
-| [Guias práticos](guias/README.md) | tens uma **tarefa concreta** | adicionar uma linguagem, login do agente, usar `harness task`… |
-| [Referência](referencia/) | precisas de **consultar** um facto | [comandos](referencia/comandos.md), [`.harness.yaml`](referencia/harness-yaml.md), [ficheiros gerados](referencia/projeto-gerado.md) |
-| [Explicação](explicacao/) | queres **perceber porquê** | [arquitetura](explicacao/arquitetura.md), [requisitos](explicacao/requisitos.md), [limitações](explicacao/limitacoes.md), [decisões (ADRs)](explicacao/adr/README.md) |
+| [Tutorial](tutorial/README.md) | **learn** how to use the harness | your first project, step by step |
+| [How-to guides](how-to/README.md) | complete a **specific task** | add a language, log the agent in, run `harness task`… |
+| [Reference](reference/) | **look up** a fact | [commands](reference/commands.md), [`.harness.yaml`](reference/harness-yaml.md), [generated files](reference/generated-project.md) |
+| [Explanation](explanation/) | **understand why** | [architecture](explanation/architecture.md), [requirements](explanation/requirements.md), [limitations](explanation/limitations.md), [decisions (ADRs)](explanation/adr/README.md) |
 
-Fora desta organização: [`roadmap.md`](roadmap.md) — planeamento, decisões por tomar e checklist de entrega.
+Outside this structure: [`roadmap.md`](roadmap.md) — open decisions and submission checklist.
 
-As páginas seguem os templates do [The Good Docs Project](https://gitlab.com/tgdp) para o seu tipo.
+Pages follow the [The Good Docs Project](https://gitlab.com/tgdp) templates for their type.
