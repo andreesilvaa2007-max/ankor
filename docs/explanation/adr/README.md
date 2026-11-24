@@ -75,3 +75,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0064](0064-general-documentation-and-architecture.md) | 60d | General documentation and architecture | Proposed |
 | [0065](0065-agent-access-to-environment-configuration.md) | 49b | Agent access to environment configuration | Proposed |
 | [0066](0066-documentation-language.md) | 59a | Documentation language | Proposed |
+| [0067](0067-language-of-cli-messages-values-and-source-code.md) | 59b | Language of CLI messages, values and source code | Proposed |
