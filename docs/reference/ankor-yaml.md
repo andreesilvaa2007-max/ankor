@@ -1,14 +1,14 @@
-# Reference: `.harness.yaml`
+# Reference: `.ankor.yaml`
 
-> **Status:** specification. The final format is defined by the Pydantic model `ProjectConfig` (`src/harness/models/`); this page will be generated from its JSON Schema ([ADR-0061](../explanation/adr/0061-documentation-of-generated-files.md)).
+> **Status:** specification. The final format is defined by the Pydantic model `ProjectConfig` (`src/ankor/models/`); this page will be generated from its JSON Schema ([ADR-0061](../explanation/adr/0061-documentation-of-generated-files.md)).
 
-`.harness.yaml` sits at the root of every generated project and is committed to Git. `harness new` writes it with the choices made at creation time; `check`, `task` and `doctor` read it. It records how the project was created and configures its behaviour.
+`.ankor.yaml` sits at the root of every generated project and is committed to Git. `ankor new` writes it with the choices made at creation time; `check`, `task` and `doctor` read it. It records how the project was created and configures its behaviour.
 
 ## Example
 
 ```yaml
-# yaml-language-server: $schema=https://…/harness-yaml.schema.json
-harness_version: 0.3.0          # harness version that generated the project
+# yaml-language-server: $schema=https://…/ankor-yaml.schema.json
+ankor_version: 0.3.0          # harness version that generated the project
 created_at: 2026-11-24T15:30:00Z
 
 project:
@@ -44,9 +44,9 @@ github:
 
 | Field | Type | Set by | Used by | Editable by hand | ADR |
 |---|---|---|---|---|---|
-| `harness_version` | string (SemVer) | `harness new` | `doctor` (version warning), `regenerate` | no | [0025](../explanation/adr/0025-versioning.md) |
-| `created_at` | ISO 8601 timestamp | `harness new` | traceability | no | [0014](../explanation/adr/0014-interaction-model-of-harness-new.md) |
-| `project.name` | string | `harness new <name>` | templates (`artifactId`, README, `AGENTS.md`) | not recommended | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md) |
+| `ankor_version` | string (SemVer) | `ankor new` | `doctor` (version warning), `regenerate` | no | [0025](../explanation/adr/0025-versioning.md) |
+| `created_at` | ISO 8601 timestamp | `ankor new` | traceability | no | [0014](../explanation/adr/0014-interaction-model-of-ankor-new.md) |
+| `project.name` | string | `ankor new <name>` | templates (`artifactId`, README, `AGENTS.md`) | not recommended | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md) |
 | `project.package` | string (Java package) | `--package` or prompt | templates (`groupId`, folders) | not recommended | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md) |
 | `pack` | string | `--lang` or prompt | every command (selects the pack) | no | [0008](../explanation/adr/0008-code-organisation.md) |
 | `license` | `mit` \| `apache-2.0` \| `gpl-3.0` \| `none` | `--license` or prompt (default `none`) | templates (`LICENSE`, `pom.xml`, README) | not recommended | [0028](../explanation/adr/0028-licence-and-visibility.md) |
@@ -57,10 +57,10 @@ github:
 | `agent.name` | string | harness default | `task` (selects the adapter) | yes | [0053](../explanation/adr/0053-supported-agents.md) |
 | `agent.max_attempts` | integer ≥ 1 | default 3 | `task` | yes | [0055](../explanation/adr/0055-attempt-limit-and-task-completion.md) |
 | `agent.limits.*` | `attempt_timeout_minutes`, `max_turns`, `task_timeout_minutes`, `max_cost_usd` | harness defaults; `--timeout`, `--max-turns`, `--task-timeout`, `--max-cost` | `task` | yes | [0068](../explanation/adr/0068-time-and-cost-limits-per-task.md) |
-| `github.enabled`, `github.repo` | boolean, `owner/name` | `--github` | `new`, `task` (pull requests), `doctor` | yes | [0016](../explanation/adr/0016-steps-of-harness-new.md) |
+| `github.enabled`, `github.repo` | boolean, `owner/name` | `--github` | `new`, `task` (pull requests), `doctor` | yes | [0016](../explanation/adr/0016-steps-of-ankor-new.md) |
 
 ## Rules
 
 - The file is validated with Pydantic whenever a command reads it; a missing or invalid field produces a clear error naming the field.
-- The `harness task` agent may not modify it ([ADR-0057](../explanation/adr/0057-agent-permissions.md)).
-- Changing fields that drive generated files (for example `analysis.*`) leaves those files stale until they are regenerated; `harness doctor` warns about `AGENTS.md` ([ADR-0059](../explanation/adr/0059-content-of-agents-md.md)).
+- The `ankor task` agent may not modify it ([ADR-0057](../explanation/adr/0057-agent-permissions.md)).
+- Changing fields that drive generated files (for example `analysis.*`) leaves those files stale until they are regenerated; `ankor doctor` warns about `AGENTS.md` ([ADR-0059](../explanation/adr/0059-content-of-agents-md.md)).
