@@ -11,7 +11,7 @@ The agent runs in the same devcontainer as the developer ([ADR-0017](adr/0017-is
 
 ## Minimal Python pack
 
-The Python pack exists to demonstrate extensibility and covers only the essentials ([ADR-0001](adr/0001-languages-of-generated-projects.md)).
+The Python pack exists to demonstrate extensibility and covers only the essentials: uv, ruff, pytest, coverage and the container environment. It has no analysis profiles, CI or release templates ([ADR-0001](adr/0001-languages-of-generated-projects.md), [ADR-0069](adr/0069-minimal-content-of-the-python-pack.md)).
 
 ## LLM steps are not reproducible
 
