@@ -19,14 +19,14 @@ Coverage shows what is not tested; branch coverage is stricter than line coverag
 * Report only
 * 80% line coverage
 * 80% lines and 70% branches
-* The above, configurable in `.harness.yaml`
+* The above, configurable in `.ankor.yaml`
 * No decrease relative to `main`
 
 ## Decision outcome
 
-Chosen option: "The above, configurable in `.harness.yaml`", because it catches untested branches and keeps the configuration in the project.
+Chosen option: "The above, configurable in `.ankor.yaml`", because it catches untested branches and keeps the configuration in the project.
 
-JaCoCo enforces the thresholds; `harness check` fails below 80% line or 70% branch coverage. Values live in `.harness.yaml`; `pom.xml` uses the properties `${coverage.lines}` and `${coverage.branches}` (with the same defaults) and `harness check` passes the configured values with `-D`.
+JaCoCo enforces the thresholds; `ankor check` fails below 80% line or 70% branch coverage. Values live in `.ankor.yaml`; `pom.xml` uses the properties `${coverage.lines}` and `${coverage.branches}` (with the same defaults) and `ankor check` passes the configured values with `-D`.
 
 ### Consequences
 
@@ -35,7 +35,7 @@ JaCoCo enforces the thresholds; `harness check` fails below 80% line or 70% bran
 
 ### Confirmation
 
-`harness check` fails below the thresholds.
+`ankor check` fails below the thresholds.
 
 ## Pros and cons of the options
 
@@ -54,7 +54,7 @@ JaCoCo enforces the thresholds; `harness check` fails below 80% line or 70% bran
 * Good, because stricter
 * Bad, because more tests needed
 
-### The above, configurable in `.harness.yaml` (chosen)
+### The above, configurable in `.ankor.yaml` (chosen)
 
 * Good, because single source, per project
 
