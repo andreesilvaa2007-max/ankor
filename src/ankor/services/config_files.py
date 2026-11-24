@@ -1,4 +1,4 @@
-"""Read YAML configuration files safely and validate them against a model.
+"""Read and write YAML configuration files, validated against a model.
 
 Two rules from the decisions apply to every configuration file Ankor reads:
 
@@ -60,3 +60,17 @@ def format_validation_error(error: ValidationError) -> str:
         location = ".".join(str(part) for part in problem["loc"]) or "(file)"
         lines.append(f"  {location}: {problem['msg']}")
     return "\n".join(lines)
+
+
+def write_yaml_model(path: Path, model: BaseModel, header: str = "") -> None:
+    """Write ``model`` to ``path`` as YAML, preceded by an optional comment ``header``.
+
+    ``model_dump(mode="json")`` turns the model into plain data that YAML can store
+    (for example a ``datetime`` becomes an ISO 8601 string), and
+    ``sort_keys=False`` keeps the fields in the order the model declares them, so
+    the file reads top-down like its documentation.
+    """
+    data = model.model_dump(mode="json")
+    text = yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
+    comment = "".join(f"# {line}\n" if line else "#\n" for line in header.splitlines())
+    path.write_text(comment + text, encoding="utf-8")

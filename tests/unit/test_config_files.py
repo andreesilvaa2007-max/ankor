@@ -6,7 +6,7 @@ import pytest
 
 from ankor.errors import AnkorError
 from ankor.models.pack import Pack
-from ankor.services.config_files import load_yaml_model
+from ankor.services.config_files import load_yaml_model, write_yaml_model
 
 VALID_PACK = """\
 name: java
@@ -59,3 +59,17 @@ def test_python_object_tags_are_refused(tmp_path: Path) -> None:
 
     with pytest.raises(AnkorError, match="is not valid YAML"):
         load_yaml_model(path, Pack)
+
+
+def test_a_written_model_can_be_read_back(tmp_path: Path) -> None:
+    path = tmp_path / "pack.yaml"
+    path.write_text(VALID_PACK, encoding="utf-8")
+    pack = load_yaml_model(path, Pack)
+
+    copy = tmp_path / "copy.yaml"
+    write_yaml_model(copy, pack, header="Generated file.\nDo not edit.")
+
+    assert copy.read_text(encoding="utf-8").startswith(
+        "# Generated file.\n# Do not edit.\nname: java\n"
+    )
+    assert load_yaml_model(copy, Pack) == pack
