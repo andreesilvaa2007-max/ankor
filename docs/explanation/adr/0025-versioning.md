@@ -26,7 +26,7 @@ Releases are tags on `main`; the meaning of the numbers must be defined.
 
 Chosen option: "SemVer plus the harness version recorded in each project", because the number communicates risk and each project records which harness generated it.
 
-Versions follow SemVer (`vMAJOR.MINOR.PATCH`; `0.x` means under development). `.harness.yaml` records `harness_version`, and `harness doctor` warns when the installed harness differs.
+Versions follow SemVer (`vMAJOR.MINOR.PATCH`; `0.x` means under development). `.ankor.yaml` records `ankor_version`, and `ankor doctor` warns when the installed harness differs.
 
 ### Consequences
 
@@ -34,7 +34,7 @@ Versions follow SemVer (`vMAJOR.MINOR.PATCH`; `0.x` means under development). `.
 
 ### Confirmation
 
-`harness doctor` compares versions.
+`ankor doctor` compares versions.
 
 ## Pros and cons of the options
 
