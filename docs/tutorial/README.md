@@ -1,13 +1,13 @@
-# Tutorial: o teu primeiro projeto com a harness
+# Tutorial: your first project with the harness
 
-> **Estado:** a escrever quando existir a primeira versão (`v0.1.0`).
+> **Status:** to be written once the first release (`v0.1.0`) exists.
 
-Este tutorial vai levar-te, passo a passo, a:
+This tutorial will take you step by step through:
 
-1. instalar a harness;
-2. criar um projeto Java com `harness new`;
-3. verificá-lo com `harness check`;
-4. fazer uma alteração e ver os hooks e a CI a funcionar;
-5. pedir uma tarefa a um agente com `harness task`.
+1. installing the harness;
+2. creating a Java project with `harness new`;
+3. verifying it with `harness check`;
+4. making a change and watching the hooks and CI at work;
+5. asking an agent to complete a task with `harness task`.
 
-Pré-requisitos previstos: Git, Docker e [uv](https://docs.astral.sh/uv/).
+Expected prerequisites: Git, Docker and [uv](https://docs.astral.sh/uv/).
