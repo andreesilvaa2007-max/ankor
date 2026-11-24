@@ -29,6 +29,11 @@ coverage:
 agent:
   name: claude                  # adapter in agents/<name>.yaml
   max_attempts: 3
+  limits:
+    attempt_timeout_minutes: 10
+    max_turns: 30
+    task_timeout_minutes: 30
+    max_cost_usd: null          # default set after measuring a typical task
 
 github:
   enabled: true
@@ -51,6 +56,7 @@ github:
 | `coverage.branches` | integer 0–100 | `--coverage-branches` or prompt | same as above | yes | [0035](../explanation/adr/0035-test-coverage.md) |
 | `agent.name` | string | harness default | `task` (selects the adapter) | yes | [0053](../explanation/adr/0053-supported-agents.md) |
 | `agent.max_attempts` | integer ≥ 1 | default 3 | `task` | yes | [0055](../explanation/adr/0055-attempt-limit-and-task-completion.md) |
+| `agent.limits.*` | `attempt_timeout_minutes`, `max_turns`, `task_timeout_minutes`, `max_cost_usd` | harness defaults; `--timeout`, `--max-turns`, `--task-timeout`, `--max-cost` | `task` | yes | [0068](../explanation/adr/0068-time-and-cost-limits-per-task.md) |
 | `github.enabled`, `github.repo` | boolean, `owner/name` | `--github` | `new`, `task` (pull requests), `doctor` | yes | [0016](../explanation/adr/0016-steps-of-harness-new.md) |
 
 ## Rules
