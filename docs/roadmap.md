@@ -61,7 +61,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [x] 54 Minimal content of the Python pack → ADR-0069
 - [x] 55 User pack directory → ADR-0070
 - [x] 56 `harness init` for existing projects → ADR-0071
-- [ ] 57 Additional commands (e.g. `harness shell`)
+- [x] 57 Additional commands (e.g. `harness shell`) → ADR-0072
 - [ ] 58 Location of packs in the installed harness
 - [ ] 63 Dogfooding: the harness manages its own repository
 
