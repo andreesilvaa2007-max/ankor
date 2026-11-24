@@ -63,6 +63,8 @@ The documentation follows [Diátaxis](https://diataxis.fr/) — index in [`docs/
 
 ## Contributing
 
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the development environment, workflow and conventions. In short:
+
 - GitHub Flow: short-lived branches (`feat/`, `fix/`, `docs/`, `ci/`…) from `main`; code enters through pull requests with green CI and review.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 - New or revised technical decisions → a new ADR in [`docs/explanation/adr/`](docs/explanation/adr/README.md), using the [MADR template](docs/explanation/adr/template.md).
