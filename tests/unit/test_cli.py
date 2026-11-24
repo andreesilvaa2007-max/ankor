@@ -12,8 +12,9 @@ import pytest
 from click.testing import CliRunner
 
 from ankor import __version__
-from ankor.cli import cli
+from ankor.cli import cli, main
 from ankor.commands import run as run_command
+from ankor.errors import AnkorError
 from ankor.options import GlobalOptions
 
 
@@ -60,3 +61,24 @@ def test_run_returns_the_program_exit_code(monkeypatch: pytest.MonkeyPatch) -> N
 
     # `ankor run` must exit with the same code as the program.
     assert result.exit_code == 3
+
+
+def test_expected_errors_become_a_message_and_exit_code_1(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`main` turns an AnkorError into a short message on stderr and exit code 1."""
+
+    def failing_run(options: GlobalOptions, args: tuple[str, ...]) -> int:
+        raise AnkorError("Docker is not running.", hint="Start Docker.")
+
+    monkeypatch.setattr(run_command, "run", failing_run)
+    # `main` reads the words from `sys.argv`, like the real executable does.
+    monkeypatch.setattr("sys.argv", ["ankor", "run"])
+
+    with pytest.raises(SystemExit) as exited:
+        main()
+
+    assert exited.value.code == 1
+    errors = capsys.readouterr().err
+    assert "Error: Docker is not running." in errors
+    assert "→ Start Docker." in errors
