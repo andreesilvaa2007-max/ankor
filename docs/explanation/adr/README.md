@@ -83,3 +83,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0072](0072-additional-commands.md) | 57 | Additional commands | Proposed |
 | [0073](0073-location-of-packs-in-the-installed-harness.md) | 58 | Location of packs in the installed harness | Proposed |
 | [0074](0074-documentation-site.md) | 60e | Documentation site | Proposed |
+| [0075](0075-dogfooding-the-harness-manages-its-own-repository.md) | 63 | Dogfooding: the harness manages its own repository | Proposed |
