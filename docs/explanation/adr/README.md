@@ -22,15 +22,15 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0011](0011-dependency-version-constraints-for-users.md) | 10 | Dependency version constraints for users | Accepted |
 | [0012](0012-role-of-the-llm-in-project-creation.md) | 11a | Role of the LLM in project creation | Accepted |
 | [0013](0013-template-engine.md) | 11b | Template engine | Accepted |
-| [0014](0014-interaction-model-of-harness-new.md) | 12 | Interaction model of `harness new` | Accepted |
+| [0014](0014-interaction-model-of-ankor-new.md) | 12 | Interaction model of `ankor new` | Accepted |
 | [0015](0015-prompts-and-terminal-output.md) | 13 | Prompts and terminal output | Accepted |
-| [0016](0016-steps-of-harness-new.md) | 14 | Steps of `harness new` | Accepted |
+| [0016](0016-steps-of-ankor-new.md) | 14 | Steps of `ankor new` | Accepted |
 | [0017](0017-isolated-environment.md) | 15 | Isolated environment | Accepted |
 | [0018](0018-base-image.md) | 16 | Base image | Accepted |
 | [0019](0019-configurable-java-version.md) | 16b | Configurable Java version | Accepted |
 | [0020](0020-docker-compose.md) | 17 | Docker Compose | Accepted |
 | [0021](0021-branching-model.md) | 18 | Branching model | Accepted |
-| [0022](0022-agents-invoking-harness-task.md) | 19 | Agents invoking `harness task` | Accepted |
+| [0022](0022-agents-invoking-ankor-task.md) | 19 | Agents invoking `ankor task` | Accepted |
 | [0023](0023-how-agents-discover-and-use-the-harness.md) | 20 | How agents discover and use the harness | Accepted |
 | [0024](0024-commit-messages.md) | 21 | Commit messages | Accepted |
 | [0025](0025-versioning.md) | 22 | Versioning | Accepted |
@@ -52,13 +52,13 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0041](0041-tool-conflicts-and-tested-combinations.md) | 34c | Tool conflicts and tested combinations | Accepted |
 | [0042](0042-python-quality-tools-for-the-harness.md) | 35 | Python quality tools for the harness | Accepted |
 | [0043](0043-pre-commit-hooks.md) | 36 | Pre-commit hooks | Accepted |
-| [0044](0044-behaviour-of-harness-check.md) | 37 | Behaviour of harness check | Accepted |
+| [0044](0044-behaviour-of-ankor-check.md) | 37 | Behaviour of ankor check | Accepted |
 | [0045](0045-ci-platform.md) | 38a | CI platform | Accepted |
 | [0046](0046-ci-workflows-and-jobs.md) | 38b | CI workflows and jobs | Accepted |
 | [0047](0047-ci-caching.md) | 39 | CI caching | Accepted |
 | [0048](0048-releases-of-generated-projects.md) | 40 | Releases of generated projects | Accepted |
 | [0049](0049-releasing-and-distributing-the-harness.md) | 41 | Releasing and distributing the harness | Accepted |
-| [0050](0050-checks-performed-by-harness-doctor.md) | 42 | Checks performed by harness doctor | Accepted |
+| [0050](0050-checks-performed-by-ankor-doctor.md) | 42 | Checks performed by ankor doctor | Accepted |
 | [0051](0051-logging-verbose-and-debug-modes.md) | 43 | Logging, verbose and debug modes | Accepted |
 | [0052](0052-profiling.md) | 44 | Profiling | Accepted |
 | [0053](0053-supported-agents.md) | 45 | Supported agents | Accepted |
@@ -79,10 +79,11 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0068](0068-time-and-cost-limits-per-task.md) | 53 | Time and cost limits per task | Accepted |
 | [0069](0069-minimal-content-of-the-python-pack.md) | 54 | Minimal content of the Python pack | Accepted |
 | [0070](0070-user-pack-directory.md) | 55 | User pack directory | Accepted |
-| [0071](0071-adopting-existing-projects-with-harness-init.md) | 56 | Adopting existing projects with harness init | Accepted |
+| [0071](0071-adopting-existing-projects-with-ankor-init.md) | 56 | Adopting existing projects with ankor init | Accepted |
 | [0072](0072-additional-commands.md) | 57 | Additional commands | Accepted |
 | [0073](0073-location-of-packs-in-the-installed-harness.md) | 58 | Location of packs in the installed harness | Accepted |
 | [0074](0074-documentation-site.md) | 60e | Documentation site | Accepted |
 | [0075](0075-dogfooding-the-harness-manages-its-own-repository.md) | 63 | Dogfooding: the harness manages its own repository | Accepted |
 | [0076](0076-pull-request-merge-method.md) | 24a | Pull request merge method | Accepted |
 | [0077](0077-branch-protection-of-main.md) | 24 | Branch protection of main | Accepted |
+| [0078](0078-product-name.md) | 61 | Product name | Accepted |

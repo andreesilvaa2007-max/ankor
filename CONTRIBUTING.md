@@ -8,7 +8,7 @@ Requirements: Git, [uv](https://docs.astral.sh/uv/) and Docker.
 
 ```sh
 git clone <repository-url>
-cd Software-Engeneering-Harness
+cd ankor
 uv sync                  # creates .venv with the exact versions from uv.lock
 ```
 
@@ -20,17 +20,17 @@ uv sync                  # creates .venv with the exact versions from uv.lock
 ## Repository layout
 
 ```
-src/harness/
+src/ankor/
 ├── cli.py          # command-line entry point (Click); parses arguments only
 ├── commands/       # one module per command; uses services
 ├── services/       # the only code that talks to external tools (git, Docker, agents…)
-├── models/         # Pydantic models for pack.yaml, .harness.yaml and agent adapters
+├── models/         # Pydantic models for pack.yaml, .ankor.yaml and agent adapters
 ├── packs/          # one folder per language: pack.yaml + template/ (no Python code)
 └── agents/         # one YAML adapter per agent
 tests/
 ├── unit/           # fast tests; external tools replaced by mocks
 ├── integration/    # real git in temporary folders, no Docker
-└── e2e/            # generate a project per pack and run harness check (CI)
+└── e2e/            # generate a project per pack and run ankor check (CI)
 docs/               # Diátaxis: tutorial/, how-to/, reference/, explanation/
 ```
 
@@ -40,7 +40,7 @@ Layering rule: `cli` → `commands` → `services`. Commands never call external
 
 We follow **GitHub Flow** ([ADR-0021](docs/explanation/adr/0021-branching-model.md)):
 
-1. Create a short-lived branch from `main`, named after the type of change: `feat/…`, `fix/…`, `docs/…`, `test/…`, `ci/…`, `refactor/…`, `chore/…`. Branches created by `harness task` use `agent/…`.
+1. Create a short-lived branch from `main`, named after the type of change: `feat/…`, `fix/…`, `docs/…`, `test/…`, `ci/…`, `refactor/…`, `chore/…`. Branches created by `ankor task` use `agent/…`.
 2. Commit small, self-contained changes (see [commit messages](#commit-messages)).
 3. Open a pull request using the template and keep it focused on one feature or fix.
 4. Merge only when CI is green and the other team member has reviewed and understood the change.
@@ -71,7 +71,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/) ([AD
 
 Examples: `feat(new): render *.j2 templates with Jinja2`, `fix(check): skip steps whose dependencies failed`, `docs(adr): add ADR-0077 (…)`.
 
-A breaking change is marked with `!` after the type (`feat!: …`) or a `BREAKING CHANGE:` footer. Commits created by `harness task` carry the trailers `Harness-Task:` and `Agent:`.
+A breaking change is marked with `!` after the type (`feat!: …`) or a `BREAKING CHANGE:` footer. Commits created by `ankor task` carry the trailers `Ankor-Task:` and `Agent:`.
 
 Each commit should do one thing. Unrelated changes go into separate commits, even in the same pull request.
 
@@ -104,4 +104,4 @@ Documentation is written in English and organised with [Diátaxis](https://diata
 
 ## Dependency updates
 
-Dependabot proposes updates weekly. When an update breaks the build: split grouped updates to find the culprit, try `harness task --branch <dependabot-branch>`, otherwise fix it by hand in the pull request, and as a last resort ignore the version and open an issue ([ADR-0032](docs/explanation/adr/0032-policy-when-an-update-breaks-the-build.md)).
+Dependabot proposes updates weekly. When an update breaks the build: split grouped updates to find the culprit, try `ankor task --branch <dependabot-branch>`, otherwise fix it by hand in the pull request, and as a last resort ignore the version and open an issue ([ADR-0032](docs/explanation/adr/0032-policy-when-an-update-breaks-the-build.md)).

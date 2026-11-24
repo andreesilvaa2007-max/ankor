@@ -3,11 +3,11 @@ status: accepted
 date: 2026-11-23
 ---
 
-# ADR-0022: Agents invoking `harness task`
+# ADR-0022: Agents invoking `ankor task`
 
 ## Context and problem statement
 
-A person's agent may run `harness task`, which starts another agent. Risks: recursion, doubled cost and conflicting edits.
+A person's agent may run `ankor task`, which starts another agent. Risks: recursion, doubled cost and conflicting edits.
 
 ## Decision drivers
 
@@ -19,14 +19,14 @@ A person's agent may run `harness task`, which starts another agent. Risks: recu
 * Forbidden
 * Allowed with a maximum depth of 1
 * Unrestricted
-* Remove `harness task`
+* Remove `ankor task`
 * Forbidden, with proposals written to a file
 
 ## Decision outcome
 
 Chosen option: "Allowed with a maximum depth of 1", because people talk naturally to their own agent, which can decide when to delegate, without the risk of recursion.
 
-The harness sets `HARNESS_TASK_DEPTH` in the agent's container; `harness task` refuses to run when the value is 1 or more.
+The harness sets `ANKOR_TASK_DEPTH` in the agent's container; `ankor task` refuses to run when the value is 1 or more.
 
 ### Consequences
 
@@ -34,7 +34,7 @@ The harness sets `HARNESS_TASK_DEPTH` in the agent's container; `harness task` r
 
 ### Confirmation
 
-A test checks that `harness task` refuses to run with `HARNESS_TASK_DEPTH=1`.
+A test checks that `ankor task` refuses to run with `ANKOR_TASK_DEPTH=1`.
 
 ## Pros and cons of the options
 
@@ -53,7 +53,7 @@ A test checks that `harness task` refuses to run with `HARNESS_TASK_DEPTH=1`.
 * Good, because no work
 * Bad, because unbounded recursion and cost
 
-### Remove `harness task`
+### Remove `ankor task`
 
 * Good, because removes the problem
 * Bad, because loses the central feature

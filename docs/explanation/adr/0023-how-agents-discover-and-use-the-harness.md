@@ -26,7 +26,7 @@ An agent must know that the harness exists, which commands to use and how to rea
 
 Chosen option: "Instructions, skills and `--json` (MCP as an extra)", because it combines universality, convenience and robustness.
 
-Generated projects include `AGENTS.md` (for any agent), `CLAUDE.md` importing it with `@AGENTS.md`, commands and skills in `.claude/` (`/check`, `/task`), and every command supports `--json`. An MCP server is an optional extra. Because a `CLAUDE.md` created mid-session is not guaranteed to be loaded, `harness new` tells the agent which `AGENTS.md` to read.
+Generated projects include `AGENTS.md` (for any agent), `CLAUDE.md` importing it with `@AGENTS.md`, commands and skills in `.claude/` (`/check`, `/task`), and every command supports `--json`. An MCP server is an optional extra. Because a `CLAUDE.md` created mid-session is not guaranteed to be loaded, `ankor new` tells the agent which `AGENTS.md` to read.
 
 ### Consequences
 

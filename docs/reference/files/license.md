@@ -4,7 +4,7 @@
 
 ## What it is
 
-Licence text of the project (only when chosen with `harness new --license`).
+Licence text of the project (only when chosen with `ankor new --license`).
 
 ## Purpose
 
@@ -22,7 +22,7 @@ Copyright (c) 2026 <author>
 ## Ownership
 
 - **Edited after generation by:** The team.
-- **May the `harness task` agent change it?** Yes.
+- **May the `ankor task` agent change it?** Yes.
 
 ## See also
 

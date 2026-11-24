@@ -7,7 +7,7 @@ date: 2026-11-24
 
 ## Context and problem statement
 
-By default, the wheel contains only the code under `src/harness/`. A `packs/` folder at the repository root would be left out, so the installed harness could not create projects.
+By default, the wheel contains only the code under `src/ankor/`. A `packs/` folder at the repository root would be left out, so the installed harness could not create projects.
 
 ## Decision drivers
 
@@ -17,17 +17,17 @@ By default, the wheel contains only the code under `src/harness/`. A `packs/` fo
 
 ## Considered options
 
-* Package data in `src/harness/packs/`
+* Package data in `src/ankor/packs/`
 * `packs/` at the root, force-included by the build
 * Download packs at first use
 * Package data with an explicit search order
-* Separate `harness-packs` package
+* Separate `ankor-packs` package
 
 ## Decision outcome
 
 Chosen option: "Package data with an explicit search order", because it is the convention in established Python projects and ships packs with the exact harness version.
 
-Packs and agent adapters are package data in `src/harness/packs/` and `src/harness/agents/`, read with `importlib.resources`. Packs are searched first in the installed package, then in `~/.config/harness/packs/` ([ADR-0070](0070-user-pack-directory.md)). Packs contain no Python code, only YAML and templates.
+Packs and agent adapters are package data in `src/ankor/packs/` and `src/ankor/agents/`, read with `importlib.resources`. Packs are searched first in the installed package, then in `~/.config/ankor/packs/` ([ADR-0070](0070-user-pack-directory.md)). Packs contain no Python code, only YAML and templates.
 
 ### Consequences
 
@@ -36,11 +36,11 @@ Packs and agent adapters are package data in `src/harness/packs/` and `src/harne
 
 ### Confirmation
 
-A test builds the wheel, installs it in a temporary environment and runs `harness new`.
+A test builds the wheel, installs it in a temporary environment and runs `ankor new`.
 
 ## Pros and cons of the options
 
-### Package data in `src/harness/packs/`
+### Package data in `src/ankor/packs/`
 
 * Good, because standard; no special build configuration
 * Bad, because packs are no longer at the repository root
@@ -59,7 +59,7 @@ A test builds the wheel, installs it in a temporary environment and runs `harnes
 
 * Good, because standard, consistent with the user pack directory, easy to test
 
-### Separate `harness-packs` package
+### Separate `ankor-packs` package
 
 * Good, because independent versioning
 * Bad, because another package to publish and keep consistent

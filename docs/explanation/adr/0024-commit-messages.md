@@ -27,7 +27,7 @@ Commit messages are the most visible part of traceability, including commits mad
 
 Chosen options: "Enforced Conventional Commits", "Plus agent trailers", because it gives a filterable history tied to SemVer and records responsibility for agent work.
 
-Commits follow Conventional Commits, enforced by a `commit-msg` hook and in CI. Commits made by `harness task` include the trailers `Harness-Task: <description>` and `Agent: <agent>`.
+Commits follow Conventional Commits, enforced by a `commit-msg` hook and in CI. Commits made by `ankor task` include the trailers `Ankor-Task: <description>` and `Agent: <agent>`.
 
 ### Consequences
 
@@ -66,4 +66,4 @@ The `commit-msg` hook and a CI job validate messages.
 ## More information
 
 * Decision 21 in the decision plan ([roadmap](../../roadmap.md)).
-* Trailers apply only to commits created by `harness task`.
+* Trailers apply only to commits created by `ankor task`.

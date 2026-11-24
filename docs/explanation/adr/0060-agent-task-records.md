@@ -26,11 +26,11 @@ Each agent task needs its own record for traceability.
 
 Chosen option: "Plus a summary in the pull request and commits", because it shares traceability through Git.
 
-`.harness/tasks/<id>/` holds `task.json` (request, agent, branch, final status, attempts, stop reason, cost and duration per attempt), `attempt-N.log` and `summary.md`. The summary, including cost and duration, is also used in the pull request body; commit trailers identify the task.
+`.ankor/tasks/<id>/` holds `task.json` (request, agent, branch, final status, attempts, stop reason, cost and duration per attempt), `attempt-N.log` and `summary.md`. The summary, including cost and duration, is also used in the pull request body; commit trailers identify the task.
 
 ### Consequences
 
-* Good, because basis for `harness task --list`
+* Good, because basis for `ankor task --list`
 
 ### Confirmation
 

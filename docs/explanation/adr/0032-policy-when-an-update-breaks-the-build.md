@@ -19,7 +19,7 @@ CI stops a breaking update from reaching `main`, but the problem still has to be
 
 * A person fixes it in the pull request
 * Ignore the version and open an issue
-* The agent fixes it (`harness task --branch`)
+* The agent fixes it (`ankor task --branch`)
 * Split grouped pull requests
 * Combined, staged policy
 
@@ -27,11 +27,11 @@ CI stops a breaking update from reaching `main`, but the problem still has to be
 
 Chosen option: "Combined, staged policy", because it gives people and agents a clear process and keeps a person at the end.
 
-1. Split a failing grouped update to find the culprit. 2. Try the agent with `harness task "<problem>" --branch <Dependabot branch>`. 3. Otherwise, a person fixes it in the pull request using the dependency's changelog or migration guide. 4. As a last resort, `@dependabot ignore …` and open an issue. The policy is written in `CONTRIBUTING.md` and `AGENTS.md`.
+1. Split a failing grouped update to find the culprit. 2. Try the agent with `ankor task "<problem>" --branch <Dependabot branch>`. 3. Otherwise, a person fixes it in the pull request using the dependency's changelog or migration guide. 4. As a last resort, `@dependabot ignore …` and open an issue. The policy is written in `CONTRIBUTING.md` and `AGENTS.md`.
 
 ### Consequences
 
-* Bad, because `harness task` needs a `--branch` option
+* Bad, because `ankor task` needs a `--branch` option
 
 ### Confirmation
 
@@ -49,7 +49,7 @@ The policy is present in `CONTRIBUTING.md` and `AGENTS.md`.
 * Good, because does not block
 * Bad, because dependency stays outdated
 
-### The agent fixes it (`harness task --branch`)
+### The agent fixes it (`ankor task --branch`)
 
 * Good, because good use of the agent for migrations
 * Bad, because may fail on complex migrations

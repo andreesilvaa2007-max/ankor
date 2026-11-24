@@ -17,7 +17,7 @@ Consistent pull requests and issues; bug reports include what is needed to repro
 ## Why
 <!-- related issue or ADR -->
 ## How it was verified
-- [ ] `harness check` passes
+- [ ] `ankor check` passes
 - [ ] tests added or updated
 - [ ] documentation or ADR updated
 ```
@@ -25,7 +25,7 @@ Consistent pull requests and issues; bug reports include what is needed to repro
 ## Ownership
 
 - **Edited after generation by:** The team.
-- **May the `harness task` agent change it?** No.
+- **May the `ankor task` agent change it?** No.
 
 ## See also
 

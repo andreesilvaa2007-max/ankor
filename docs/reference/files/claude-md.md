@@ -19,7 +19,7 @@ Imports `AGENTS.md`, so the instructions are written only once.
 ## Ownership
 
 - **Edited after generation by:** Nobody.
-- **May the `harness task` agent change it?** No.
+- **May the `ankor task` agent change it?** No.
 
 ## Notes
 

@@ -27,7 +27,7 @@ Holds the team's conventions (names, imports, method length); formatting belongs
 ## Ownership
 
 - **Edited after generation by:** The team.
-- **May the `harness task` agent change it?** Yes.
+- **May the `ankor task` agent change it?** Yes.
 
 ## See also
 

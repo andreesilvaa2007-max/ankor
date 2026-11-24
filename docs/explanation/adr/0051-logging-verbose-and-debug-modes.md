@@ -20,13 +20,13 @@ Diagnosis needs complete information; everyday use needs clear messages.
 * `--verbose`
 * Plus a log file per run
 * Plus `--debug`
-* Plus the `logging` module with levels and `HARNESS_LOG_LEVEL`
+* Plus the `logging` module with levels and `ANKOR_LOG_LEVEL`
 
 ## Decision outcome
 
-Chosen option: "Plus the `logging` module with levels and `HARNESS_LOG_LEVEL`", because messages stay clear while complete information is available without reproducing the failure.
+Chosen option: "Plus the `logging` module with levels and `ANKOR_LOG_LEVEL`", because messages stay clear while complete information is available without reproducing the failure.
 
-Python `logging` with levels and `RichHandler`. `--verbose` shows each external command and its output; `--debug` shows the full traceback instead of the friendly message; `HARNESS_LOG_LEVEL` sets the level without flags. Each run writes a full log to `.harness/logs/<timestamp>-<command>.log` (ignored by Git; the 20 most recent are kept), and error messages point to it.
+Python `logging` with levels and `RichHandler`. `--verbose` shows each external command and its output; `--debug` shows the full traceback instead of the friendly message; `ANKOR_LOG_LEVEL` sets the level without flags. Each run writes a full log to `.ankor/logs/<timestamp>-<command>.log` (ignored by Git; the 20 most recent are kept), and error messages point to it.
 
 ### Consequences
 
@@ -57,7 +57,7 @@ A log file is created on every run.
 
 * Good, because traceback when needed
 
-### Plus the `logging` module with levels and `HARNESS_LOG_LEVEL` (chosen)
+### Plus the `logging` module with levels and `ANKOR_LOG_LEVEL` (chosen)
 
 * Good, because standard Python approach; Rich integration
 * Bad, because concepts to explain

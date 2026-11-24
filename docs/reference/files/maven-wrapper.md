@@ -20,7 +20,7 @@ distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-mav
 ## Ownership
 
 - **Edited after generation by:** Nobody (updated by Dependabot or by hand).
-- **May the `harness task` agent change it?** Yes.
+- **May the `ankor task` agent change it?** Yes.
 
 ## See also
 

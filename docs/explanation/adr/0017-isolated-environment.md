@@ -37,7 +37,7 @@ Each project has a `Dockerfile`, a `compose.yaml` and a `.devcontainer/devcontai
 
 ### Confirmation
 
-The end-to-end test runs `harness check` inside the container.
+The end-to-end test runs `ankor check` inside the container.
 
 ## Pros and cons of the options
 

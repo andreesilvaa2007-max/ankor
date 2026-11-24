@@ -27,7 +27,7 @@ Static analysis comes in several families (formatting, style, bug patterns, prop
 
 Chosen option: "All available, chosen at project creation", because each project can choose the appropriate level of rigour.
 
-The Java pack offers Spotless, Error Prone with NullAway, Checkstyle, Checker Framework, LiquidJava and SpotBugs. The selection is stored in `.harness.yaml` (`analysis.tools`) and `pom.xml.j2` includes only the selected plugins.
+The Java pack offers Spotless, Error Prone with NullAway, Checkstyle, Checker Framework, LiquidJava and SpotBugs. The selection is stored in `.ankor.yaml` (`analysis.tools`) and `pom.xml.j2` includes only the selected plugins.
 
 ### Consequences
 

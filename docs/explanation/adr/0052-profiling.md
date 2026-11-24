@@ -19,14 +19,14 @@ Profiling measures where time and memory are spent; benchmarking measures how lo
 * Nothing beyond what exists
 * Per-step duration in the normal output
 * Plus comparison with previous runs
-* Plus `harness profile` (JFR or cProfile)
+* Plus `ankor profile` (JFR or cProfile)
 * Plus profiling of the harness
 
 ## Decision outcome
 
 Chosen option: "Plus comparison with previous runs", because it detects regressions from data that is already recorded; program profiling waits for the lab session.
 
-`harness check` prints each step's duration and the total, and compares each step with the average of the last five runs, flagging significant increases.
+`ankor check` prints each step's duration and the total, and compares each step with the average of the last five runs, flagging significant increases.
 
 ### Consequences
 
@@ -53,7 +53,7 @@ Chosen option: "Plus comparison with previous runs", because it detects regressi
 * Good, because detects regressions (continuous benchmarking)
 * Bad, because previous timings must be read
 
-### Plus `harness profile` (JFR or cProfile)
+### Plus `ankor profile` (JFR or cProfile)
 
 * Good, because real profiling of the program
 * Bad, because tool may differ from the course

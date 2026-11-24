@@ -31,7 +31,7 @@ updates:
 ## Ownership
 
 - **Edited after generation by:** The team.
-- **May the `harness task` agent change it?** No.
+- **May the `ankor task` agent change it?** No.
 
 ## See also
 

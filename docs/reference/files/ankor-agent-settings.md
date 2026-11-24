@@ -1,10 +1,10 @@
-# `.harness/agent-settings.json`
+# `.ankor/agent-settings.json`
 
 > **Status:** specification. The example is illustrative.
 
 ## What it is
 
-Permissions and hooks for the `harness task` agent, generated for every task.
+Permissions and hooks for the `ankor task` agent, generated for every task.
 
 ## Purpose
 
@@ -15,18 +15,18 @@ Applies least privilege to the automated agent and gives it immediate feedback, 
 ```json
 {
   "permissions": {
-    "allow": ["Edit", "Bash(harness check:*)", "Bash(./mvnw:*)", "Bash(git commit:*)"],
+    "allow": ["Edit", "Bash(ankor check:*)", "Bash(./mvnw:*)", "Bash(git commit:*)"],
     "deny": ["Bash(git push:*)", "Bash(curl:*)", "Read(.env)", "Edit(AGENTS.md)", "Edit(.github/**)",
              "Edit(Dockerfile)", "Edit(compose.yaml)", "Edit(.devcontainer/**)"]
   },
-  "hooks": { "PostToolUse": ["…harness check --fast…"], "Stop": ["…harness check…"] }
+  "hooks": { "PostToolUse": ["…ankor check --fast…"], "Stop": ["…ankor check…"] }
 }
 ```
 
 ## Ownership
 
 - **Edited after generation by:** Nobody (regenerated for every task).
-- **May the `harness task` agent change it?** No.
+- **May the `ankor task` agent change it?** No.
 
 ## Notes
 

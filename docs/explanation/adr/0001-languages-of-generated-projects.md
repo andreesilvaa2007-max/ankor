@@ -36,7 +36,7 @@ Java with Maven is the main, complete pack. Each language is a self-contained pa
 
 ### Confirmation
 
-The end-to-end test generates a project for each pack and runs `harness check`.
+The end-to-end test generates a project for each pack and runs `ankor check`.
 
 ## Pros and cons of the options
 

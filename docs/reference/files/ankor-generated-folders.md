@@ -1,4 +1,4 @@
-# `.harness/logs/`, `.harness/tasks/`, `.harness/profiles/`
+# `.ankor/logs/`, `.ankor/tasks/`, `.ankor/profiles/`
 
 > **Status:** specification. The example is illustrative.
 
@@ -13,7 +13,7 @@ Local diagnostics and traceability.
 ## Example
 
 ```text
-.harness/
+.ankor/
 ├── logs/2026-11-24T15-30-12-check.log
 └── tasks/2026-11-24-add-average/
     ├── task.json
@@ -24,11 +24,11 @@ Local diagnostics and traceability.
 ## Ownership
 
 - **Edited after generation by:** Nobody.
-- **May the `harness task` agent change it?** Not applicable.
+- **May the `ankor task` agent change it?** Not applicable.
 
 ## Notes
 
-These folders are ignored by Git; `.harness/prompts/` is not, because it is versioned.
+These folders are ignored by Git; `.ankor/prompts/` is not, because it is versioned.
 
 ## See also
 

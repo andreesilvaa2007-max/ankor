@@ -21,7 +21,7 @@ The sample code must be substantial enough for the final `check`; in Java, the f
 * Logic separated from `main`
 * Plus `--package`
 * Plus `--describe` replacing the sample
-* Plus `harness run`
+* Plus `ankor run`
 
 ## Decision outcome
 
@@ -59,7 +59,7 @@ The end-to-end test uses `--package`.
 * Good, because consistent with the LLM's role; no leftover code
 * Bad, because extra instruction in the agent request
 
-### Plus `harness run`
+### Plus `ankor run`
 
 * Good, because run without knowing Maven
 * Bad, because extra command (decided separately)

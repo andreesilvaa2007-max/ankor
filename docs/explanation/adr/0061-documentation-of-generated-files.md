@@ -27,7 +27,7 @@ The harness documentation must describe every generated file. Diátaxis classifi
 
 Chosen option: "Plus a CI check", because it combines complete reference, a single source for our formats and automatic verification.
 
-Each generated file has a page in `docs/reference/files/` (what it is, purpose, example, who edits it, whether the agent may change it, official documentation). Generated files start with a header comment where the format allows. `.harness.yaml`, `pack.yaml` and `agents/*.yaml` have a JSON Schema exported from Pydantic, generated reference and a `yaml-language-server` modeline. A CI test fails if a template file has no reference page or if the schema or generated reference is stale.
+Each generated file has a page in `docs/reference/files/` (what it is, purpose, example, who edits it, whether the agent may change it, official documentation). Generated files start with a header comment where the format allows. `.ankor.yaml`, `pack.yaml` and `agents/*.yaml` have a JSON Schema exported from Pydantic, generated reference and a `yaml-language-server` modeline. A CI test fails if a template file has no reference page or if the schema or generated reference is stale.
 
 ### Consequences
 

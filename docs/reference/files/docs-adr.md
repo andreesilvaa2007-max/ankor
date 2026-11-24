@@ -21,7 +21,7 @@ docs/adr/
 ## Ownership
 
 - **Edited after generation by:** The team.
-- **May the `harness task` agent change it?** Yes.
+- **May the `ankor task` agent change it?** Yes.
 
 ## See also
 

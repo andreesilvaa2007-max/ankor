@@ -24,8 +24,8 @@ The harness creates and maintains software projects with engineering practices a
 
 ```mermaid
 flowchart LR
-    P([Developer]) -->|harness new / check / task / doctor| H[Harness]
-    AG([Developer's agent]) -->|harness check / task| H
+    P([Developer]) -->|ankor new / check / task / doctor| H[Ankor]
+    AG([Developer's agent]) -->|ankor check / task| H
     H -->|docker compose| D[(Project container)]
     D --> AI[Agent in headless mode]
     D --> MV[Maven, JDK, analysis tools]
@@ -42,9 +42,9 @@ flowchart LR
 
 **Principles**
 
-- **The LLM proposes, the harness verifies, a human approves.** Nothing produced by an agent reaches `main` without `harness check` and human review.
-- **One definition of "good":** `harness check`, always run inside the container.
-- **Configuration lives in the project:** `.harness.yaml`, `Dockerfile`, `compose.yaml` and `mvnw` are versioned in each project.
+- **The LLM proposes, the harness verifies, a human approves.** Nothing produced by an agent reaches `main` without `ankor check` and human review.
+- **One definition of "good":** `ankor check`, always run inside the container.
+- **Configuration lives in the project:** `.ankor.yaml`, `Dockerfile`, `compose.yaml` and `mvnw` are versioned in each project.
 - **Deterministic baseline, optional LLM:** templates guarantee an identical baseline; the LLM is only used in optional, verified steps.
 
 **Technologies**
@@ -75,8 +75,8 @@ flowchart TB
     subgraph MOD[models/ — Pydantic]
         MP[Pack] & MC[ProjectConfig] & MA[AgentAdapter]
     end
-    PK --> PACKS[(src/harness/packs/&lt;language&gt;/<br/>pack.yaml + template/)]
-    AGT --> AGENTS[(src/harness/agents/&lt;name&gt;.yaml)]
+    PK --> PACKS[(src/ankor/packs/&lt;language&gt;/<br/>pack.yaml + template/)]
+    AGT --> AGENTS[(src/ankor/agents/&lt;name&gt;.yaml)]
 ```
 
 | Block | Responsibility |
@@ -84,44 +84,44 @@ flowchart TB
 | `cli` | parses arguments and dispatches to a command; contains no logic |
 | `commands` | logic of each command, using services |
 | `services` | the only place that talks to each external tool; replaced by mocks in tests |
-| `models` | validated formats of `pack.yaml`, `.harness.yaml` and agent adapters |
-| `src/harness/packs/` | one folder per language (configuration and templates, no code), shipped as package data and discovered automatically ([ADR-0073](adr/0073-location-of-packs-in-the-installed-harness.md)) |
-| `src/harness/agents/` | one adapter per agent (headless command, installation, authentication, permissions) |
+| `models` | validated formats of `pack.yaml`, `.ankor.yaml` and agent adapters |
+| `src/ankor/packs/` | one folder per language (configuration and templates, no code), shipped as package data and discovered automatically ([ADR-0073](adr/0073-location-of-packs-in-the-installed-harness.md)) |
+| `src/ankor/agents/` | one adapter per agent (headless command, installation, authentication, permissions) |
 
 Commands and options: [`../reference/commands.md`](../reference/commands.md). Generated files: [`../reference/generated-project.md`](../reference/generated-project.md).
 
 ## 5. Cross-cutting concepts
 
-### `harness new` flow
+### `ankor new` flow
 
 ```mermaid
 flowchart LR
-    A[arguments + prompts] --> B[validate pack] --> C[copy template<br/>Jinja2 for *.j2] --> D[write .harness.yaml]
+    A[arguments + prompts] --> B[validate pack] --> C[copy template<br/>Jinja2 for *.j2] --> D[write .ankor.yaml]
     D --> E[git init + commit] --> F[pre-commit install] --> G[docker build]
     G --> H{--github?}
     H -->|yes| I[gh repo create + push + protection]
     H -->|no| J
-    I --> J[harness check<br/>green baseline] --> K{--describe?}
-    K -->|yes| L[harness task]
+    I --> J[ankor check<br/>green baseline] --> K{--describe?}
+    K -->|yes| L[ankor task]
 ```
 
 A failing optional step is reported together with the manual fix; the project is never deleted.
 
-### `harness task` flow
+### `ankor task` flow
 
 ```mermaid
 sequenceDiagram
     participant P as Developer or agent (depth 0)
     participant H as Harness
     participant A as Agent (container, depth 1)
-    P->>H: harness task "…" / --file / --issue
+    P->>H: ankor task "…" / --file / --issue
     H->>H: branch agent/<task>; agent permissions and hooks
     loop until max_attempts or no progress
         H->>A: request (template) or errors (same session)
         A->>A: edits; PostToolUse hook: check --fast
-        A->>H: Stop hook → harness check
+        A->>H: Stop hook → ankor check
     end
-    H->>H: commits with trailers; record in .harness/tasks/
+    H->>H: commits with trailers; record in .ankor/tasks/
     alt developer present
         H->>P: diff + keep / discard / pull request
     else nobody present, GitHub configured
@@ -133,10 +133,10 @@ sequenceDiagram
 
 ### Other concepts
 
-- **Configuration in the project:** `.harness.yaml` is each project's source of truth (coverage thresholds, analysis profile, agent); generated files derive from it and `harness regenerate` keeps them consistent.
+- **Configuration in the project:** `.ankor.yaml` is each project's source of truth (coverage thresholds, analysis profile, agent); generated files derive from it and `ankor regenerate` keeps them consistent.
 - **Extensibility through configuration:** languages (`packs/`) and agents (`agents/`) are added as validated YAML.
 - **Agent safety:** least privilege; no push; no access to the user's memory; instructions, CI and environment configuration protected ([ADR-0057](adr/0057-agent-permissions.md), [ADR-0065](adr/0065-agent-access-to-environment-configuration.md)).
-- **Diagnostics:** `harness doctor`, per-run logs, `--verbose`/`--debug`, `--json` on every command.
+- **Diagnostics:** `ankor doctor`, per-run logs, `--verbose`/`--debug`, `--json` on every command.
 - **Versioning and releases:** SemVer; the tag is the single source of the version; generated changelog; checksums and provenance attestation when public.
 
 ## 6. Architecture decisions

@@ -15,15 +15,15 @@ Keeps build output, logs and secrets out of the repository.
 ```gitignore
 target/
 .env
-.harness/logs/
-.harness/tasks/
-.harness/profiles/
+.ankor/logs/
+.ankor/tasks/
+.ankor/profiles/
 ```
 
 ## Ownership
 
 - **Edited after generation by:** The team.
-- **May the `harness task` agent change it?** Yes.
+- **May the `ankor task` agent change it?** Yes.
 
 ## See also
 

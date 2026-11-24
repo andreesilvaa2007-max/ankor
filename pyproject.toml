@@ -3,7 +3,7 @@ requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
-name = "harness"
+name = "ankor"
 description = "Creates software projects with engineering practices in place and lets AI coding agents work within them."
 readme = "README.md"
 license = "Apache-2.0"
@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.scripts]
-harness = "harness.cli:main"
+ankor = "ankor.cli:main"
 
 [dependency-groups]
 dev = [
@@ -35,7 +35,7 @@ source = "vcs"
 fallback-version = "0.0.0"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/harness"]
+packages = ["src/ankor"]
 
 [tool.ruff]
 line-length = 100

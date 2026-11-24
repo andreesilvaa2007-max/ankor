@@ -29,7 +29,7 @@ Without a licence, a public repository is all rights reserved. Visibility and li
 
 Chosen options: "Private until assessment, public afterwards, licence chosen now", "Apache 2.0 licence with a NOTICE file", "Generated projects: `--license`, none by default", because it meets both attribution requirements and keeps the project open source while protecting it until grading.
 
-The repository stays private until assessment. The harness is licensed under Apache License 2.0 with a [`NOTICE`](../../../NOTICE) file; `pyproject.toml` declares `license = "Apache-2.0"`. `harness new --license mit|apache-2.0|gpl-3.0|none` sets the generated project's licence (`none` by default) in `LICENSE`, `pom.xml`, `.harness.yaml` and the README.
+The repository stays private until assessment. The harness is licensed under Apache License 2.0 with a [`NOTICE`](../../../NOTICE) file; `pyproject.toml` declares `license = "Apache-2.0"`. `ankor new --license mit|apache-2.0|gpl-3.0|none` sets the generated project's licence (`none` by default) in `LICENSE`, `pom.xml`, `.ankor.yaml` and the README.
 
 ### Consequences
 

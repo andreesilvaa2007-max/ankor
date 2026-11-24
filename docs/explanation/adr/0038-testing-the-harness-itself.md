@@ -27,7 +27,7 @@ The harness calls external tools; mocks alone do not prove that the parts work t
 
 Chosen option: "Plus end-to-end tests in CI", because the end-to-end test catches broken templates before users do.
 
-pytest at three levels: unit tests with mocked services, integration tests with real git in `tmp_path`, and an end-to-end test in CI that runs `harness new demo --lang <pack> --no-input` and `harness check` with real Docker for each pack. `harness task` is tested with a simulated agent.
+pytest at three levels: unit tests with mocked services, integration tests with real git in `tmp_path`, and an end-to-end test in CI that runs `ankor new demo --lang <pack> --no-input` and `ankor check` with real Docker for each pack. `ankor task` is tested with a simulated agent.
 
 ### Consequences
 

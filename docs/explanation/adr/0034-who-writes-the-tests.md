@@ -7,7 +7,7 @@ date: 2026-11-24
 
 ## Context and problem statement
 
-An agent may "fix" a failing test by deleting or weakening it, turning `harness check` green while the defect remains.
+An agent may "fix" a failing test by deleting or weakening it, turning `ankor check` green while the defect remains.
 
 ## Decision drivers
 

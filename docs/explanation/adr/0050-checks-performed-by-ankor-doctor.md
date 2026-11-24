@@ -3,7 +3,7 @@ status: accepted
 date: 2026-11-24
 ---
 
-# ADR-0050: Checks performed by harness doctor
+# ADR-0050: Checks performed by ankor doctor
 
 ## Context and problem statement
 
@@ -27,7 +27,7 @@ date: 2026-11-24
 
 Chosen option: "Every group, pack-specific checks and `--json`", because it gives a complete, extensible diagnosis; a missing agent is a warning, not a failure.
 
-Checks cover the system (Docker installed and running, Compose, git, uv, `gh` if used), the project (valid `.harness.yaml`, pack, harness version, image built), Git (repository, hooks, remote, pending changes), the agent and resources (disk, memory). Each failure suggests a fix. Packs can declare additional checks. A missing agent produces a warning that `harness task` and `--describe` are unavailable. `--fix` (safe, non-destructive fixes only) is an optional extension.
+Checks cover the system (Docker installed and running, Compose, git, uv, `gh` if used), the project (valid `.ankor.yaml`, pack, harness version, image built), Git (repository, hooks, remote, pending changes), the agent and resources (disk, memory). Each failure suggests a fix. Packs can declare additional checks. A missing agent produces a warning that `ankor task` and `--describe` are unavailable. `--fix` (safe, non-destructive fixes only) is an optional extension.
 
 ### Consequences
 

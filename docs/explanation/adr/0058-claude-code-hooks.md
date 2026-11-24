@@ -26,7 +26,7 @@ Claude Code hooks run during the agent session and their output is returned to t
 
 Chosen option: "Plus a `Stop` hook requiring a full `check`", because it gives immediate feedback and prevents finishing while `check` fails.
 
-In the task agent's settings: `PostToolUse` on edits formats the file and runs `harness check --fast`; `Stop` runs the full `harness check` and only allows completion when it passes. Each blocked `Stop` counts as one attempt towards `max_attempts`.
+In the task agent's settings: `PostToolUse` on edits formats the file and runs `ankor check --fast`; `Stop` runs the full `ankor check` and only allows completion when it passes. Each blocked `Stop` counts as one attempt towards `max_attempts`.
 
 ### Consequences
 

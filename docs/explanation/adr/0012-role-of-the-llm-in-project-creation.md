@@ -20,13 +20,13 @@ Project files could be produced by templates or by an LLM working from documenta
 * LLM generates everything
 * Templates, then optional LLM customisation (`--describe`)
 * LLM only helps write the templates
-* LLM drafts new packs (`harness pack create`)
+* LLM drafts new packs (`ankor pack create`)
 
 ## Decision outcome
 
-Chosen options: "Templates, then optional LLM customisation (`--describe`)", "LLM drafts new packs (`harness pack create`)", because the harness baseline must be reliable: the supervisor should not be as unpredictable as what it supervises.
+Chosen options: "Templates, then optional LLM customisation (`--describe`)", "LLM drafts new packs (`ankor pack create`)", because the harness baseline must be reliable: the supervisor should not be as unpredictable as what it supervises.
 
-Templates always generate the baseline. `harness new … --describe "…"` optionally runs `harness task` to create initial domain code. `harness pack create <language>` drafts a pack that is validated and reviewed by a person; it is implemented after the core.
+Templates always generate the baseline. `ankor new … --describe "…"` optionally runs `ankor task` to create initial domain code. `ankor pack create <language>` drafts a pack that is validated and reviewed by a person; it is implemented after the core.
 
 ### Consequences
 
@@ -52,7 +52,7 @@ Without the LLM, the end-to-end test always generates the same project.
 ### Templates, then optional LLM customisation (`--describe`) (chosen)
 
 * Good, because reliable baseline with optional smart content
-* Good, because reuses `harness task`
+* Good, because reuses `ankor task`
 * Bad, because the LLM step is not reproducible
 
 ### LLM only helps write the templates
@@ -60,7 +60,7 @@ Without the LLM, the end-to-end test always generates the same project.
 * Good, because responsible use; deterministic product
 * Bad, because the LLM is outside the product
 
-### LLM drafts new packs (`harness pack create`) (chosen)
+### LLM drafts new packs (`ankor pack create`) (chosen)
 
 * Good, because supports the add-a-language guide; result is fixed after review
 * Bad, because extra work

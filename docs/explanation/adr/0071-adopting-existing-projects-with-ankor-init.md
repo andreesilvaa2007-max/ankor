@@ -3,7 +3,7 @@ status: accepted
 date: 2026-11-24
 ---
 
-# ADR-0071: Adopting existing projects with harness init
+# ADR-0071: Adopting existing projects with ankor init
 
 ## Context and problem statement
 
@@ -17,7 +17,7 @@ The harness only works with projects it created. Adopting an existing project (f
 
 ## Considered options
 
-* Not supported; `harness new` only
+* Not supported; `ankor new` only
 * Simple `init`: detect the pack and add only missing files
 * Plus a diff and prompt for each existing file
 * Plus a baseline `check` for adopted projects
@@ -27,7 +27,7 @@ The harness only works with projects it created. Adopting an existing project (f
 
 Chosen option: "Documented future work, with the simple `init` as a priority extra", because it keeps the core focused while providing a ready design; the simple version is the first extra to implement after the core.
 
-Adoption is documented as future work with a defined design, and the simple `harness init` is the highest-priority extra once the core is complete. Design: detect the pack from existing files (`pom.xml` → Java, `pyproject.toml` → Python); generate `.harness.yaml`, `AGENTS.md`, `CLAUDE.md`, `Dockerfile`, `compose.yaml`, devcontainer, hooks and CI only when absent; never modify existing files; report what is missing for `harness check` to pass (for example, the JaCoCo plugin in `pom.xml`).
+Adoption is documented as future work with a defined design, and the simple `ankor init` is the highest-priority extra once the core is complete. Design: detect the pack from existing files (`pom.xml` → Java, `pyproject.toml` → Python); generate `.ankor.yaml`, `AGENTS.md`, `CLAUDE.md`, `Dockerfile`, `compose.yaml`, devcontainer, hooks and CI only when absent; never modify existing files; report what is missing for `ankor check` to pass (for example, the JaCoCo plugin in `pom.xml`).
 
 ### Consequences
 
@@ -40,7 +40,7 @@ If implemented: a test adopts a sample Maven project and verifies that no existi
 
 ## Pros and cons of the options
 
-### Not supported; `harness new` only
+### Not supported; `ankor new` only
 
 * Good, because no work
 * Bad, because the most common real-world case is left out

@@ -27,7 +27,7 @@ Slow hooks lead to `--no-verify`; Java tools run inside the container.
 
 Chosen option: "The above, generated from the analysis profile", because commits stay fast, pushes are verified and secrets are blocked, consistently with the profile.
 
-`pre-commit`: formatting, trailing whitespace, YAML validity, large files and gitleaks; `commit-msg`: Conventional Commits; `pre-push`: full `harness check`. `.pre-commit-config.yaml` is rendered from the active tools; tools that run in the container are invoked through the harness.
+`pre-commit`: formatting, trailing whitespace, YAML validity, large files and gitleaks; `commit-msg`: Conventional Commits; `pre-push`: full `ankor check`. `.pre-commit-config.yaml` is rendered from the active tools; tools that run in the container are invoked through the harness.
 
 ### Consequences
 
@@ -35,7 +35,7 @@ Chosen option: "The above, generated from the analysis profile", because commits
 
 ### Confirmation
 
-`harness doctor` reports whether hooks are installed.
+`ankor doctor` reports whether hooks are installed.
 
 ## Pros and cons of the options
 

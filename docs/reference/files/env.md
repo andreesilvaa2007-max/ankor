@@ -19,7 +19,7 @@ AGENT_TOKEN=…
 ## Ownership
 
 - **Edited after generation by:** The user.
-- **May the `harness task` agent change it?** No (reading is denied).
+- **May the `ankor task` agent change it?** No (reading is denied).
 
 ## Notes
 

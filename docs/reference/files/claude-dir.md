@@ -15,16 +15,16 @@ Gives Claude Code users shortcuts and detailed instructions that are loaded only
 ```text
 .claude/
 ├── commands/
-│   ├── check.md      # /check → runs harness check --json and summarises the errors
-│   └── task.md       # /task <description> → harness task
+│   ├── check.md      # /check → runs ankor check --json and summarises the errors
+│   └── task.md       # /task <description> → ankor task
 └── skills/
-    └── harness/      # how to use the harness in this project
+    └── ankor/      # how to use the harness in this project
 ```
 
 ## Ownership
 
 - **Edited after generation by:** The team.
-- **May the `harness task` agent change it?** No.
+- **May the `ankor task` agent change it?** No.
 
 ## Notes
 
