@@ -42,6 +42,22 @@ Orchestrates an agent task up to a pull request or a local branch. Unavailable w
 | `--branch <branch>` | work on an existing branch | [0032](../explanation/adr/0032-policy-when-an-update-breaks-the-build.md) |
 | `--list`, `--clean` | *(optional extension)* list and clean up tasks | [0055](../explanation/adr/0055-attempt-limit-and-task-completion.md) |
 
+## `harness run -- <args>`
+
+Builds and runs the project's program inside the container, using the run command declared in the pack's `pack.yaml`. Example: `harness run -- 12 15 18`. ([ADR-0072](../explanation/adr/0072-additional-commands.md))
+
+## `harness shell`
+
+Opens a shell inside the project container. ([ADR-0072](../explanation/adr/0072-additional-commands.md))
+
+## `harness --version`
+
+Prints the harness version. ([ADR-0072](../explanation/adr/0072-additional-commands.md))
+
+## `harness clean`
+
+*(Optional extension.)* Removes stopped containers, cache volumes and old logs after confirmation; the agent credentials volume is only removed after a separate, explicit confirmation. ([ADR-0072](../explanation/adr/0072-additional-commands.md))
+
 ## `harness doctor`
 
 Diagnoses the system, project, Git, agent and resources, suggesting a fix for each failure. `--fix` *(optional extension)* applies safe fixes. ([ADR-0050](../explanation/adr/0050-checks-performed-by-harness-doctor.md))
