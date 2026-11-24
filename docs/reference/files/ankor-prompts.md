@@ -1,10 +1,10 @@
-# `.harness/prompts/task.md.j2`
+# `.ankor/prompts/task.md.j2`
 
 > **Status:** specification. The example is illustrative.
 
 ## What it is
 
-Jinja2 template of the request that `harness task` sends to the agent.
+Jinja2 template of the request that `ankor task` sends to the agent.
 
 ## Purpose
 
@@ -16,14 +16,14 @@ Lets each team adapt the instructions given to the agent in headless mode.
 Task: {{ request }}
 
 Read AGENTS.md before you start.
-When you finish, run `harness check --json` and fix any errors.
+When you finish, run `ankor check --json` and fix any errors.
 Do not change files outside the project. Use Conventional Commits.
 ```
 
 ## Ownership
 
 - **Edited after generation by:** The team.
-- **May the `harness task` agent change it?** No.
+- **May the `ankor task` agent change it?** No.
 
 ## See also
 
