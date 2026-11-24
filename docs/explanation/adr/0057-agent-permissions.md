@@ -27,7 +27,7 @@ With a shared devcontainer, permissions are the second line of defence; in headl
 
 Chosen option: "Plus push and pull requests only by the harness", because it applies least privilege and guarantees by design that nothing reaches the remote unverified.
 
-The harness generates `.harness/agent-settings.json` for the task agent only. Allowed: editing project files, `harness check`, `./mvnw`, `git add`, `git commit`, `git diff`, `git status`. Denied: `git push`, `git reset --hard`, `rm -rf`, `curl`, `wget`, reading `.env` and credential files, and editing `.harness.yaml`, `.github/`, `CLAUDE.md`, `AGENTS.md`, `.claude/` and `.harness/prompts/`. The agent only commits locally; pushing and pull requests are done by the harness after `check`. The host's `~/.claude` (the user's memory) is never mounted, and any memory the agent creates in the container is discarded after each task; only credentials persist.
+The harness generates `.ankor/agent-settings.json` for the task agent only. Allowed: editing project files, `ankor check`, `./mvnw`, `git add`, `git commit`, `git diff`, `git status`. Denied: `git push`, `git reset --hard`, `rm -rf`, `curl`, `wget`, reading `.env` and credential files, and editing `.ankor.yaml`, `.github/`, `CLAUDE.md`, `AGENTS.md`, `.claude/` and `.ankor/prompts/`. The agent only commits locally; pushing and pull requests are done by the harness after `check`. The host's `~/.claude` (the user's memory) is never mounted, and any memory the agent creates in the container is discarded after each task; only credentials persist.
 
 ### Consequences
 
