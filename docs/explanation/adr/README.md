@@ -76,3 +76,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0065](0065-agent-access-to-environment-configuration.md) | 49b | Agent access to environment configuration | Proposed |
 | [0066](0066-documentation-language.md) | 59a | Documentation language | Proposed |
 | [0067](0067-language-of-cli-messages-values-and-source-code.md) | 59b | Language of CLI messages, values and source code | Proposed |
+| [0068](0068-time-and-cost-limits-per-task.md) | 53 | Time and cost limits per task | Proposed |
