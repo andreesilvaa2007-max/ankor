@@ -81,3 +81,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0070](0070-user-pack-directory.md) | 55 | User pack directory | Proposed |
 | [0071](0071-adopting-existing-projects-with-harness-init.md) | 56 | Adopting existing projects with harness init | Proposed |
 | [0072](0072-additional-commands.md) | 57 | Additional commands | Proposed |
+| [0073](0073-location-of-packs-in-the-installed-harness.md) | 58 | Location of packs in the installed harness | Proposed |
