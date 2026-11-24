@@ -19,19 +19,19 @@ The assignment requires the harness to support a coding agent. Integration can r
 
 * Prepare the ground (instructions and hooks)
 * Launch the agent in the sandbox
-* Orchestrate a complete task (`harness task`)
+* Orchestrate a complete task (`ankor task`)
 * Own mini-agent using a model API
 * Agent-agnostic support for several agents
 
 ## Decision outcome
 
-Chosen option: "Orchestrate a complete task (`harness task`)", because it demonstrates the complete engineering cycle around the agent and can be built in layers.
+Chosen option: "Orchestrate a complete task (`ankor task`)", because it demonstrates the complete engineering cycle around the agent and can be built in layers.
 
-`harness task "<description>"` creates a branch, runs the agent in headless mode inside the container, runs `harness check`, feeds failures back to the agent, and finishes with commits for human review. It is built in layers: instructions first, then the agent in the container, then orchestration.
+`ankor task "<description>"` creates a branch, runs the agent in headless mode inside the container, runs `ankor check`, feeds failures back to the agent, and finishes with commits for human review. It is built in layers: instructions first, then the agent in the container, then orchestration.
 
 ### Consequences
 
-* Good, because the agent's output always goes through `harness check` and human review
+* Good, because the agent's output always goes through `ankor check` and human review
 * Bad, because the agent step is not reproducible
 
 ### Confirmation
@@ -50,7 +50,7 @@ A test with a simulated agent covers branch, check and result; one documented ma
 * Good, because the agent runs inside the controlled environment
 * Bad, because login inside the container must be configured
 
-### Orchestrate a complete task (`harness task`) (chosen)
+### Orchestrate a complete task (`ankor task`) (chosen)
 
 * Good, because shows the full cycle: agent, verification, review, CI
 * Good, because can be built in layers that degrade safely
