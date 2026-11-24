@@ -81,6 +81,6 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 
 - [ ] All branches exist locally (`git branch -a`)
 - [ ] All tags exist locally (`git tag`)
-- [ ] The ZIP includes the `.git` folder
+- [ ] The ZIP includes the `.git` folder and is created from a fresh clone (no backup copies, no stale references)
 - [ ] Test in a clean folder: unzip, `git log --all --oneline`, `git tag`, install with uv, `harness new demo --lang java --no-input`
 - [ ] The README explains how to reproduce the setup on a machine with only Git, Docker and uv
