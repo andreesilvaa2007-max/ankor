@@ -13,16 +13,16 @@ Tells the agent how the project works, which commands to use, the conventions to
 ## Example
 
 ```markdown
-<!-- harness:begin — generated, do not edit by hand -->
+<!-- ankor:begin — generated, do not edit by hand -->
 # notas
 ## Commands
-- Verify: `harness check` (`--fast` while working, `--json` for structured errors)
-- A task is done when `harness check` passes
+- Verify: `ankor check` (`--fast` while working, `--json` for structured errors)
+- A task is done when `ankor check` passes
 ## Rules
 - Minimum coverage: 80% lines, 70% branches
 - Never weaken or delete tests to make them pass
 - Do not edit the Dockerfile, compose.yaml or .devcontainer/; describe needed changes in the pull request
-<!-- harness:end -->
+<!-- ankor:end -->
 
 ## Project notes
 - (written by the team)
@@ -30,8 +30,8 @@ Tells the agent how the project works, which commands to use, the conventions to
 
 ## Ownership
 
-- **Edited after generation by:** Generated block: the harness (`harness regenerate`). "Project notes" section: the team.
-- **May the `harness task` agent change it?** No.
+- **Edited after generation by:** Generated block: the harness (`ankor regenerate`). "Project notes" section: the team.
+- **May the `ankor task` agent change it?** No.
 
 ## See also
 
