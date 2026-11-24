@@ -87,3 +87,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0076](0076-pull-request-merge-method.md) | 24a | Pull request merge method | Accepted |
 | [0077](0077-branch-protection-of-main.md) | 24 | Branch protection of main | Accepted |
 | [0078](0078-product-name.md) | 61 | Product name | Accepted |
+| [0079](0079-git-hooks-for-the-harness-repository.md) | 64 | Git hooks for the harness repository | Accepted |
