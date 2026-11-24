@@ -77,11 +77,20 @@ Each commit should do one thing. Unrelated changes go into separate commits, eve
 
 ## Code conventions
 
+- Every module, class and function has a docstring explaining what it does, and comments explain how each non-obvious step works and why. Code is written to be understood by every team member, not only by its author.
 - Python 3.12+, fully type-annotated; checked with **mypy** and the Pydantic plugin ([ADR-0042](docs/explanation/adr/0042-python-quality-tools-for-the-harness.md)).
 - Formatting and linting with **ruff**, including the security rules (`S`). Any justified exception (for example a reviewed `subprocess` call) must carry an inline comment explaining why.
 - YAML is always loaded with `yaml.safe_load` ([ADR-0009](docs/explanation/adr/0009-pack-configuration-format.md)).
 - Code, identifiers, CLI messages and option values are in English ([ADR-0067](docs/explanation/adr/0067-language-of-cli-messages-values-and-source-code.md)).
 - Every command supports `--json`; human output uses Rich, with ✓/✗ status symbols and no decorative emoji ([ADR-0015](docs/explanation/adr/0015-prompts-and-terminal-output.md), [ADR-0023](docs/explanation/adr/0023-how-agents-discover-and-use-the-harness.md)).
+
+## Claude Code hooks
+
+When an AI agent (Claude Code) works on this repository, the hooks in [`.claude/`](.claude/settings.json) apply the same rules automatically — the mechanism Ankor itself uses for generated projects ([ADR-0058](docs/explanation/adr/0058-claude-code-hooks.md)):
+
+- after every edit of a Python file: `ruff format` and `ruff check --fix`, with remaining problems reported to the agent;
+- before every `git commit -m`: the message must follow Conventional Commits;
+- before the agent finishes: ruff, mypy and pytest must pass.
 
 ## Testing
 

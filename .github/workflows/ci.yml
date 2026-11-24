@@ -1,0 +1,43 @@
+# Continuous integration for Ankor itself.
+#
+# These checks run ruff, mypy and pytest directly; they never go through
+# `ankor check`, so a defect in Ankor cannot hide itself (ADR-0075).
+name: ci
+
+# When the workflow runs: on every pull request and on every push to `main`.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push to the same branch cancels the run still in progress (saves CI minutes).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: lint, types and tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    # The job runs once per Python version in the matrix (ADR-0007, ADR-0046).
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # full history, so the version can be derived from Git tags
+      # Installs uv and the requested Python version, caching downloaded packages.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+      # Installs exactly the versions in uv.lock; fails if the lockfile is out of date.
+      - run: uv sync --locked
+      # Formatting, lint and security rules, types, and tests.
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy
+      - run: uv run pytest
