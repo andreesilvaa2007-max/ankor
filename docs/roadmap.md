@@ -62,7 +62,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [x] 55 User pack directory → ADR-0070
 - [x] 56 `harness init` for existing projects → ADR-0071
 - [x] 57 Additional commands (e.g. `harness shell`) → ADR-0072
-- [ ] 58 Location of packs in the installed harness
+- [x] 58 Location of packs in the installed harness → ADR-0073
 - [ ] 63 Dogfooding: the harness manages its own repository
 
 **Documentation and organisation**
