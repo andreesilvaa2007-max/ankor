@@ -55,7 +55,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [x] 50 Claude Code hooks → ADR-0058
 - [x] 51 Content of `AGENTS.md` → ADR-0059
 - [x] 52 Agent task records → ADR-0060
-- [ ] 53 Time and cost limits per task
+- [x] 53 Time and cost limits per task → ADR-0068
 
 **Python pack and extensions**
 - [ ] 54 Minimal content of the Python pack
