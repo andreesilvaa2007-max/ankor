@@ -1,7 +1,7 @@
 # Maven build output
 target/
 
-# Secrets: the agent token is kept in .env and must never be committed (ADR-0056)
+# Per-machine settings and secrets (user ids, agent token): never committed
 .env
 
 # Files Ankor generates while working. `.ankor/prompts/` is not listed because it
