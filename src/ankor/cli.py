@@ -133,11 +133,25 @@ def run(json_output: bool, verbose: bool, debug: bool, args: tuple[str, ...]) ->
     raise SystemExit(run_command.run(options, args))
 
 
+def debug_requested(words: list[str]) -> bool:
+    """Whether ``--debug`` was typed as an Ankor option.
+
+    ``main`` cannot use the value Click parsed (that happened inside ``cli()``), so
+    it looks at the raw words. Words after ``--`` belong to the user's program
+    (``ankor run -- --debug``) and are ignored.
+    """
+    if "--" in words:
+        words = words[: words.index("--")]  # keep only the words before "--"
+    return "--debug" in words
+
+
 def main() -> None:
     """Run the command-line interface (called by the ``ankor`` executable)."""
     try:
         cli()
     except AnkorError as error:
+        if debug_requested(sys.argv[1:]):
+            raise  # `raise` alone re-raises the error: Python prints the full traceback
         # An expected failure the user can fix (ADR-0051): print the message and the
         # hint on stderr and exit with code 1, without a Python traceback.
         click.echo(f"Error: {error.message}", err=True)
