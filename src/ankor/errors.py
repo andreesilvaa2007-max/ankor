@@ -16,8 +16,10 @@ class AnkorError(Exception):
     """An expected failure, shown to the user as a message plus an optional hint."""
 
     def __init__(self, message: str, hint: str | None = None) -> None:
-        # `super().__init__(message)` keeps the standard exception behaviour:
-        # `str(error)` returns the message and tracebacks show it.
+        # Our own `__init__` replaces the one of `Exception`, so it is called
+        # explicitly to give it the message: `str(error)` and tracebacks then show
+        # just the message. Without it, `AnkorError("text", "hint")` would print
+        # as "('text', 'hint')".
         super().__init__(message)
         self.message = message
         self.hint = hint  # e.g. "Start Docker with: sudo systemctl start docker"

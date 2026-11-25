@@ -80,3 +80,15 @@ def test_existing_files_are_never_overwritten(tmp_path: Path) -> None:
 def test_a_missing_template_folder_is_reported(tmp_path: Path) -> None:
     with pytest.raises(AnkorError, match="no template folder"):
         render_tree(tmp_path / "template", tmp_path / "out", {})
+
+
+def test_copy_only_files_keep_their_j2_name_and_content(tmp_path: Path) -> None:
+    # A template of the generated project: `ankor task` fills it in later.
+    write(tmp_path / "template" / ".ankor" / "prompts" / "task.md.j2", "Task: {{ request }}\n")
+
+    created = render_tree(
+        tmp_path / "template", tmp_path / "out", {}, copy_only=[".ankor/prompts/*.j2"]
+    )
+
+    assert created == [Path(".ankor/prompts/task.md.j2")]
+    assert (tmp_path / "out" / created[0]).read_text() == "Task: {{ request }}\n"

@@ -32,7 +32,8 @@ from ankor.models.project_config import (
 from ankor.options import GlobalOptions
 from ankor.services import prompts
 from ankor.services.config_files import write_yaml_model
-from ankor.services.git import commit_all, github_username, init_repository
+from ankor.services.git import commit_all, git_user_name, github_username, init_repository
+from ankor.services.licenses import license_text
 from ankor.services.logs import configure_logging
 from ankor.services.output import Output
 from ankor.services.packs import LoadedPack, discover_packs, load_pack
@@ -206,6 +207,12 @@ def resolve_analysis(pack: Pack, request: NewRequest, ask: bool) -> AnalysisChoi
     return AnalysisChoice(profile=profile, tools=list(offered.profiles[profile]))
 
 
+def copyright_holder(request: NewRequest) -> str:
+    """The name written in the licence: Git's ``user.name``, or a neutral fallback."""
+    name = git_user_name(request.parent)
+    return name or f"The {request.name} authors"
+
+
 def template_context(config: ProjectConfig) -> dict[str, Any]:
     """The values templates can use, for example ``{{ project.name }}``.
 
@@ -239,11 +246,18 @@ def run(options: GlobalOptions, request: NewRequest, output: Output | None = Non
             )
         loaded, config = resolve_choices(request)
 
-        files = render_tree(loaded.template_dir, target, template_context(config))
-        write_yaml_model(target / CONFIG_FILE, config, header=CONFIG_HEADER)
-        output.step(
-            "files", "ok", details=f"{len(files) + 1} files from the {loaded.pack.name} pack"
+        files = render_tree(
+            loaded.template_dir, target, template_context(config), loaded.pack.copy_only
         )
+        write_yaml_model(target / CONFIG_FILE, config, header=CONFIG_HEADER)
+        files.append(Path(CONFIG_FILE))
+        text = license_text(
+            config.license, year=config.created_at.year, holder=copyright_holder(request)
+        )
+        if text is not None:
+            (target / "LICENSE").write_text(text, encoding="utf-8")
+            files.append(Path("LICENSE"))
+        output.step("files", "ok", details=f"{len(files)} files from the {loaded.pack.name} pack")
 
         if request.no_git:
             output.step("git", "skipped", details="--no-git")

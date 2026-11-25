@@ -36,6 +36,14 @@ def has_identity(project: Path) -> bool:
     return True
 
 
+def git_user_name(project: Path) -> str | None:
+    """The author name from Git's configuration (``user.name``), if set."""
+    result = run_command(["git", "-C", str(project), "config", "user.name"])
+    if not result.ok:
+        return None
+    return result.stdout.strip() or None
+
+
 def init_repository(project: Path) -> None:
     """Create a Git repository in ``project`` whose first branch is ``main``.
 
