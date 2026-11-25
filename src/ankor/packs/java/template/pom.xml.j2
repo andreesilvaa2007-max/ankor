@@ -10,11 +10,13 @@
 
   <groupId>{{ project.package }}</groupId>
   <artifactId>{{ project.name }}</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <!-- The release workflow sets the version from the Git tag (v1.2.0 → 1.2.0). -->
+  <version>${revision}</version>
 
   <name>{{ project.name }}</name>
 
   <properties>
+    <revision>0.1.0-SNAPSHOT</revision>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>21</maven.compiler.release>
   </properties>
