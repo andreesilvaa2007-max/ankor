@@ -1,12 +1,14 @@
 """Integration tests for ``ankor new``: the real Java pack, real files, real Git."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
 
 from ankor.cli import cli
+from ankor.commands.new import CLAUDE_CODE_VERSION
 from ankor.models.project_config import ProjectConfig
 from ankor.services.config_files import load_yaml_model
 from ankor.services.git import git
@@ -100,3 +102,21 @@ def test_out_of_range_coverage_is_rejected_by_the_cli(
 
     assert code == 2  # Click's exit code for invalid usage
     assert "120" in output
+
+
+def test_the_container_environment_is_generated(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    code, output = run_new(tmp_path, monkeypatch, "Notas", "--no-input", "--no-git")
+
+    project = tmp_path / "Notas"
+    assert code == 0, output
+    # The Maven Wrapper script must stay executable after being copied.
+    assert os.access(project / "mvnw", os.X_OK)
+    assert "apache-maven-3.10.2" in (project / ".mvn/wrapper/maven-wrapper.properties").read_text()
+    dockerfile = (project / "Dockerfile").read_text()
+    assert dockerfile.startswith("# Image of the Notas development environment")
+    assert f"ARG CLAUDE_CODE_VERSION={CLAUDE_CODE_VERSION}" in dockerfile
+    # Docker image names must be lower case.
+    assert "image: ankor-notas" in (project / "compose.yaml").read_text()
+    assert '"name": "Notas"' in (project / ".devcontainer/devcontainer.json").read_text()
