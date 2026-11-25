@@ -19,6 +19,7 @@ The editor (completion, diagnostics, debugger) uses the same environment as CI a
   "service": "app",
   "workspaceFolder": "/workspace",
   "remoteUser": "dev",
+  "updateRemoteUserUID": true,
   "overrideCommand": true,
   "customizations": { "vscode": { "extensions": ["vscjava.vscode-java-pack"] } }
 }

@@ -33,6 +33,7 @@ from ankor.options import GlobalOptions
 from ankor.services import prompts
 from ankor.services.config_files import write_yaml_model
 from ankor.services.git import commit_all, git_user_name, github_username, init_repository
+from ankor.services.host_user import write_ids_to_env_file
 from ankor.services.licenses import license_text
 from ankor.services.logs import configure_logging
 from ankor.services.output import Output
@@ -262,6 +263,9 @@ def run(options: GlobalOptions, request: NewRequest, output: Output | None = Non
             (target / "LICENSE").write_text(text, encoding="utf-8")
             files.append(Path("LICENSE"))
         output.step("files", "ok", details=f"{len(files)} files from the {loaded.pack.name} pack")
+        # `.env` is ignored by Git, so it is written after the files and never committed.
+        if write_ids_to_env_file(target):
+            output.step("user ids", "ok", details=".env: the container runs with your user id")
 
         if request.no_git:
             output.step("git", "skipped", details="--no-git")

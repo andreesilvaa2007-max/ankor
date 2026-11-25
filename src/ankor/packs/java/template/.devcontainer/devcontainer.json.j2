@@ -9,6 +9,10 @@
   "service": "app",
   "workspaceFolder": "/workspace",
   "remoteUser": "dev",
+  // On Linux, change the `dev` user's ids to those of whoever opens the project,
+  // so files the editor creates belong to that person (the editor does not go
+  // through Ankor, which otherwise passes the ids). This is also the default.
+  "updateRemoteUserUID": true,
   // Keep the container running while the editor is attached (the image has no
   // long-running command of its own).
   "overrideCommand": true,
