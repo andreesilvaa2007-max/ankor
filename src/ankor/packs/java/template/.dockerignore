@@ -1,0 +1,4 @@
+# The Dockerfile copies nothing from the project (the folder is mounted when the
+# container runs), so nothing needs to be sent to Docker when the image is built.
+# Ignoring everything keeps `docker build` fast even when target/ or .git is large.
+*
