@@ -44,6 +44,9 @@ NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_-]*$")
 DEFAULT_PACK = "java"
 CUSTOM_PROFILE = "custom"  # recorded when tools are picked with --analysis
 CONFIG_FILE = ".ankor.yaml"
+# Claude Code version installed in generated images (see the pack's Dockerfile).
+# Kept here until the agent adapter of ADR-0053 owns it.
+CLAUDE_CODE_VERSION = "2.1.331"
 CONFIG_HEADER = (
     "Ankor project configuration, written by `ankor new`.\n"
     "Reference: https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/reference/ankor-yaml.md"
@@ -230,6 +233,7 @@ def template_context(config: ProjectConfig) -> dict[str, Any]:
         "license": config.license,
         "year": config.created_at.year,
         "ankor_version": config.ankor_version,
+        "claude_code_version": CLAUDE_CODE_VERSION,
     }
 
 
