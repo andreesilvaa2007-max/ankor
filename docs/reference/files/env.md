@@ -1,24 +1,27 @@
 # `.env`
 
-> **Status:** specification. The example is illustrative.
+> **Status:** implemented (user ids); the agent token part is specified for `ankor agent login`.
 
 ## What it is
 
-Optional file created by the user with secret variables, such as the agent token.
+Per-machine file that Docker Compose reads by itself. `ankor new` creates it with the user and group ids of whoever runs Ankor (`ANKOR_UID`, `ANKOR_GID`), so the container's `dev` user owns the files it writes, also when `docker compose` is run by hand. The user may add a secret such as the agent token. Other lines are kept when Ankor rewrites the ids.
 
 ## Purpose
 
-Passes credentials to the container without writing them to the repository.
+Passes per-user settings and credentials to the container without writing them to the repository. On Windows the ids are not written (there are no numeric user ids; Docker Desktop handles file ownership).
 
 ## Example
 
 ```sh
-AGENT_TOKEN=…
+# Per-machine settings for Docker Compose; ignored by Git (see .gitignore).
+ANKOR_UID=1000
+ANKOR_GID=1000
+CLAUDE_CODE_OAUTH_TOKEN=…   # optional, added by the user
 ```
 
 ## Ownership
 
-- **Edited after generation by:** The user.
+- **Edited after generation by:** Ankor (the ids) and the user (secrets).
 - **May the `ankor task` agent change it?** No (reading is denied).
 
 ## Notes

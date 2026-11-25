@@ -16,6 +16,7 @@ Declares in the project how the container runs: mounted folder, Maven cache, lim
 - Volumes: the project folder at `/workspace`, `maven-cache` for downloaded dependencies and `agent-auth` for the Claude Code login (ADR-0056).
 - `env_file` reads an optional, Git-ignored `.env` with a subscription token.
 - Limits: 4 GB of memory and 2 CPUs.
+- `ANKOR_UID`/`ANKOR_GID` come from the environment Ankor passes to every `docker compose` command (the ids of whoever runs it) or, when Compose is run by hand, from the project's `.env`; 1000 is only the last fallback.
 
 ## Example
 
