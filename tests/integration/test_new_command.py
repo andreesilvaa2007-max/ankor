@@ -120,3 +120,27 @@ def test_the_container_environment_is_generated(
     # Docker image names must be lower case.
     assert "image: ankor-notas" in (project / "compose.yaml").read_text()
     assert '"name": "Notas"' in (project / ".devcontainer/devcontainer.json").read_text()
+
+
+def test_a_chosen_licence_is_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--no-input", "--license", "mit")
+
+    project = tmp_path / "notas"
+    assert code == 0, output
+    licence = (project / "LICENSE").read_text(encoding="utf-8")
+    assert licence.startswith("MIT License")
+    assert "Test User" in licence  # the name from the test's Git configuration
+    assert "<name>MIT License</name>" in (project / "pom.xml").read_text()
+    assert "MIT" in (project / "README.md").read_text()
+
+
+def test_no_licence_means_no_licence_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--no-input")
+
+    assert code == 0, output
+    assert not (tmp_path / "notas" / "LICENSE").exists()
+    assert "<licenses>" not in (tmp_path / "notas" / "pom.xml").read_text()

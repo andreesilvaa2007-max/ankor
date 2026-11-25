@@ -92,6 +92,11 @@ class Pack(StrictModel):
         default=False, description="Whether `ankor new` asks for a package name (Java)."
     )
     run: list[str] | None = Field(default=None, description="Command used by `ankor run`.")
+    copy_only: list[str] = Field(
+        default_factory=list,
+        description="Template paths (glob patterns) copied without rendering, even if they end"
+        " in .j2: files that are themselves templates in the generated project.",
+    )
     coverage: CoverageThresholds = Field(default_factory=CoverageThresholds)
     analysis: AnalysisOptions | None = None
     steps: list[Step] = Field(min_length=1)

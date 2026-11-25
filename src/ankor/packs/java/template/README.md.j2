@@ -18,3 +18,11 @@ ankor shell               # a shell inside the container
 ```
 
 Coverage must stay at or above {{ coverage.lines }}% of lines and {{ coverage.branches }}% of branches.
+
+## Licence
+
+{% if license == "none" -%}
+No licence has been chosen yet: all rights are reserved by the authors.
+{%- else -%}
+{{ {"mit": "MIT", "apache-2.0": "Apache 2.0", "gpl-3.0": "GPL 3.0"}[license] }}, see [LICENSE](LICENSE).
+{%- endif %}

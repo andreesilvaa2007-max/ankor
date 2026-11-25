@@ -12,7 +12,7 @@ import pytest
 from click.testing import CliRunner
 
 from ankor import __version__
-from ankor.cli import cli, main
+from ankor.cli import cli, debug_requested, main
 from ankor.commands import run as run_command
 from ankor.errors import AnkorError
 from ankor.options import GlobalOptions
@@ -82,3 +82,29 @@ def test_expected_errors_become_a_message_and_exit_code_1(
     errors = capsys.readouterr().err
     assert "Error: Docker is not running." in errors
     assert "→ Start Docker." in errors
+
+
+@pytest.mark.parametrize(
+    ("words", "expected"),
+    [
+        (["new", "notas", "--debug"], True),
+        (["--debug", "run"], True),
+        (["new", "notas"], False),
+        (["run", "--", "--debug"], False),  # after `--` it belongs to the user's program
+    ],
+)
+def test_debug_requested(words: list[str], expected: bool) -> None:
+    assert debug_requested(words) is expected
+
+
+def test_debug_shows_the_full_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With --debug, `main` lets the AnkorError propagate (Python prints the traceback)."""
+
+    def failing_run(options: GlobalOptions, args: tuple[str, ...]) -> int:
+        raise AnkorError("Docker is not running.")
+
+    monkeypatch.setattr(run_command, "run", failing_run)
+    monkeypatch.setattr("sys.argv", ["ankor", "run", "--debug"])
+
+    with pytest.raises(AnkorError, match="Docker is not running"):
+        main()
