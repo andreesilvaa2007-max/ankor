@@ -55,8 +55,10 @@ def test_creates_a_java_project_with_a_first_commit(
     config = load_yaml_model(project / ".ankor.yaml", ProjectConfig)
     assert config.project.package == "pt.ulisboa.notas"
 
-    # Everything is committed on main.
+    # Everything is committed on main, except `.env`, which Git ignores.
     assert git(project, "status", "--porcelain").stdout == ""
+    assert f"ANKOR_UID={os.getuid()}" in (project / ".env").read_text()
+    assert ".env" not in git(project, "ls-files").stdout.split()
     assert git(project, "log", "--format=%s").stdout.startswith("chore: create notas with Ankor")
 
 
@@ -78,7 +80,7 @@ def test_json_output_is_one_document(
     document = json.loads(output)
     assert code == 0
     assert document["ok"] is True
-    assert [step["name"] for step in document["steps"]] == ["files", "git"]
+    assert [step["name"] for step in document["steps"]] == ["files", "user ids", "git"]
     assert document["result"]["pack"] == "java"
 
 
