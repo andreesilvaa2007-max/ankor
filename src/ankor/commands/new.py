@@ -48,10 +48,9 @@ CONFIG_FILE = ".ankor.yaml"
 # Claude Code version installed in generated images (see the pack's Dockerfile).
 # Kept here until the agent adapter of ADR-0053 owns it.
 CLAUDE_CODE_VERSION = "2.1.331"
-CONFIG_HEADER = (
-    "Ankor project configuration, written by `ankor new`.\n"
-    "Reference: https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/reference/ankor-yaml.md"
-)
+# Where generated files point readers for more detail: Ankor's reference pages.
+DOCS_URL = "https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/reference"
+CONFIG_HEADER = f"Ankor project configuration, written by `ankor new`:\n{DOCS_URL}/ankor-yaml.md"
 
 
 @dataclass(frozen=True)
@@ -235,6 +234,7 @@ def template_context(config: ProjectConfig) -> dict[str, Any]:
         "year": config.created_at.year,
         "ankor_version": config.ankor_version,
         "claude_code_version": CLAUDE_CODE_VERSION,
+        "docs_url": f"{DOCS_URL}/files",
     }
 
 
