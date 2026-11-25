@@ -6,7 +6,10 @@ The template folder mirrors the project that will be generated. For each file:
   project's values (name, package, chosen tools…) and written without the ``.j2``
   suffix, so ``pom.xml.j2`` becomes ``pom.xml``;
 * any other file is **copied byte for byte**, keeping its permissions (the Maven
-  Wrapper script ``mvnw`` must stay executable).
+  Wrapper script ``mvnw`` must stay executable);
+* a file listed in the pack's ``copy_only`` is copied even if it ends in ``.j2``.
+  This is for files that are templates *of the generated project*, such as
+  ``.ankor/prompts/task.md.j2``, which ``ankor task`` fills in later.
 
 Folder and file *names* may also contain Jinja2 expressions. This is how the Java
 package becomes folders: ``src/main/java/{{ package_path }}/Main.java.j2`` is
@@ -18,7 +21,8 @@ generated file.
 """
 
 import shutil
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -47,8 +51,16 @@ def make_environment() -> Environment:
     )
 
 
-def render_tree(template_dir: Path, destination: Path, context: Mapping[str, Any]) -> list[Path]:
+def render_tree(
+    template_dir: Path,
+    destination: Path,
+    context: Mapping[str, Any],
+    copy_only: Sequence[str] = (),
+) -> list[Path]:
     """Render or copy every file of ``template_dir`` into ``destination``.
+
+    ``copy_only`` holds glob patterns (``*`` matches any characters) relative to
+    ``template_dir``; matching files are copied as they are.
 
     Returns the created files, relative to ``destination``, in a stable order.
     ``destination`` is created if needed; existing files are never overwritten
@@ -65,8 +77,12 @@ def render_tree(template_dir: Path, destination: Path, context: Mapping[str, Any
         if not source.is_file():
             continue  # folders are created on demand, from the file paths
         relative = source.relative_to(template_dir)
+        # `fnmatch` compares a path with a glob pattern, e.g. ".ankor/prompts/*.j2".
+        render = source.suffix == TEMPLATE_SUFFIX and not any(
+            fnmatch(relative.as_posix(), pattern) for pattern in copy_only
+        )
         target_relative = Path(render_text(environment, relative.as_posix(), context, relative))
-        if source.suffix == TEMPLATE_SUFFIX:
+        if render:
             target_relative = target_relative.with_suffix("")  # drop ".j2"
 
         target = destination / target_relative
@@ -74,7 +90,7 @@ def render_tree(template_dir: Path, destination: Path, context: Mapping[str, Any
             raise AnkorError(f"Refusing to overwrite an existing file: {target}")
         target.parent.mkdir(parents=True, exist_ok=True)
 
-        if source.suffix == TEMPLATE_SUFFIX:
+        if render:
             text = source.read_text(encoding="utf-8")
             target.write_text(render_text(environment, text, context, relative), encoding="utf-8")
         else:
