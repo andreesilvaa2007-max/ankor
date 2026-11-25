@@ -14,6 +14,21 @@
   <version>${revision}</version>
 
   <name>{{ project.name }}</name>
+{%- if license != "none" %}
+{#- Names and URLs from the SPDX licence list (https://spdx.org/licenses/). #}
+{%- set licenses = {
+    "mit": ("MIT License", "https://opensource.org/license/mit"),
+    "apache-2.0": ("Apache License 2.0", "https://www.apache.org/licenses/LICENSE-2.0"),
+    "gpl-3.0": ("GNU General Public License v3.0", "https://www.gnu.org/licenses/gpl-3.0.html"),
+} %}
+
+  <licenses>
+    <license>
+      <name>{{ licenses[license][0] }}</name>
+      <url>{{ licenses[license][1] }}</url>
+    </license>
+  </licenses>
+{%- endif %}
 
   <properties>
     <revision>0.1.0-SNAPSHOT</revision>
