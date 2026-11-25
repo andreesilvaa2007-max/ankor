@@ -146,3 +146,21 @@ def test_no_licence_means_no_licence_file(
     assert code == 0, output
     assert not (tmp_path / "notas" / "LICENSE").exists()
     assert "<licenses>" not in (tmp_path / "notas" / "pom.xml").read_text()
+
+
+def test_generated_files_do_not_mention_ankor_internals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    """Generated files are read by the project's users, who do not have Ankor's ADRs.
+
+    They explain themselves and may link to Ankor's documentation, but must not
+    refer to internal decision numbers such as "ADR-0020".
+    """
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--no-input", "--license", "mit")
+
+    assert code == 0, output
+    project = tmp_path / "notas"
+    for path in project.rglob("*"):
+        if path.is_file() and ".git" not in path.parts:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            assert "ADR-0" not in text, path.relative_to(project)
