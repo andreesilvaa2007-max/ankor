@@ -1,0 +1,32 @@
+package {{ project.package }};
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.Test;
+
+/** Tests of the starting point. Replace them together with {@link {{ class_name }}}. */
+class {{ class_name }}Test {
+
+  @Test
+  void greetingNamesTheProject() {
+    assertThat({{ class_name }}.greeting()).isEqualTo("Hello from {{ project.name }}!");
+  }
+
+  @Test
+  void mainPrintsTheGreeting() {
+    // Replace the console with an in-memory stream for the duration of the test.
+    PrintStream console = System.out;
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(out, true, StandardCharsets.UTF_8));
+    try {
+      {{ class_name }}.main(new String[0]);
+    } finally {
+      System.setOut(console);
+    }
+
+    assertThat(out.toString(StandardCharsets.UTF_8)).contains({{ class_name }}.greeting());
+  }
+}

@@ -10,7 +10,13 @@ from datetime import UTC, datetime
 import pytest
 
 import ankor.commands.new
-from ankor.commands.new import NewRequest, default_package, resolve_choices, template_context
+from ankor.commands.new import (
+    NewRequest,
+    class_name,
+    default_package,
+    resolve_choices,
+    template_context,
+)
 from ankor.errors import AnkorError
 from ankor.services import prompts
 
@@ -149,3 +155,16 @@ def test_template_context_has_the_package_path() -> None:
 
     assert context["package_path"] == "pt/ulisboa/notas"
     assert "spotless" in context["tools"]
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("notas", "Notas"),
+        ("my-app", "MyApp"),
+        ("gestor_de_notas", "GestorDeNotas"),
+        ("myAPI", "MyAPI"),
+    ],
+)
+def test_class_name_is_pascal_case(name: str, expected: str) -> None:
+    assert class_name(name) == expected

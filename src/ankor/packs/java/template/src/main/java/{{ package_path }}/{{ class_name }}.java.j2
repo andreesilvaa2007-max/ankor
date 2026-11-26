@@ -1,0 +1,30 @@
+package {{ project.package }};
+
+/**
+ * Starting point of {{ project.name }}, created by Ankor.
+ *
+ * <p>This class only exists so the project builds, runs and has a passing test from the start.
+ * Replace it, and its test, with the real program: rename it, change it or delete it.
+ */
+public final class {{ class_name }} {
+
+  private {{ class_name }}() {}
+
+  /**
+   * Prints a greeting.
+   *
+   * @param args the command-line arguments (not used yet)
+   */
+  public static void main(String[] args) {
+    System.out.println(greeting());
+  }
+
+  /**
+   * Returns the text printed by {@link #main}.
+   *
+   * @return a greeting naming the project
+   */
+  static String greeting() {
+    return "Hello from {{ project.name }}!";
+  }
+}

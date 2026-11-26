@@ -34,9 +34,9 @@ The archetype provides the project coordinates, Java 21 (`maven.compiler.release
 | `<licenses>` when a licence is chosen | names the licence |
 | AssertJ (`assertj-core`, test scope) | readable assertions in tests |
 | `coverage.lines` / `coverage.branches` properties and the JaCoCo plugin | coverage thresholds, passed from `.ankor.yaml` by `ankor check` |
-| `mainClass` in the jar plugin | `java -jar` runs the program |
+| `mainClass` in the jar plugin | `java -jar` runs the project's starting-point class |
 
-The archetype's sample classes (`App`, `AppTest`) are not used; the pack has its own `Main`, `Calculator` and tests.
+The archetype's sample classes (`App`, `AppTest`) are not used; the pack has its own starting-point class named after the project and its test.
 
 ## Example
 

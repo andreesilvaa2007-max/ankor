@@ -33,8 +33,8 @@ Detailed page for each file (what it is, purpose, example): [`files/`](files/REA
 |---|---|---|---|---|---|
 | [`pom.xml`](files/pom-xml.md) | template | Maven build; plugins from `analysis.tools`; `${revision}`; `${coverage.*}` | team | yes | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md), [0048](../explanation/adr/0048-releases-of-generated-projects.md) |
 | [`mvnw`, `mvnw.cmd`, `.mvn/wrapper/`](files/maven-wrapper.md) | copy | pinned Maven version | nobody | yes | [0018](../explanation/adr/0018-base-image.md) |
-| `src/main/java/<package>/Main.java`, `Calculator.java` | template | sample code (replaced with `--describe`) | team or agent | yes | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md) |
-| `src/test/java/<package>/CalculatorTest.java` | template | sample test | team or agent | yes | [0033](../explanation/adr/0033-java-test-framework-and-libraries.md) |
+| `src/main/java/<package>/<Name>.java` | template | starting point named after the project (`gestor-de-notas` → `GestorDeNotas`); to be renamed, changed or deleted | team or agent | yes | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md) |
+| `src/test/java/<package>/<Name>Test.java` | template | test of the starting point; replaced together with it | team or agent | yes | [0033](../explanation/adr/0033-java-test-framework-and-libraries.md) |
 | [`config/checkstyle.xml`](files/checkstyle-xml.md) | copy | team coding conventions (no formatting rules) | team | yes | [0041](../explanation/adr/0041-tool-conflicts-and-tested-combinations.md) |
 
 ## Process, CI and documentation

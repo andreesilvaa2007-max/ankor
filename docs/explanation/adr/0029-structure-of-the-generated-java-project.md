@@ -1,70 +1,67 @@
 ---
 status: accepted
-date: 2026-11-24
+date: 2026-11-26
 ---
 
 # ADR-0029: Structure of the generated Java project
 
 ## Context and problem statement
 
-The sample code must be substantial enough for the final `check`; in Java, the folder structure must match the package.
+A generated Java project needs some code so that it builds, runs and passes the final `ankor check` from the start; in Java, the folder structure must match the package. Any code Ankor writes, however, has nothing to do with what the project is for, so it must be as small as possible and clearly marked as a starting point to replace.
 
 ## Decision drivers
 
-* testable design
+* no domain code that has nothing to do with the project
+* tests and coverage proven to work from the first `ankor check`
+* an example of the project's test style for people and agents
 * correct package from the start
-* no leftover sample code
 
 ## Considered options
 
-* Only `Main` and one test
-* Logic separated from `main`
-* Plus `--package`
-* Plus `--describe` replacing the sample
-* Plus `ankor run`
+* A class named after the project with a minimal testable method and a test
+* Only the class with `main`, without tests
+* The class with `main` and an empty test class
+* Only the folders, without code
 
 ## Decision outcome
 
-Chosen option: "Plus `--describe` replacing the sample", because it shows testable design and the project starts with the right package.
+Chosen option: "A class named after the project with a minimal testable method and a test", because it is the smallest code that still proves the build, the tests and the coverage threshold work.
 
-`Main.java` handles input and output, `Calculator.java` holds the logic and `CalculatorTest.java` tests it. `--package` sets the package (prompted for, with a default derived from the project name). With `--describe`, the agent request includes creating the domain code and deleting the sample.
+The pack generates `src/main/java/<package>/<Name>.java`, where `<Name>` is the project name in PascalCase (`gestor-de-notas` → `GestorDeNotas`), with a `main` that prints a greeting returned by a small `greeting()` method, and `src/test/java/<package>/<Name>Test.java` with one test for each. The jar's main class is set to it. The class's Javadoc, its test and the project README state that this code is only a starting point to be renamed, changed or deleted. `--package` sets the package (prompted for, with a default derived from the GitHub username and the project name). With `--describe`, the agent request includes replacing the starting point with the domain code.
 
 ### Consequences
 
-* Neutral, because the decision has no significant side effects.
+* Good, because the generated project contains no code unrelated to its purpose.
+* Good, because the first `ankor check` already runs a real test and the coverage check.
+* Bad, because the starting point does not exercise the static analysis tools with realistic code.
 
 ### Confirmation
 
-The end-to-end test uses `--package`.
+The integration test checks the class name, the package, the main class in `pom.xml` and the "starting point" notice; a generated project builds in its container and passes `./mvnw verify jacoco:check`.
 
 ## Pros and cons of the options
 
-### Only `Main` and one test
+### A class named after the project with a minimal testable method and a test (chosen)
+
+* Good, because tests and coverage are proven from the start
+* Good, because the test shows the project's test style
+* Bad, because two short files to replace
+
+### Only the class with `main`, without tests
 
 * Good, because minimal
-* Bad, because little to test and analyse
+* Bad, because JaCoCo skips the coverage check when no test runs, so the threshold is not enforced until the first test exists
 
-### Logic separated from `main`
+### The class with `main` and an empty test class
 
-* Good, because testable design
-* Bad, because sample files to delete later
+* Good, because the test folder and file already exist
+* Bad, because an empty test proves nothing and JaCoCo still skips the check
 
-### Plus `--package`
+### Only the folders, without code
 
-* Good, because correct package from the start
-* Bad, because one more option
-
-### Plus `--describe` replacing the sample (chosen)
-
-* Good, because consistent with the LLM's role; no leftover code
-* Bad, because extra instruction in the agent request
-
-### Plus `ankor run`
-
-* Good, because run without knowing Maven
-* Bad, because extra command (decided separately)
+* Good, because nothing to delete
+* Bad, because there is nothing to compile, test or run, and `java -jar` has no main class
 
 ## More information
 
 * Decision 27 in the decision plan ([roadmap](../../roadmap.md)).
-* Sample class names were changed to English (`Calculator`) by [ADR-0067](0067-language-of-cli-messages-values-and-source-code.md).
