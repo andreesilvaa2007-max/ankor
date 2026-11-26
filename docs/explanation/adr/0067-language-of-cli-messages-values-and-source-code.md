@@ -26,7 +26,7 @@ The documentation is in English ([ADR-0066](0066-documentation-language.md)). Wh
 
 Chosen option: "Everything in English", because it is consistent with the documentation and with professional practice.
 
-CLI messages, option values (`basic`, `recommended`, `strict`), harness source identifiers and the generated sample code (`Main.java`, `Calculator.java`, `CalculatorTest.java`) are in English.
+CLI messages, option values (`basic`, `recommended`, `strict`), harness source identifiers and the generated starting-point code (its comments, test names and greeting) are in English; the class name comes from the project name.
 
 ### Consequences
 

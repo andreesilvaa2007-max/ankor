@@ -27,7 +27,7 @@ Java projects need a test framework and, optionally, assertion and mocking libra
 
 Chosen option: "JUnit 5 with parameterised tests and AssertJ; Mockito when needed", because it gives readable tests covering many cases without unused dependencies.
 
-The template includes JUnit 5 (Jupiter), `junit-jupiter-params` and AssertJ; the sample test uses `@ParameterizedTest` and `assertThat`. Mockito is not included; `AGENTS.md` says to add it when dependencies need to be mocked.
+The template includes JUnit 5 (Jupiter), `junit-jupiter-params` and AssertJ; the starting-point test uses `assertThat` ([ADR-0029](0029-structure-of-the-generated-java-project.md)). Mockito is not included; `AGENTS.md` says to add it when dependencies need to be mocked.
 
 ### Consequences
 
@@ -35,7 +35,7 @@ The template includes JUnit 5 (Jupiter), `junit-jupiter-params` and AssertJ; the
 
 ### Confirmation
 
-The sample test uses `@ParameterizedTest` and `assertThat`.
+The starting-point test uses `assertThat`; `@ParameterizedTest` is available for the project's own tests.
 
 ## Pros and cons of the options
 
