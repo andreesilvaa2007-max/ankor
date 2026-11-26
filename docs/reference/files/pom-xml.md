@@ -1,6 +1,6 @@
 # `pom.xml`
 
-> **Status:** implemented (static analysis plugins pending).
+> **Status:** implemented.
 
 ## What it is
 
@@ -37,6 +37,25 @@ The archetype provides the project coordinates, Java 21 (`maven.compiler.release
 | `mainClass` in the jar plugin | `java -jar` runs the project's starting-point class |
 
 The archetype's sample classes (`App`, `AppTest`) are not used; the pack has its own starting-point class named after the project and its test.
+
+## Static analysis plugins
+
+Only the tools in `analysis.tools` of `.ankor.yaml` are written into `pom.xml` (`{% if "<tool>" in tools %}` in the template). Configuration follows each tool's official documentation:
+
+| Tool | In `pom.xml` | Run by `ankor check` with | Source |
+|---|---|---|---|
+| Spotless + google-java-format 2.0.0 (Google style) | `spotless-maven-plugin` 3.12.0 | `spotless:check` (fix with `spotless:apply`) | [Spotless Maven plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven) |
+| Error Prone 2.53.0 + NullAway 0.14.4 | `maven-compiler-plugin` with `-Xplugin:ErrorProne -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages=<package>`, `-XDcompilePolicy=simple`, `--should-stop=ifError=FLOW`, `-XDaddTypeAnnotationsToSymbol=true` (required on Java 21); JSpecify 1.0.1 for `@Nullable` | `compile` | [Error Prone](https://errorprone.info/docs/installation), [NullAway](https://github.com/uber/NullAway/wiki/Configuration) |
+| Checker Framework 4.4.0 (Index and Regex checkers) | `maven-compiler-plugin` annotation processors; `checker-qual` dependency | `compile` | [Checker Framework manual, Maven](https://checkerframework.org/manual/#maven) |
+| Checkstyle 14.4.0 | `maven-checkstyle-plugin` 3.6.0 with `config/checkstyle.xml` | `checkstyle:check` | [Maven Checkstyle plugin](https://maven.apache.org/plugins/maven-checkstyle-plugin/) |
+| SpotBugs 4.10.5 | `spotbugs-maven-plugin` 4.10.5.0 | `compile spotbugs:check` | [SpotBugs Maven plugin](https://spotbugs.github.io/spotbugs-maven-plugin/) |
+| LiquidJava (verifier 0.0.38, API 0.0.8) | `exec-maven-plugin` 3.7.0 execution `liquidjava` running `liquidjava.api.CommandLineLauncher src/main/java` | `exec:java@liquidjava` | [LiquidJava](https://github.com/liquid-java/liquidjava) |
+
+When Error Prone or the Checker Framework is enabled, the compiler runs in its own JVM (`<fork>true</fork>`) with `-J--add-exports`/`-J--add-opens` options, because both tools use internal parts of the Java compiler.
+
+Each tool was checked against a deliberately broken file in a generated `strict` project: Spotless reported the format violation, Checkstyle a `MethodName` violation, NullAway "returning @Nullable expression from method with @NonNull return type", the Index Checker an invalid `charAt` index and SpotBugs `URF_UNREAD_FIELD`. LiquidJava reported the refinement error but its launcher exits with code 0 (see the known issue below).
+
+**Known issue:** LiquidJava's `CommandLineLauncher` prints refinement errors and returns without a non-zero exit code, so a failing verification does not fail the Maven command by itself.
 
 ## Example
 

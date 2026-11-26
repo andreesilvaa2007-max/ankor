@@ -27,8 +27,8 @@ analysis:
 
 # Steps of `ankor check`, run inside the project container (ADR-0044). A step
 # with `tool` only runs when that tool is enabled in `.ankor.yaml`; a step whose
-# `needs` failed is reported as skipped. Error Prone, NullAway, the Checker
-# Framework and LiquidJava run as compiler plugins, so they are part of `compile`.
+# `needs` failed is reported as skipped. Error Prone with NullAway and the Checker
+# Framework run inside the Java compiler, so they are part of `compile`.
 steps:
   - name: format
     command: ["./mvnw", "--quiet", "spotless:check"]
@@ -46,7 +46,13 @@ steps:
   - name: coverage
     command: ["./mvnw", "--quiet", "jacoco:report", "jacoco:check"]
     needs: [tests]
+  # SpotBugs analyses compiled classes; `compile` first, because spotbugs:check
+  # passes silently when there are no classes to analyse.
   - name: spotbugs
-    command: ["./mvnw", "--quiet", "spotbugs:check"]
+    command: ["./mvnw", "--quiet", "compile", "spotbugs:check"]
     needs: [compile]
     tool: spotbugs
+  # LiquidJava's verifier, run through exec-maven-plugin (it has no Maven plugin).
+  - name: liquidjava
+    command: ["./mvnw", "--quiet", "exec:java@liquidjava"]
+    tool: liquidjava

@@ -27,7 +27,7 @@ Spotless and Checkstyle can contradict each other; NullAway and the Checker Fram
 
 Chosen options: "Checkstyle without formatting rules, rules owned by the project", "Checker Framework without its nullness checker", "End-to-end: `recommended` on pull requests, all profiles weekly", because each tool has one responsibility and coding conventions belong to the team.
 
-Formatting belongs to Spotless only. Checkstyle checks conventions (names, imports, method length, Javadoc); the template generates a minimal starter `config/checkstyle.xml` without formatting rules for the team to adapt. In `strict`, the Checker Framework runs other checkers (for example Index and Regex) but not nullness. The end-to-end test runs `recommended` on every pull request and all three profiles weekly; free combinations are not tested.
+Formatting belongs to Spotless only, applying google-java-format in Google Java Style (2-space indentation, 100 columns). Checkstyle checks conventions (names, imports, Javadoc, common mistakes); `config/checkstyle.xml` is Checkstyle's official `google_checks.xml` with every formatting rule removed, for the team to adapt. In `strict`, the Checker Framework runs the Index and Regex checkers but not nullness. The end-to-end test runs `recommended` on every pull request and all three profiles weekly; free combinations are not tested.
 
 ### Consequences
 

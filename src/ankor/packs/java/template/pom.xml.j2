@@ -71,6 +71,30 @@
       <version>3.27.7</version>
       <scope>test</scope>
     </dependency>
+{%- if "nullaway" in tools %}
+    <!-- @Nullable and @NonNull annotations read by NullAway (JSpecify standard). -->
+    <dependency>
+      <groupId>org.jspecify</groupId>
+      <artifactId>jspecify</artifactId>
+      <version>1.0.1</version>
+    </dependency>
+{%- endif %}
+{%- if "checker" in tools %}
+    <!-- Annotations of the Checker Framework, such as @IndexFor or @Regex. -->
+    <dependency>
+      <groupId>org.checkerframework</groupId>
+      <artifactId>checker-qual</artifactId>
+      <version>4.4.0</version>
+    </dependency>
+{%- endif %}
+{%- if "liquidjava" in tools %}
+    <!-- @Refinement annotations checked by LiquidJava, for example @Refinement("_ > 0"). -->
+    <dependency>
+      <groupId>io.github.liquid-java</groupId>
+      <artifactId>liquidjava-api</artifactId>
+      <version>0.0.8</version>
+    </dependency>
+{%- endif %}
   </dependencies>
 
   <build>
@@ -164,6 +188,158 @@
           </rules>
         </configuration>
       </plugin>
+{%- if "nullaway" in tools or "checker" in tools %}
+      <plugin>
+        <!-- Error Prone with NullAway and the Checker Framework run inside the Java
+             compiler, so they check the code every time it compiles.
+             Error Prone: https://errorprone.info/docs/installation
+             NullAway: https://github.com/uber/NullAway/wiki/Configuration
+             Checker Framework: https://checkerframework.org/manual/#maven -->
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <!-- The compiler runs in its own JVM so the -J options below reach it. -->
+          <fork>true</fork>
+          <compilerArgs>
+            <!-- These tools use internal parts of the Java compiler, which Java only
+                 opens to them when asked to. -->
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+            <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+            <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
+{%- if "nullaway" in tools %}
+            <arg>-XDcompilePolicy=simple</arg>
+            <!-- Required by Error Prone on Java 21 to read type annotations. -->
+            <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
+            <arg>--should-stop=ifError=FLOW</arg>
+            <!-- Error Prone's default checks, plus NullAway as an error for this
+                 project's package: a value that may be null must be marked @Nullable. -->
+            <arg>-Xplugin:ErrorProne -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages={{ project.package }}</arg>
+{%- endif %}
+          </compilerArgs>
+          <annotationProcessorPaths>
+{%- if "nullaway" in tools %}
+            <path>
+              <groupId>com.google.errorprone</groupId>
+              <artifactId>error_prone_core</artifactId>
+              <version>2.53.0</version>
+            </path>
+            <path>
+              <groupId>com.uber.nullaway</groupId>
+              <artifactId>nullaway</artifactId>
+              <version>0.14.4</version>
+            </path>
+{%- endif %}
+{%- if "checker" in tools %}
+            <path>
+              <groupId>org.checkerframework</groupId>
+              <artifactId>checker</artifactId>
+              <version>4.4.0</version>
+            </path>
+{%- endif %}
+          </annotationProcessorPaths>
+{%- if "checker" in tools %}
+          <!-- Checker Framework checkers. Nullness is left to NullAway, so the two
+               tools never report the same problem: Index (array and string indexes)
+               and Regex (valid regular expressions). -->
+          <annotationProcessors>
+            <annotationProcessor>org.checkerframework.checker.index.IndexChecker</annotationProcessor>
+            <annotationProcessor>org.checkerframework.checker.regex.RegexChecker</annotationProcessor>
+          </annotationProcessors>
+{%- endif %}
+        </configuration>
+      </plugin>
+{%- endif %}
+{%- if "spotless" in tools %}
+      <plugin>
+        <!-- Formatting with google-java-format (Google Java Style). Check with
+             `./mvnw spotless:check`; fix every file with `./mvnw spotless:apply`.
+             https://github.com/diffplug/spotless/tree/main/plugin-maven -->
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>3.12.0</version>
+        <configuration>
+          <java>
+            <googleJavaFormat>
+              <version>2.0.0</version>
+              <style>GOOGLE</style>
+            </googleJavaFormat>
+          </java>
+        </configuration>
+      </plugin>
+{%- endif %}
+{%- if "checkstyle" in tools %}
+      <plugin>
+        <!-- Coding conventions from config/checkstyle.xml (no formatting rules).
+             https://maven.apache.org/plugins/maven-checkstyle-plugin/ -->
+        <artifactId>maven-checkstyle-plugin</artifactId>
+        <version>3.6.0</version>
+        <dependencies>
+          <dependency>
+            <!-- The Checkstyle version that matches config/checkstyle.xml. -->
+            <groupId>com.puppycrawl.tools</groupId>
+            <artifactId>checkstyle</artifactId>
+            <version>14.4.0</version>
+          </dependency>
+        </dependencies>
+        <configuration>
+          <configLocation>config/checkstyle.xml</configLocation>
+          <includeTestSourceDirectory>true</includeTestSourceDirectory>
+          <consoleOutput>true</consoleOutput>
+          <!-- The Google rules report warnings; any warning fails the check. -->
+          <violationSeverity>warning</violationSeverity>
+        </configuration>
+      </plugin>
+{%- endif %}
+{%- if "spotbugs" in tools %}
+      <plugin>
+        <!-- Bug patterns in the compiled classes. Run after compiling:
+             `./mvnw compile spotbugs:check`. https://spotbugs.github.io/spotbugs-maven-plugin/ -->
+        <groupId>com.github.spotbugs</groupId>
+        <artifactId>spotbugs-maven-plugin</artifactId>
+        <version>4.10.5.0</version>
+      </plugin>
+{%- endif %}
+{%- if "liquidjava" in tools %}
+      <plugin>
+        <!-- LiquidJava checks @Refinement annotations in src/main/java. It has no Maven
+             plugin of its own, so its command-line verifier is run through exec:
+             `./mvnw exec:java@liquidjava`. https://github.com/liquid-java/liquidjava -->
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.7.0</version>
+        <executions>
+          <execution>
+            <id>liquidjava</id>
+            <goals>
+              <goal>java</goal>
+            </goals>
+            <configuration>
+              <mainClass>liquidjava.api.CommandLineLauncher</mainClass>
+              <arguments>
+                <argument>src/main/java</argument>
+              </arguments>
+              <!-- Run the verifier from the plugin's own dependency below. -->
+              <includePluginDependencies>true</includePluginDependencies>
+              <includeProjectDependencies>false</includeProjectDependencies>
+            </configuration>
+          </execution>
+        </executions>
+        <dependencies>
+          <dependency>
+            <groupId>io.github.liquid-java</groupId>
+            <artifactId>liquidjava-verifier</artifactId>
+            <version>0.0.38</version>
+          </dependency>
+        </dependencies>
+      </plugin>
+{%- endif %}
     </plugins>
   </build>
 </project>
