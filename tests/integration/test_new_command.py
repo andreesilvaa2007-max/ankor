@@ -37,18 +37,17 @@ def test_creates_a_java_project_with_a_first_commit(
         ".gitignore",
         "README.md",
         "pom.xml",
-        "src/main/java/pt/ulisboa/notas/Main.java",
-        "src/main/java/pt/ulisboa/notas/Calculator.java",
-        "src/test/java/pt/ulisboa/notas/CalculatorTest.java",
-        "src/test/java/pt/ulisboa/notas/MainTest.java",
+        "src/main/java/pt/ulisboa/notas/Notas.java",
+        "src/test/java/pt/ulisboa/notas/NotasTest.java",
     ]:
         assert (project / relative).is_file(), relative
 
     # Templates were rendered with the chosen values.
-    assert (
-        "package pt.ulisboa.notas;"
-        in (project / "src/main/java/pt/ulisboa/notas/Main.java").read_text()
-    )
+    main_class = (project / "src/main/java/pt/ulisboa/notas/Notas.java").read_text()
+    assert "package pt.ulisboa.notas;" in main_class
+    assert "public final class Notas {" in main_class
+    assert "Replace it" in main_class  # the class says it is only a starting point
+    assert "<mainClass>pt.ulisboa.notas.Notas</mainClass>" in (project / "pom.xml").read_text()
     assert "<artifactId>notas</artifactId>" in (project / "pom.xml").read_text()
 
     # `.ankor.yaml` is valid and records the choices.
