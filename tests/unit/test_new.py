@@ -163,7 +163,8 @@ def test_template_context_has_the_package_path() -> None:
         ("notas", "Notas"),
         ("my-app", "MyApp"),
         ("gestor_de_notas", "GestorDeNotas"),
-        ("myAPI", "MyAPI"),
+        ("myAPI", "MyApi"),
+        ("p-strict", "Pstrict"),  # no consecutive capitals (Checkstyle naming rule),
     ],
 )
 def test_class_name_is_pascal_case(name: str, expected: str) -> None:

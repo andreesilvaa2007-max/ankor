@@ -211,14 +211,18 @@ def resolve_analysis(pack: Pack, request: NewRequest, ask: bool) -> AnalysisChoi
 
 
 def class_name(name: str) -> str:
-    """Turn a project name into a Java class name: ``my-app`` → ``MyApp``.
+    """Turn a project name into a Java class name: ``gestor-de-notas`` → ``GestorDeNotas``.
 
-    Java classes are written in PascalCase. The name is split at ``-`` and ``_``
-    and each part starts with a capital letter; the rest of each part is kept, so
-    ``myAPI`` stays ``MyAPI``.
+    Java classes are written in PascalCase: the name is split at ``-`` and ``_``
+    and each part starts with a capital letter. Runs of capital letters are then
+    shortened to one (``p-strict`` → ``Pstrict``, ``myAPI`` → ``MyApi``), because
+    the Google naming rule in the generated Checkstyle configuration rejects
+    consecutive capitals; the generated class must pass the project's own checks.
     """
     parts = re.split(r"[-_]+", name)
-    return "".join(part[:1].upper() + part[1:] for part in parts if part)
+    joined = "".join(part[:1].upper() + part[1:] for part in parts if part)
+    # "PStrict" → "Pstrict": keep the first capital of a run, lower the rest.
+    return re.sub(r"([A-Z])([A-Z]+)", lambda m: m.group(1) + m.group(2).lower(), joined)
 
 
 def copyright_holder(request: NewRequest) -> str:
