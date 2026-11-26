@@ -139,3 +139,25 @@ def test_an_invalid_java_package_is_rejected() -> None:
 
     with pytest.raises(ValidationError, match=r"project\.package|package"):
         ProjectConfig.model_validate(data)
+
+
+def test_a_failure_pattern_must_be_a_valid_regular_expression() -> None:
+    data = valid_pack()
+    data["steps"][0]["fail_if_output_matches"] = "Refinement (Error"
+
+    with pytest.raises(ValidationError, match="not a valid regular expression"):
+        Pack.model_validate(data)
+
+
+def test_the_java_pack_detects_liquidjava_errors_by_their_text() -> None:
+    # LiquidJava exits with code 0 even when it finds errors (see pack.yaml).
+    import re
+
+    from ankor.services.packs import load_pack
+
+    step = next(s for s in load_pack("java").pack.steps if s.name == "liquidjava")
+    assert step.fail_if_output_matches is not None
+    pattern = re.compile(step.fail_if_output_matches)
+    assert pattern.search("Refinement Error: found `a == -1` but expected `a > 0`")
+    assert pattern.search("State Refinement Error: found connection(socket) == bound")
+    assert not pattern.search("[INFO] BUILD SUCCESS")
