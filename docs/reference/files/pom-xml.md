@@ -55,7 +55,7 @@ When Error Prone or the Checker Framework is enabled, the compiler runs in its o
 
 Each tool was checked against a deliberately broken file in a generated `strict` project: Spotless reported the format violation, Checkstyle a `MethodName` violation, NullAway "returning @Nullable expression from method with @NonNull return type", the Index Checker an invalid `charAt` index and SpotBugs `URF_UNREAD_FIELD`. LiquidJava reported the refinement error but its launcher exits with code 0 (see the known issue below).
 
-**Known issue:** LiquidJava's `CommandLineLauncher` prints refinement errors and returns without a non-zero exit code, so a failing verification does not fail the Maven command by itself.
+**LiquidJava's exit code:** its `CommandLineLauncher` prints refinement errors and returns without a non-zero exit code, so a failing verification does not fail the Maven command by itself. The `liquidjava` step in `pack.yaml` therefore sets `fail_if_output_matches: "Refinement Error"`, and `ankor check` marks the step as failed when the output contains that text.
 
 ## Example
 

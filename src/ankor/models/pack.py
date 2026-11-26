@@ -26,9 +26,10 @@ Example::
       - {name: tests, command: ["./mvnw", "test"], needs: [build]}
 """
 
+import re
 from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class StrictModel(BaseModel):
@@ -54,6 +55,22 @@ class Step(StrictModel):
     tool: str | None = Field(
         default=None, description="Analysis tool that must be enabled for this step to run."
     )
+    fail_if_output_matches: str | None = Field(
+        default=None,
+        description="Regular expression; the step fails when its output matches it, even if the"
+        " command exits with code 0. For tools that report errors without a failing exit code.",
+    )
+
+    @field_validator("fail_if_output_matches")
+    @classmethod
+    def check_pattern(cls, pattern: str | None) -> str | None:
+        """The pattern must be a valid regular expression, so a typo fails at load time."""
+        if pattern is not None:
+            try:
+                re.compile(pattern)
+            except re.error as error:
+                raise ValueError(f"not a valid regular expression: {error}") from error
+        return pattern
 
 
 class CoverageThresholds(StrictModel):

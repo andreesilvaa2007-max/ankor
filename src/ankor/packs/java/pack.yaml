@@ -53,6 +53,9 @@ steps:
     needs: [compile]
     tool: spotbugs
   # LiquidJava's verifier, run through exec-maven-plugin (it has no Maven plugin).
+  # Its launcher prints errors but always exits with code 0, so the step fails on
+  # the text of its error messages ("Refinement Error", "State Refinement Error").
   - name: liquidjava
     command: ["./mvnw", "--quiet", "exec:java@liquidjava"]
     tool: liquidjava
+    fail_if_output_matches: "Refinement Error"
