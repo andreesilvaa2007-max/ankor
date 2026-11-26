@@ -2,6 +2,7 @@
 
 import json
 import os
+import xml.dom.minidom
 from pathlib import Path
 
 import pytest
@@ -163,3 +164,42 @@ def test_generated_files_do_not_mention_ankor_internals(
         if path.is_file() and ".git" not in path.parts:
             text = path.read_text(encoding="utf-8", errors="ignore")
             assert "ADR-0" not in text, path.relative_to(project)
+
+
+# Maven artifact that each analysis tool adds to pom.xml.
+TOOL_ARTIFACTS = {
+    "spotless": "spotless-maven-plugin",
+    "nullaway": "nullaway",
+    "checkstyle": "maven-checkstyle-plugin",
+    "spotbugs": "spotbugs-maven-plugin",
+    "checker": "<artifactId>checker</artifactId>",
+    "liquidjava": "liquidjava-verifier",
+}
+
+
+@pytest.mark.parametrize(
+    ("profile", "tools"),
+    [
+        ("basic", {"spotless", "nullaway"}),
+        ("recommended", {"spotless", "nullaway", "checkstyle", "spotbugs"}),
+        ("strict", set(TOOL_ARTIFACTS)),
+    ],
+)
+def test_pom_contains_only_the_tools_of_the_profile(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    isolated_git: Path,
+    profile: str,
+    tools: set[str],
+) -> None:
+    code, output = run_new(
+        tmp_path, monkeypatch, "notas", "--no-input", "--no-git", "--analysis-profile", profile
+    )
+
+    assert code == 0, output
+    pom = (tmp_path / "notas" / "pom.xml").read_text()
+    for tool, artifact in TOOL_ARTIFACTS.items():
+        assert (artifact in pom) == (tool in tools), f"{tool} in the {profile} profile"
+    # The pom must be well-formed XML whatever the combination of tools.
+    # Security note (ruff S318): the XML is the file Ankor itself just generated.
+    xml.dom.minidom.parseString(pom)  # noqa: S318
