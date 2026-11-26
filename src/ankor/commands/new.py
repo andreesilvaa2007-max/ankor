@@ -210,6 +210,17 @@ def resolve_analysis(pack: Pack, request: NewRequest, ask: bool) -> AnalysisChoi
     return AnalysisChoice(profile=profile, tools=list(offered.profiles[profile]))
 
 
+def class_name(name: str) -> str:
+    """Turn a project name into a Java class name: ``my-app`` → ``MyApp``.
+
+    Java classes are written in PascalCase. The name is split at ``-`` and ``_``
+    and each part starts with a capital letter; the rest of each part is kept, so
+    ``myAPI`` stays ``MyAPI``.
+    """
+    parts = re.split(r"[-_]+", name)
+    return "".join(part[:1].upper() + part[1:] for part in parts if part)
+
+
 def copyright_holder(request: NewRequest) -> str:
     """The name written in the licence: Git's ``user.name``, or a neutral fallback."""
     name = git_user_name(request.parent)
@@ -228,6 +239,7 @@ def template_context(config: ProjectConfig) -> dict[str, Any]:
         "config": config,
         "project": config.project,
         "package_path": package.replace(".", "/"),
+        "class_name": class_name(config.project.name),
         "tools": config.analysis.tools if config.analysis else [],
         "coverage": config.coverage,
         "license": config.license,
