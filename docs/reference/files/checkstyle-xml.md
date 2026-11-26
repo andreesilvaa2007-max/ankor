@@ -1,6 +1,6 @@
 # `config/checkstyle.xml`
 
-> **Status:** specification. The example is illustrative.
+> **Status:** implemented.
 
 ## What it is
 
@@ -8,7 +8,13 @@ Checkstyle coding-convention rules.
 
 ## Purpose
 
-Holds the team's conventions (names, imports, method length); formatting belongs to Spotless.
+Holds the team's conventions (names, imports, Javadoc, common mistakes); formatting belongs to Spotless with google-java-format.
+
+## Origin
+
+Checkstyle's official `google_checks.xml` from Checkstyle 14.4.0 (`src/main/resources/google_checks.xml` at tag `checkstyle-14.4.0`), copied unchanged in one commit and then stripped of every formatting rule in the next: AnnotationLocation, ArrayBracketNoWhitespace, CommentsIndentation, CustomImportOrder, EmptyLineSeparator, FileTabCharacter, GenericWhitespace, GoogleRightCurly, Indentation, JavadocLeadingAsteriskAlign, JavadocMissingLeadingAsterisk, JavadocTagContinuationIndentation, LeftCurly, LineLength, MethodParamPad, MultilineCommentLeadingAsteriskPresence, NoLineWrap, NoWhitespaceBefore, NoWhitespaceBeforeCaseDefaultColon, OperatorWrap, ParenPad, RegexpSingleline, SeparatorWrap, SingleSpaceSeparator, TextBlockGoogleStyleFormatting, WhitespaceAfter, WhitespaceAround, WhitespaceBeforeEmptyBody. The file is copied into every project, so the team can enable Checkstyle later by adding it to `analysis.tools`.
+
+The Google rules report warnings; `pom.xml` sets `violationSeverity` to `warning`, so any warning fails `ankor check`.
 
 ## Example
 
