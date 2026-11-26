@@ -117,7 +117,7 @@ Significant technical decisions are recorded as ADRs in [`docs/explanation/adr/`
 1. Copy `template.md` to `NNNN-short-title.md` using the next number.
 2. Fill in the context, drivers, options with their pros and cons, outcome and confirmation.
 3. Add the ADR to the index.
-4. ADRs are never deleted. To change a decision, write a new ADR that supersedes the old one and update the old one's status.
+4. Until the first release (v0.1.0), an ADR may be rewritten when the team changes the decision; the previous version stays in the Git history. From v0.1.0 on, ADRs are never deleted or rewritten: to change a decision, write a new ADR that supersedes the old one and update the old one's status.
 
 ## Documentation
 
