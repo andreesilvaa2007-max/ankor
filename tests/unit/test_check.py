@@ -13,7 +13,9 @@ from typing import Any
 import pytest
 
 import ankor.commands.check as check
-from ankor.commands.check import CheckRequest, extract_errors, find_project, summary
+import ankor.commands.common as common
+from ankor.commands.check import CheckRequest, extract_errors, summary
+from ankor.commands.common import find_project
 from ankor.errors import AnkorError
 from ankor.options import GlobalOptions
 from ankor.services.process import CommandResult
@@ -59,7 +61,7 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
     real_load = packs_service.load_pack
     monkeypatch.setattr(
-        check, "load_pack", lambda name: real_load(name, bundled=packs, user=tmp_path / "none")
+        common, "load_pack", lambda name: real_load(name, bundled=packs, user=tmp_path / "none")
     )
     return folder
 

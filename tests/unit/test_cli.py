@@ -36,10 +36,10 @@ def test_help_lists_the_commands() -> None:
 
 def test_run_passes_program_arguments_to_the_command(monkeypatch: pytest.MonkeyPatch) -> None:
     # A fake replacement for `commands.run.run` that records how it was called.
-    calls: list[tuple[GlobalOptions, tuple[str, ...]]] = []
+    calls: list[tuple[GlobalOptions, run_command.RunRequest]] = []
 
-    def fake_run(options: GlobalOptions, args: tuple[str, ...]) -> int:
-        calls.append((options, args))
+    def fake_run(options: GlobalOptions, request: run_command.RunRequest) -> int:
+        calls.append((options, request))
         return 0
 
     # `monkeypatch.setattr` swaps the real function for the fake only for the
@@ -50,12 +50,15 @@ def test_run_passes_program_arguments_to_the_command(monkeypatch: pytest.MonkeyP
 
     assert result.exit_code == 0
     # `--json` became json_output=True and the program arguments arrived untouched.
-    assert calls == [(GlobalOptions(json_output=True), ("12", "15", "18"))]
+    options, request = calls[0]
+    assert options == GlobalOptions(json_output=True)
+    assert request.args == ("12", "15", "18")
+    assert request.interactive is False  # CliRunner's input is not a terminal
 
 
 def test_run_returns_the_program_exit_code(monkeypatch: pytest.MonkeyPatch) -> None:
     # A fake that pretends the program failed with exit code 3.
-    monkeypatch.setattr(run_command, "run", lambda options, args: 3)
+    monkeypatch.setattr(run_command, "run", lambda options, request: 3)
 
     result = CliRunner().invoke(cli, ["run"])
 
@@ -68,7 +71,7 @@ def test_expected_errors_become_a_message_and_exit_code_1(
 ) -> None:
     """`main` turns an AnkorError into a short message on stderr and exit code 1."""
 
-    def failing_run(options: GlobalOptions, args: tuple[str, ...]) -> int:
+    def failing_run(options: GlobalOptions, request: run_command.RunRequest) -> int:
         raise AnkorError("Docker is not running.", hint="Start Docker.")
 
     monkeypatch.setattr(run_command, "run", failing_run)
@@ -100,7 +103,7 @@ def test_debug_requested(words: list[str], expected: bool) -> None:
 def test_debug_shows_the_full_error(monkeypatch: pytest.MonkeyPatch) -> None:
     """With --debug, `main` lets the AnkorError propagate (Python prints the traceback)."""
 
-    def failing_run(options: GlobalOptions, args: tuple[str, ...]) -> int:
+    def failing_run(options: GlobalOptions, request: run_command.RunRequest) -> int:
         raise AnkorError("Docker is not running.")
 
     monkeypatch.setattr(run_command, "run", failing_run)

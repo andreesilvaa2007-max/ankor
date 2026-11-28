@@ -10,6 +10,21 @@ uses_package: true
 copy_only:
   - ".ankor/prompts/*.j2"
 
+# How `ankor run` builds and starts the program (ADR-0072). `-Drevision=dev` gives
+# the jar a fixed name, target/<name>-dev.jar; the libraries go to target/lib,
+# where the jar's manifest looks for them. Arguments after `--` are appended.
+run:
+  build:
+    - "./mvnw"
+    - "--quiet"
+    - "-DskipTests"
+    - "-Drevision=dev"
+    - "package"
+    - "dependency:copy-dependencies"
+    - "-DincludeScope=runtime"
+    - "-DoutputDirectory=target/lib"
+  command: ["java", "-jar", "target/{project.name}-dev.jar"]
+
 # Default thresholds offered by `ankor new` (ADR-0035, ADR-0036).
 coverage:
   lines: 80
