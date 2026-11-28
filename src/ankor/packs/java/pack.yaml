@@ -39,8 +39,9 @@ steps:
     command: ["./mvnw", "--quiet", "spotless:check"]
     fast: true
     tool: spotless
+  # Not --quiet: Checkstyle reports violations as warnings, which --quiet hides.
   - name: checkstyle
-    command: ["./mvnw", "--quiet", "checkstyle:check"]
+    command: ["./mvnw", "--batch-mode", "checkstyle:check"]
     fast: true
     tool: checkstyle
   - name: compile
@@ -48,8 +49,16 @@ steps:
   - name: tests
     command: ["./mvnw", "--quiet", "test"]
     needs: [compile]
+  # The thresholds come from .ankor.yaml: `ankor check` replaces the placeholders.
+  # Not --quiet: JaCoCo explains a failure ("Rule violated…") as a warning.
   - name: coverage
-    command: ["./mvnw", "--quiet", "jacoco:report", "jacoco:check"]
+    command:
+      - "./mvnw"
+      - "--batch-mode"
+      - "-Dcoverage.lines={coverage.lines}"
+      - "-Dcoverage.branches={coverage.branches}"
+      - "jacoco:report"
+      - "jacoco:check"
     needs: [tests]
   # SpotBugs analyses compiled classes; `compile` first, because spotbugs:check
   # passes silently when there are no classes to analyse.

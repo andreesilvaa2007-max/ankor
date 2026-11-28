@@ -22,6 +22,7 @@ from ankor import __version__
 
 # Imported under another name so it does not clash with the `run` function below:
 # `run` is the terminal-facing function, `run_command.run` does the actual work.
+from ankor.commands import check as check_command
 from ankor.commands import new as new_command
 from ankor.commands import run as run_command
 from ankor.errors import AnkorError
@@ -108,6 +109,21 @@ def new(
         no_git=no_git,
     )
     raise SystemExit(new_command.run(options, request))
+
+
+@cli.command()
+@common_options
+@click.option("--fast", is_flag=True, help="Run only the fast steps (formatting, conventions).")
+@click.option("--step", "step_name", metavar="NAME", help="Run only the step called NAME.")
+def check(json_output: bool, verbose: bool, debug: bool, fast: bool, step_name: str | None) -> None:
+    """Verify the project: formatting, analysis, build, tests and coverage.
+
+    Each step runs inside the project's container. Steps that depend on a failed
+    step are skipped. The exit code is 0 only when every step passed.
+    """
+    options = GlobalOptions(json_output=json_output, verbose=verbose, debug=debug)
+    request = check_command.CheckRequest(fast=fast, step=step_name)
+    raise SystemExit(check_command.run(options, request))
 
 
 # `@cli.command` registers `run` as a subcommand of the `cli` group.

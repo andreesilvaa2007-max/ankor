@@ -23,7 +23,11 @@ Creates a project from a pack. Prompts for missing values unless `--no-input` is
 
 ## `ankor check`
 
-Verifies the project inside the container. Independent steps all run; steps depending on a failed step are reported as `skipped`. Prints each step's duration and compares it with previous runs.
+Verifies the project inside the container. Works from any folder inside the project (it looks for the nearest `.ankor.yaml` going up). Runs the steps of the pack's `pack.yaml` whose analysis tool is enabled in `.ankor.yaml`, in an order that respects their `needs`; independent steps all run, and steps depending on a failed step are reported as `skipped`. Prints each step's duration and, for a failed step, the errors it could read (file, line, message) or the last meaningful lines of the output. The whole output of every step is kept in `.ankor/logs/<time>-check.log`. Exit code: 0 when every step passed, 1 otherwise.
+
+A step also fails when its output matches its `fail_if_output_matches` pattern, even with exit code 0 (LiquidJava). Coverage thresholds reach the build through the placeholders `{coverage.lines}` and `{coverage.branches}` in step commands, replaced with the values of `.ankor.yaml`.
+
+Not yet implemented: comparing durations with previous runs.
 
 | Option | Description | ADR |
 |---|---|---|
