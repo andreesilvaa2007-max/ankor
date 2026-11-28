@@ -12,8 +12,8 @@ The command runs in two phases:
    :class:`~ankor.services.output.Output`.
 
 After that, :func:`finish_setup` installs the Git hooks, builds the project's
-image and runs a first ``ankor check`` (ADR-0016). ``--github`` is not
-implemented yet.
+image and runs a first ``ankor check`` (ADR-0016). With ``--github`` it also
+creates the GitHub repository.
 """
 
 import re
@@ -35,11 +35,12 @@ from ankor.errors import AnkorError
 from ankor.models.pack import Pack
 from ankor.models.project_config import (
     AnalysisChoice,
+    GitHubSettings,
     License,
     ProjectConfig,
 )
 from ankor.options import GlobalOptions
-from ankor.services import docker, prompts
+from ankor.services import docker, github, prompts
 from ankor.services.config_files import write_yaml_model
 from ankor.services.git import commit_all, git_user_name, github_username, init_repository
 from ankor.services.hooks import install_hooks
@@ -79,6 +80,8 @@ class NewRequest:
     no_git: bool = False
     no_docker: bool = False
     skip_check: bool = False
+    github: bool = False  # create a GitHub repository (ADR-0016)
+    public: bool = False  # make that repository public instead of private
     parent: Path = Path()  # folder in which the project folder is created
 
 
@@ -278,6 +281,14 @@ def run(options: GlobalOptions, request: NewRequest, output: Output | None = Non
                 hint="Choose another name, or remove the folder first.",
             )
         loaded, config = resolve_choices(request)
+        repo = None
+        if request.github:
+            if request.no_git:
+                raise AnkorError("--github needs the Git repository; remove --no-git.")
+            # The repository is recorded in .ankor.yaml before the first commit,
+            # so the project knows it has one (ADR-0016).
+            repo = f"{github.logged_in_user()}/{request.name}"
+            config = config.model_copy(update={"github": GitHubSettings(enabled=True, repo=repo)})
 
         files = render_tree(
             loaded.template_dir, target, template_context(config), loaded.pack.copy_only
@@ -311,7 +322,7 @@ def run(options: GlobalOptions, request: NewRequest, output: Output | None = Non
         output.finish(ok=False, result={"path": str(target)})
         return 1
 
-    ok = finish_setup(target, request, output)
+    ok = finish_setup(target, request, output, repo=repo)
 
     output.info(f"Created {target}")
     # An agent that ran `ankor new` may not load the new project's CLAUDE.md in the
@@ -321,10 +332,13 @@ def run(options: GlobalOptions, request: NewRequest, output: Output | None = Non
     return 0 if ok else 1
 
 
-def finish_setup(target: Path, request: NewRequest, output: Output) -> bool:
-    """The optional last steps of ADR-0016: Git hooks, image and a first check.
+def finish_setup(
+    target: Path, request: NewRequest, output: Output, repo: str | None = None
+) -> bool:
+    """The optional last steps of ADR-0016: Git hooks, image, GitHub and a first check.
 
-    Each step can be turned off (``--no-git``, ``--no-docker``, ``--skip-check``).
+    Each step can be turned off (``--no-git``, ``--no-docker``, ``--skip-check``);
+    the GitHub step only runs with ``--github``.
     A failing step is reported with how to do it by hand, the following steps
     that need it are skipped, and the project is never deleted. Returns whether
     every step that ran passed.
@@ -367,7 +381,11 @@ def finish_setup(target: Path, request: NewRequest, output: Output) -> bool:
             ok = False
             output.step("image", "failed", details=f"{error.message} {error.hint or ''}".strip())
 
-    # 3. A first `ankor check`: an agent can only judge its own work if the
+    # 3. The GitHub repository, when --github was given: create, push, protect.
+    if repo is not None:
+        ok = publish_on_github(target, repo, request.public, output) and ok
+
+    # 4. A first `ankor check`: an agent can only judge its own work if the
     #    starting point is verifiably green (ADR-0016).
     if request.skip_check:
         output.step("check", "skipped", details="--skip-check")
@@ -383,3 +401,29 @@ def finish_setup(target: Path, request: NewRequest, output: Output) -> bool:
             ok = False
             output.error(error)
     return ok
+
+
+def publish_on_github(target: Path, repo: str, public: bool, output: Output) -> bool:
+    """Create the GitHub repository, push main and protect it; return whether it worked.
+
+    A plan that does not allow protecting a private repository is only a
+    warning: the repository exists and the code is pushed.
+    """
+    try:
+        github.create_repository(target, repo, public=public)
+        github.push_main(target)
+        visibility = "public" if public else "private"
+        output.step("github", "ok", details=f"https://github.com/{repo} ({visibility})")
+        if github.protect_main(repo):
+            output.step("protection", "ok", details="main: pull requests and a passing CI")
+        else:
+            output.step(
+                "protection",
+                "warning",
+                details="GitHub only protects private repositories on paid plans; "
+                "main is not protected (use --public, or a paid plan)",
+            )
+    except AnkorError as error:
+        output.step("github", "failed", details=f"{error.message}\n{error.hint or ''}".strip())
+        return False
+    return True

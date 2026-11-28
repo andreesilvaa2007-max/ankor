@@ -109,3 +109,49 @@ def test_skip_check(fakes: dict[str, Any], tmp_path: Path) -> None:
 
     assert statuses(output)["check"] == "skipped"
     assert fakes["check"] == 0
+
+
+def test_github_creates_pushes_and_protects(
+    fakes: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    done: list[str] = []
+    monkeypatch.setattr(
+        new.github, "create_repository", lambda t, r, public: done.append(f"create {r} {public}")
+    )
+    monkeypatch.setattr(new.github, "push_main", lambda t: done.append("push"))
+
+    def protect(repo: str) -> bool:
+        done.append("protect")
+        return True
+
+    monkeypatch.setattr(new.github, "protect_main", protect)
+    output = quiet_output()
+
+    ok = finish_setup(tmp_path, NewRequest(name="notas", github=True), output, repo="andre/notas")
+
+    assert ok
+    assert done == ["create andre/notas False", "push", "protect"]
+    assert statuses(output)["github"] == "ok"
+    assert statuses(output)["protection"] == "ok"
+
+
+def test_unprotected_private_repository_is_a_warning(
+    fakes: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(new.github, "create_repository", lambda t, r, public: None)
+    monkeypatch.setattr(new.github, "push_main", lambda t: None)
+    monkeypatch.setattr(new.github, "protect_main", lambda r: False)
+    output = quiet_output()
+
+    ok = finish_setup(tmp_path, NewRequest(name="notas", github=True), output, repo="andre/notas")
+
+    assert ok  # the repository exists and the code is pushed
+    assert statuses(output)["protection"] == "warning"
+
+
+def test_without_github_nothing_is_created(fakes: dict[str, Any], tmp_path: Path) -> None:
+    output = quiet_output()
+
+    finish_setup(tmp_path, NewRequest(name="notas"), output)
+
+    assert "github" not in statuses(output)

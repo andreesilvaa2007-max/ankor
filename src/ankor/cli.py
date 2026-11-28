@@ -76,6 +76,10 @@ def split_tools(
 @click.option("--no-git", is_flag=True, help="Do not create a Git repository.")
 @click.option("--no-docker", is_flag=True, help="Do not build the image (and skip the check).")
 @click.option("--skip-check", is_flag=True, help="Do not run the first ankor check.")
+@click.option(
+    "--github", is_flag=True, help="Create a private GitHub repository, push and protect main."
+)
+@click.option("--public", is_flag=True, help="With --github: make the repository public.")
 def new(
     json_output: bool,
     verbose: bool,
@@ -92,6 +96,8 @@ def new(
     no_git: bool,
     no_docker: bool,
     skip_check: bool,
+    github: bool,
+    public: bool,
 ) -> None:
     """Create a new project called NAME in the current folder.
 
@@ -114,6 +120,8 @@ def new(
         no_git=no_git,
         no_docker=no_docker,
         skip_check=skip_check,
+        github=github,
+        public=public,
     )
     raise SystemExit(new_command.run(options, request))
 
