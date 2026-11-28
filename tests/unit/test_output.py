@@ -60,7 +60,9 @@ def test_json_mode_prints_nothing_until_finish(capsys: pytest.CaptureFixture[str
     # …and one valid JSON document at the end.
     document = json.loads(capsys.readouterr().out)
     assert document["ok"] is True
-    assert document["steps"] == [{"name": "tests", "status": "ok", "duration": 2.0, "details": ""}]
+    assert document["steps"] == [
+        {"name": "tests", "status": "ok", "duration": 2.0, "details": "", "errors": []}
+    ]
     assert {"level": "warning", "message": "slow"} in document["messages"]
     assert document["result"] == {"project": "notas"}
 
@@ -87,3 +89,16 @@ def test_text_with_rich_markup_is_shown_literally() -> None:
     output.info("[bold]not bold[/bold]")
 
     assert "[bold]not bold[/bold]" in console.export_text()
+
+
+def test_failed_steps_list_their_errors() -> None:
+    output, console, _ = make_output(GlobalOptions())
+    errors = [{"file": f"src/A{i}.java", "line": i, "message": "bad"} for i in range(7)]
+
+    output.step("compile", "failed", errors=errors)
+
+    text = console.export_text()
+    assert "src/A0.java:0  bad" in text
+    assert "src/A4.java:4  bad" in text
+    assert "src/A5.java" not in text  # only the first five are shown
+    assert "… and 2 more" in text

@@ -23,6 +23,9 @@ from rich.markup import escape
 from ankor.errors import AnkorError
 from ankor.options import GlobalOptions
 
+# Errors listed under a failed step in human mode (JSON mode lists all of them).
+MAX_ERRORS_SHOWN = 5
+
 # Symbol and colour shown in human mode for each step status.
 STATUS_STYLES: dict[str, tuple[str, str]] = {
     "ok": ("✓", "green"),
@@ -63,25 +66,49 @@ class Output:
             self.err_console.print(f"[yellow]⚠ {escape(message)}[/yellow]")
 
     def step(
-        self, name: str, status: str, *, duration: float | None = None, details: str = ""
+        self,
+        name: str,
+        status: str,
+        *,
+        duration: float | None = None,
+        details: str = "",
+        errors: list[dict[str, Any]] | None = None,
     ) -> None:
         """Record the result of one step, e.g. ``step("tests", "ok", duration=4.2)``.
 
         ``status`` is one of ``ok``, ``failed``, ``skipped`` or ``warning``.
+        ``errors`` lists problems found by the step, each with ``file``, ``line``
+        and ``message``; human mode shows the first few under the step.
         """
         if status not in STATUS_STYLES:
             raise ValueError(f"unknown step status: {status!r}")
         self.steps.append(
-            {"name": name, "status": status, "duration": duration, "details": details}
+            {
+                "name": name,
+                "status": status,
+                "duration": duration,
+                "details": details,
+                "errors": errors or [],
+            }
         )
         if self.json_mode:
             return
         symbol, colour = STATUS_STYLES[status]
         timing = f" [dim]{duration:.1f}s[/dim]" if duration is not None else ""
         line = f"[{colour}]{symbol}[/{colour}] {escape(name)}{timing}"
-        if details:
+        if details and "\n" not in details:
             line += f"  [dim]{escape(details)}[/dim]"
         self.console.print(line)
+        if details and "\n" in details:  # several lines: shown indented below
+            for detail in details.splitlines():
+                self.console.print(f"    [dim]{escape(detail)}[/dim]")
+        shown = (errors or [])[:MAX_ERRORS_SHOWN]
+        for error in shown:
+            location = f"{error['file']}:{error['line']}"
+            self.console.print(f"    {escape(location)}  {escape(error['message'])}")
+        hidden = len(errors or []) - len(shown)
+        if hidden > 0:
+            self.console.print(f"    [dim]… and {hidden} more[/dim]")
 
     def error(self, error: AnkorError) -> None:
         """Show an expected failure with its hint (human mode: on stderr)."""
