@@ -126,3 +126,14 @@ Documentation is written in English and organised with [Diátaxis](https://diata
 ## Dependency updates
 
 Dependabot proposes updates weekly. When an update breaks the build: split grouped updates to find the culprit, try `ankor task --branch <dependabot-branch>`, otherwise fix it by hand in the pull request, and as a last resort ignore the version and open an issue ([ADR-0032](docs/explanation/adr/0032-policy-when-an-update-breaks-the-build.md)).
+
+## Releasing
+
+Versions follow SemVer and come from Git tags (`vX.Y.Z`); the package version is derived from the tag ([ADR-0025](docs/explanation/adr/0025-versioning.md), [ADR-0049](docs/explanation/adr/0049-releasing-and-distributing-the-harness.md)).
+
+1. On a branch, regenerate the changelog with git-cliff (configuration in `cliff.toml`):
+   `git-cliff --tag vX.Y.Z -o CHANGELOG.md` (for example through `docker run --rm -v "$PWD":/app -w /app ghcr.io/orhun/git-cliff/git-cliff:latest --tag vX.Y.Z -o CHANGELOG.md`).
+2. Open a pull request `chore(release): vX.Y.Z` with the new `CHANGELOG.md` and merge it.
+3. Tag the merge commit on `main` and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+4. `release.yml` builds the wheel and sdist with `uv build`, writes `SHA256SUMS`, generates the release notes and publishes the GitHub release.
+
