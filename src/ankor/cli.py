@@ -25,6 +25,7 @@ from ankor import __version__
 from ankor.commands import check as check_command
 from ankor.commands import new as new_command
 from ankor.commands import run as run_command
+from ankor.commands import shell as shell_command
 from ankor.errors import AnkorError
 from ankor.options import GlobalOptions, common_options
 
@@ -144,9 +145,20 @@ def run(json_output: bool, verbose: bool, debug: bool, args: tuple[str, ...]) ->
     # Click passes each option as a parameter with the same name. They are bundled
     # into one object so commands receive a single, typed value.
     options = GlobalOptions(json_output=json_output, verbose=verbose, debug=debug)
+    # The keyboard is attached to the program only when a person is at a terminal;
+    # in CI or a pipe, Docker would refuse to allocate one.
+    request = run_command.RunRequest(args=args, interactive=sys.stdin.isatty())
     # `SystemExit(code)` ends the process with the program's exit code (0 = success),
     # which matters for scripts, hooks and CI.
-    raise SystemExit(run_command.run(options, args))
+    raise SystemExit(run_command.run(options, request))
+
+
+@cli.command()
+@common_options
+def shell(json_output: bool, verbose: bool, debug: bool) -> None:
+    """Open a shell inside the project's container (leave it with `exit`)."""
+    options = GlobalOptions(json_output=json_output, verbose=verbose, debug=debug)
+    raise SystemExit(shell_command.run(options))
 
 
 def debug_requested(words: list[str]) -> bool:
