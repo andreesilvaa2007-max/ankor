@@ -27,7 +27,9 @@ jobs:
         with:
           fetch-depth: 0  # the version comes from the tag (hatch-vcs) and notes need history
 
-      - uses: astral-sh/setup-uv@v6
+      # Third-party actions are pinned to a commit SHA, because a tag can be moved
+      # to other code; this workflow can publish and sign. Dependabot updates them.
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
 
       - name: Build the wheel and the source archive
         run: |
@@ -35,7 +37,7 @@ jobs:
           (cd dist && sha256sum ./* > SHA256SUMS)
 
       - name: Write the release notes
-        uses: orhun/git-cliff-action@v4
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
           args: --latest --strip header
         env:
