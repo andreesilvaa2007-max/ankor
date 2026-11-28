@@ -14,7 +14,7 @@ Example::
 
     name: java
     description: Java 21 command-line program built with Maven
-    run: ["java", "-jar", "target/app.jar"]
+    run: {build: ["./mvnw", "package"], command: ["java", "-jar", "target/app.jar"]}
     coverage: {lines: 80, branches: 70}
     analysis:
       tools: [spotless, nullaway, checkstyle]
@@ -73,6 +73,18 @@ class Step(StrictModel):
         return pattern
 
 
+class RunCommand(StrictModel):
+    """How ``ankor run`` builds and starts the project's program (ADR-0072).
+
+    ``build`` runs first (output captured, shown only if it fails); ``command`` then
+    runs with the arguments typed after ``--`` appended, attached to the terminal.
+    Both may use placeholders such as ``{project.name}``.
+    """
+
+    build: list[str] | None = Field(default=None, description="Command that builds the program.")
+    command: list[str] = Field(min_length=1, description="Command that runs the program.")
+
+
 class CoverageThresholds(StrictModel):
     """Minimum test coverage, in percent (ADR-0035)."""
 
@@ -108,7 +120,7 @@ class Pack(StrictModel):
     uses_package: bool = Field(
         default=False, description="Whether `ankor new` asks for a package name (Java)."
     )
-    run: list[str] | None = Field(default=None, description="Command used by `ankor run`.")
+    run: RunCommand | None = Field(default=None, description="How `ankor run` runs the program.")
     copy_only: list[str] = Field(
         default_factory=list,
         description="Template paths (glob patterns) copied without rendering, even if they end"

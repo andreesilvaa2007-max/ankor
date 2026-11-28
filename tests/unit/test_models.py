@@ -14,7 +14,7 @@ def valid_pack() -> dict[str, Any]:
     return {
         "name": "java",
         "description": "Java test pack",
-        "run": ["java", "-jar", "app.jar"],
+        "run": {"build": ["./mvnw", "package"], "command": ["java", "-jar", "app.jar"]},
         "analysis": {
             "tools": ["spotless", "nullaway"],
             "profiles": {"basic": ["spotless"], "recommended": ["spotless", "nullaway"]},
