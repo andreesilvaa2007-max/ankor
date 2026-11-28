@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ankor.commands.common import fill_placeholders, open_project
+from ankor.commands.common import Project, fill_placeholders, open_project
 from ankor.errors import AnkorError
 from ankor.models.pack import Pack, Step
 from ankor.models.project_config import ProjectConfig
@@ -165,51 +165,55 @@ def summary(text: str, count: int = 5) -> str:
     return "\n".join(useful[-count:])
 
 
+def run_steps(project: Project, steps: list[Step], output: Output) -> bool:
+    """Run ``steps`` in the project's container, reporting each one; return whether all passed.
+
+    Used by ``ankor check`` and by ``ankor new``'s final check. Raises
+    :class:`AnkorError` when Docker is missing or not running.
+    """
+    failed: set[str] = set()  # names of steps that failed or were skipped
+    for step in steps:
+        blocking = [name for name in step.needs if name in failed]
+        if blocking:
+            failed.add(step.name)
+            output.step(step.name, "skipped", details=f"needs {', '.join(blocking)}")
+            continue
+
+        command = fill_placeholders(step.command, project.config)
+        logger.info("step %s: %s", step.name, " ".join(command))
+        result = docker.compose_run(project.path, command)
+        text = strip_colours(result.stdout + result.stderr)
+        if step_failed(step, result.returncode, text):
+            failed.add(step.name)
+            errors = extract_errors(text)
+            output.step(
+                step.name,
+                "failed",
+                duration=result.duration,
+                details="" if errors else summary(text),
+                errors=errors,
+            )
+        else:
+            output.step(step.name, "ok", duration=result.duration)
+    return not failed
+
+
 def run(options: GlobalOptions, request: CheckRequest, output: Output | None = None) -> int:
     """Run the checks of the project around ``request.start``; return the exit code."""
     output = output or Output(options)
     try:
-        found = open_project(request.start)
-        project, config = found.path, found.config
-        log_file = configure_logging(options, log_dir=project / ".ankor" / "logs", command="check")
-        steps = in_dependency_order(select_steps(found.pack, config, request))
+        project = open_project(request.start)
+        log_file = configure_logging(
+            options, log_dir=project.path / ".ankor" / "logs", command="check"
+        )
+        steps = in_dependency_order(select_steps(project.pack, project.config, request))
+        ok = run_steps(project, steps, output)
     except AnkorError as error:
         output.error(error)
         output.finish(ok=False)
         return 1
 
-    failed: set[str] = set()  # names of steps that failed or were skipped
-    try:
-        for step in steps:
-            blocking = [name for name in step.needs if name in failed]
-            if blocking:
-                failed.add(step.name)
-                output.step(step.name, "skipped", details=f"needs {', '.join(blocking)}")
-                continue
-
-            command = fill_placeholders(step.command, config)
-            logger.info("step %s: %s", step.name, " ".join(command))
-            result = docker.compose_run(project, command)
-            text = strip_colours(result.stdout + result.stderr)
-            if step_failed(step, result.returncode, text):
-                failed.add(step.name)
-                errors = extract_errors(text)
-                output.step(
-                    step.name,
-                    "failed",
-                    duration=result.duration,
-                    details="" if errors else summary(text),
-                    errors=errors,
-                )
-            else:
-                output.step(step.name, "ok", duration=result.duration)
-    except AnkorError as error:  # Docker missing or not running
-        output.error(error)
-        output.finish(ok=False, result={"project": str(project)})
-        return 1
-
-    ok = not failed
     if not ok and log_file is not None:
         output.info(f"Full output of every step: {log_file}")
-    output.finish(ok=ok, result={"project": str(project), "log": str(log_file)})
+    output.finish(ok=ok, result={"project": str(project.path), "log": str(log_file)})
     return 0 if ok else 1
