@@ -1,6 +1,6 @@
 # `AGENTS.md`
 
-> **Status:** specification. The example is illustrative.
+> **Status:** implemented. The example is shortened; the files in `src/ankor/packs/java/template/` are the full version.
 
 ## What it is
 
@@ -9,6 +9,8 @@ Markdown instructions read by AI coding agents (Codex, OpenCode, Cursor and, thr
 ## Purpose
 
 Tells the agent how the project works, which commands to use, the conventions to follow and when a task is done.
+
+Rendered from `AGENTS.md.j2` with the values of `.ankor.yaml`: sections Commands, Definition of done (including the coverage thresholds), Structure (including the starting-point class to replace), Conventions (one line per active analysis tool only), Way of working, Do not (with the reason for each rule) and Dependencies (the policy for updates that break the build). The generated part sits between `<!-- ankor:begin -->` and `<!-- ankor:end -->`; "Project notes" below it belongs to the team. `ankor new` also prints where `AGENTS.md` is, because an agent that created the project may not load its `CLAUDE.md` mid-session.
 
 ## Example
 
