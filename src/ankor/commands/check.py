@@ -25,19 +25,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ankor.commands.common import fill_placeholders, open_project
 from ankor.errors import AnkorError
 from ankor.models.pack import Pack, Step
 from ankor.models.project_config import ProjectConfig
 from ankor.options import GlobalOptions
 from ankor.services import docker
-from ankor.services.config_files import load_yaml_model
 from ankor.services.logs import configure_logging
 from ankor.services.output import Output
-from ankor.services.packs import load_pack
 
 logger = logging.getLogger(__name__)
 
-CONFIG_FILE = ".ankor.yaml"
 # Error lines Maven tools print, turned into file/line/message (ADR-0044):
 #   compiler, Error Prone, NullAway, Checker Framework:
 #     [ERROR] /workspace/src/main/java/a/B.java:[5,21] message
@@ -47,7 +45,6 @@ ERROR_PATTERNS = [
     re.compile(r"\[ERROR\] /workspace/(?P<file>[^:\[]+):\[(?P<line>\d+),\d+\] (?P<message>.+)"),
     re.compile(r"\[WARN\] /workspace/(?P<file>[^:\[]+):(?P<line>\d+):\d+: (?P<message>.+)"),
 ]
-PLACEHOLDER = re.compile(r"\{([a-z_.]+)\}")
 # Colour codes some tools print even without a terminal (LiquidJava does).
 ANSI_COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 # LiquidJava prints the message and, a few lines below, where it happened:
@@ -65,20 +62,6 @@ class CheckRequest:
     fast: bool = False
     step: str | None = None
     start: Path = Path()  # folder from which the project is searched for
-
-
-def find_project(start: Path) -> Path:
-    """Return the nearest folder, from ``start`` upwards, containing ``.ankor.yaml``."""
-    folder = start.resolve()
-    # `[folder, *folder.parents]` is the folder itself followed by each parent
-    # up to the root, e.g. /a/b/c, /a/b, /a, /.
-    for candidate in [folder, *folder.parents]:
-        if (candidate / CONFIG_FILE).is_file():
-            return candidate
-    raise AnkorError(
-        "This folder is not inside an Ankor project (no .ankor.yaml found).",
-        hint="Run the command inside a project created with `ankor new`.",
-    )
 
 
 def select_steps(pack: Pack, config: ProjectConfig, request: CheckRequest) -> list[Step]:
@@ -122,29 +105,6 @@ def in_dependency_order(steps: list[Step]) -> list[Step]:
     for step in steps:
         place(step)
     return ordered
-
-
-def fill_placeholders(command: list[str], config: ProjectConfig) -> list[str]:
-    """Replace ``{coverage.lines}`` and ``{coverage.branches}`` in a step's command.
-
-    This is how the thresholds in ``.ankor.yaml`` reach the build: the Java pack's
-    coverage step passes ``-Dcoverage.lines={coverage.lines}`` to Maven (ADR-0035).
-    """
-    values = {
-        "coverage.lines": str(config.coverage.lines),
-        "coverage.branches": str(config.coverage.branches),
-    }
-
-    def replace(match: re.Match[str]) -> str:
-        key = match.group(1)
-        if key not in values:
-            raise AnkorError(
-                f"Unknown placeholder {{{key}}} in a pack command.",
-                hint=f"Available placeholders: {', '.join(sorted(values))}.",
-            )
-        return values[key]
-
-    return [PLACEHOLDER.sub(replace, word) for word in command]
 
 
 def extract_errors(output: str) -> list[dict[str, Any]]:
@@ -209,11 +169,10 @@ def run(options: GlobalOptions, request: CheckRequest, output: Output | None = N
     """Run the checks of the project around ``request.start``; return the exit code."""
     output = output or Output(options)
     try:
-        project = find_project(request.start)
+        found = open_project(request.start)
+        project, config = found.path, found.config
         log_file = configure_logging(options, log_dir=project / ".ankor" / "logs", command="check")
-        config = load_yaml_model(project / CONFIG_FILE, ProjectConfig)
-        pack = load_pack(config.pack).pack
-        steps = in_dependency_order(select_steps(pack, config, request))
+        steps = in_dependency_order(select_steps(found.pack, config, request))
     except AnkorError as error:
         output.error(error)
         output.finish(ok=False)
