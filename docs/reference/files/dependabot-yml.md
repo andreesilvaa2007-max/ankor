@@ -1,6 +1,6 @@
 # `.github/dependabot.yml`
 
-> **Status:** specification. The example is illustrative.
+> **Status:** implemented. The example is shortened; the files in `src/ankor/packs/java/template/` are the full version.
 
 ## What it is
 
@@ -8,7 +8,7 @@ Dependabot configuration.
 
 ## Purpose
 
-Proposes updates for Maven dependencies, GitHub Actions and the Docker base image, grouped weekly.
+Proposes updates for Maven dependencies, GitHub Actions and the Docker base image, weekly. Minor and patch updates are grouped into one pull request per ecosystem (Maven, Actions); major updates come one by one.
 
 ## Example
 

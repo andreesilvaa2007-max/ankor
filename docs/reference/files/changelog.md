@@ -30,3 +30,7 @@ Generated from Conventional Commits on each release; the same text is used for t
 - [ADR-0026](../../explanation/adr/0026-changelog.md)
 - [git-cliff](https://git-cliff.org/) (official documentation)
 - [Overview of generated files](../generated-project.md)
+
+## Configuration
+
+`cliff.toml` is git-cliff's official `detailed` preset (`git-cliff --init detailed`, git-cliff 2.14.2): commits are grouped by Conventional Commit type, without emoji. One change: commit links point to `https://github.com/<owner>/<repo>/commit/<hash>` when `GITHUB_REPOSITORY` is set (as in GitHub Actions); elsewhere the hash is shown without a link. Generate the whole changelog locally with `git-cliff -o CHANGELOG.md`.
