@@ -21,8 +21,9 @@ services:
     volumes:
       # The project folder: edits on either side are seen immediately by the other.
       - .:/workspace
-      # Downloaded Maven dependencies, kept between runs so builds are fast.
-      - maven-cache:/home/dev/.m2
+      # Downloaded Maven dependencies, kept between runs so builds are fast. By
+      # default a Docker volume; CI sets ANKOR_MAVEN_CACHE to a folder it caches.
+      - ${ANKOR_MAVEN_CACHE:-maven-cache}:/home/dev/.m2
       # Claude Code login, kept between runs.
       - agent-auth:/home/dev/.claude
     # Per-machine settings: your user and group ids (written by Ankor) and,
