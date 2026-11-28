@@ -1,5 +1,6 @@
 """Fixtures shared by every test (pytest loads this file automatically)."""
 
+import os
 from pathlib import Path
 
 import pytest
@@ -33,3 +34,19 @@ def no_github_lookup(monkeypatch: pytest.MonkeyPatch) -> None:
     behaves as if no username were found; tests of the lookup itself replace it.
     """
     monkeypatch.setattr(ankor.commands.new, "github_username", lambda project: None)
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Skip the end-to-end tests unless ``ANKOR_E2E=1`` is set.
+
+    pytest calls this function after finding the tests. End-to-end tests build
+    Docker images and download Maven dependencies, which takes minutes, so they
+    only run when asked for: ``ANKOR_E2E=1 uv run pytest -m e2e``. CI does that in
+    its own job (ADR-0038).
+    """
+    if os.environ.get("ANKOR_E2E") == "1":
+        return
+    skip = pytest.mark.skip(reason="end-to-end test; set ANKOR_E2E=1 to run it")
+    for item in items:
+        if "e2e" in item.keywords:
+            item.add_marker(skip)
