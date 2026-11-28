@@ -48,11 +48,11 @@ Orchestrates an agent task up to a pull request or a local branch. Unavailable w
 
 ## `ankor run -- <args>`
 
-Builds and runs the project's program inside the container, using the run command declared in the pack's `pack.yaml`. Example: `ankor run -- 12 15 18`. ([ADR-0072](../explanation/adr/0072-additional-commands.md))
+Builds and runs the project's program inside the container, using `run.build` and `run.command` from the pack's `pack.yaml`. The build's output is shown only if it fails (with file and line, as in `ankor check`); the program then runs attached to the terminal, with the arguments after `--` appended. The exit code is the program's. Java pack: `./mvnw -Drevision=dev package dependency:copy-dependencies …`, then `java -jar target/<name>-dev.jar <args>`. Example: `ankor run -- 12 15 18`. ([ADR-0072](../explanation/adr/0072-additional-commands.md))
 
 ## `ankor shell`
 
-Opens a shell inside the project container. ([ADR-0072](../explanation/adr/0072-additional-commands.md))
+Opens `bash` inside the project container, as the `dev` user in `/workspace` (the project folder), with the same tools `ankor check` uses. Leave it with `exit`. Changes in `/workspace` are the project's files; anything else is lost when the container is removed. ([ADR-0072](../explanation/adr/0072-additional-commands.md))
 
 ## `ankor --version`
 
