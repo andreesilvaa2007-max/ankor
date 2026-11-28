@@ -26,7 +26,7 @@ jobs:
       matrix:
         python: ["3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # full history, so the version can be derived from Git tags
       # Installs uv and the requested Python version, caching downloaded packages.
@@ -49,7 +49,7 @@ jobs:
     name: end-to-end (recommended)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
