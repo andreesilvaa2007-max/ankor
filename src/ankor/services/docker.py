@@ -53,3 +53,19 @@ def compose_run(
             hint="Start it (on Linux: sudo systemctl start docker) and try again.",
         )
     return result
+
+
+def compose_build(project: Path) -> CommandResult:
+    """Build the project's image (``docker compose build``), with the caller's ids.
+
+    ``ankor new`` builds it once at the end, so the first ``ankor check`` or
+    ``ankor run`` does not have to wait for it.
+    """
+    words = ["docker", "compose", "--progress", "quiet", "build", SERVICE]
+    result = run_command(words, cwd=project, env=compose_environment())
+    if not result.ok and any(text in result.stderr for text in DAEMON_DOWN):
+        raise AnkorError(
+            "Docker is installed but not running.",
+            hint="Start it (on Linux: sudo systemctl start docker) and try again.",
+        )
+    return result

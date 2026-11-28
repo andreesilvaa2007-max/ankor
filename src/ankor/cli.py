@@ -74,6 +74,8 @@ def split_tools(
 )
 @click.option("--no-input", is_flag=True, help="Never ask; use defaults for missing values.")
 @click.option("--no-git", is_flag=True, help="Do not create a Git repository.")
+@click.option("--no-docker", is_flag=True, help="Do not build the image (and skip the check).")
+@click.option("--skip-check", is_flag=True, help="Do not run the first ankor check.")
 def new(
     json_output: bool,
     verbose: bool,
@@ -88,6 +90,8 @@ def new(
     coverage_branches: int | None,
     no_input: bool,
     no_git: bool,
+    no_docker: bool,
+    skip_check: bool,
 ) -> None:
     """Create a new project called NAME in the current folder.
 
@@ -108,6 +112,8 @@ def new(
         # Without a terminal (CI, an agent) nobody can answer, so never ask.
         no_input=no_input or not sys.stdin.isatty(),
         no_git=no_git,
+        no_docker=no_docker,
+        skip_check=skip_check,
     )
     raise SystemExit(new_command.run(options, request))
 

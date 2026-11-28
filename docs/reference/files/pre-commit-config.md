@@ -1,6 +1,6 @@
 # `.pre-commit-config.yaml`
 
-> **Status:** specification. The example is illustrative.
+> **Status:** implemented. The example is shortened; the file in `src/ankor/packs/java/template/` is the full version.
 
 ## What it is
 
@@ -9,6 +9,15 @@ Configuration of the Git hooks managed by pre-commit.
 ## Purpose
 
 Fast checks before each commit, commit message validation and `ankor check` before each push.
+
+## How it works
+
+- **Before each commit:** `trailing-whitespace`, `end-of-file-fixer`, `check-yaml` and `check-added-large-files` from `pre-commit/pre-commit-hooks` v6.0.0; `gitleaks-docker` from `gitleaks/gitleaks` v8.30.1 (secrets; runs in Docker, which Ankor already needs); and `ankor check --fast` when Java files changed.
+- **Commit message:** `conventional-pre-commit` from `compilerla/conventional-pre-commit` v4.5.0.
+- **Before each push:** the whole `ankor check`.
+- The official hooks also declare pre-push, so they are pinned to `stages: [pre-commit]`; a push only runs `ankor check`.
+- `ankor new` installs the hooks with `python -m pre_commit install` using Ankor's own Python: pre-commit is a dependency of Ankor, so nothing else needs installing. In another clone, run `pre-commit install` (or `uvx pre-commit install`).
+- Checked on a generated project: a message such as "mudei a saudação" is rejected; a commit with fake AWS keys is blocked by gitleaks; a correct commit runs every hook; a push runs `ankor check`.
 
 ## Example
 
