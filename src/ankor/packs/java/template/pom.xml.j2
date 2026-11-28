@@ -31,7 +31,8 @@
 {%- endif %}
 
   <properties>
-    <revision>0.1.0-SNAPSHOT</revision>
+    <!-- Version used during development; releases replace it with the tag's version. -->
+    <revision>0.0.0-SNAPSHOT</revision>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>21</maven.compiler.release>
     <!-- Minimum test coverage in percent. `ankor check` passes the values from
@@ -127,6 +128,11 @@
           <version>3.2.0</version>
         </plugin>
         <plugin>
+          <!-- Copies the libraries into target/lib for the release ZIP. -->
+          <artifactId>maven-dependency-plugin</artifactId>
+          <version>3.11.0</version>
+        </plugin>
+        <plugin>
           <artifactId>maven-deploy-plugin</artifactId>
           <version>3.2.0</version>
         </plugin>
@@ -150,6 +156,10 @@
           <archive>
             <manifest>
               <mainClass>{{ project.package }}.{{ class_name }}</mainClass>
+              <!-- The release ZIP puts the libraries in lib/ next to the jar;
+                   the manifest lists them so `java -jar` finds them. -->
+              <addClasspath>true</addClasspath>
+              <classpathPrefix>lib/</classpathPrefix>
             </manifest>
           </archive>
         </configuration>

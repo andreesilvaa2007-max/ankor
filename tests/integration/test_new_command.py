@@ -236,3 +236,29 @@ def test_agent_and_decision_files_are_generated(
     # The prompt is a template of the project itself: copied, not rendered.
     prompt = project / ".ankor/prompts/task.md.j2"
     assert "{{ request }}" in prompt.read_text()
+
+
+def test_github_files_are_generated_unchanged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    """CI, release, Dependabot and the PR and issue templates are copied as they are.
+
+    The workflows contain GitHub Actions expressions such as `${{ github.ref }}`,
+    which must reach the project untouched (they are not Jinja2 templates).
+    """
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--no-input", "--no-git")
+
+    project = tmp_path / "notas"
+    assert code == 0, output
+    for relative in [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        ".github/dependabot.yml",
+        ".github/pull_request_template.md",
+        ".github/ISSUE_TEMPLATE/bug_report.yml",
+        ".github/ISSUE_TEMPLATE/feature_request.yml",
+        "cliff.toml",
+    ]:
+        assert (project / relative).is_file(), relative
+    assert "ci-${{ github.ref }}" in (project / ".github/workflows/ci.yml").read_text()
+    assert "ankor check" in (project / ".github/workflows/ci.yml").read_text()

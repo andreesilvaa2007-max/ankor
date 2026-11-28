@@ -1,6 +1,6 @@
 # `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`
 
-> **Status:** specification. The example is illustrative.
+> **Status:** implemented. The example is shortened; the files in `src/ankor/packs/java/template/` are the full version.
 
 ## What it is
 
@@ -8,7 +8,7 @@ Pull request template and issue forms.
 
 ## Purpose
 
-Consistent pull requests and issues; bug reports include what is needed to reproduce them.
+Consistent pull requests and issues; bug reports include what is needed to reproduce them. `.github/pull_request_template.md` (what changes, why, how it was verified) and two issue forms in `.github/ISSUE_TEMPLATE/`: `bug_report.yml` (steps, expected and actual behaviour, version, operating system, `ankor doctor` output) and `feature_request.yml` (problem, proposed solution, alternatives).
 
 ## Example
 
