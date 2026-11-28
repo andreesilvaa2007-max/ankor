@@ -1,0 +1,55 @@
+"""Run commands inside a project's container with Docker Compose (ADR-0017, ADR-0020).
+
+Every command Ankor runs in a project (``ankor check`` steps, ``ankor run``,
+``ankor shell``) goes through :func:`compose_run`, which runs::
+
+    docker compose run --rm app <command>
+
+in the project folder. ``app`` is the service defined in the project's
+``compose.yaml``; ``--rm`` deletes the container when the command ends (the
+project folder and the named volumes stay). Docker Compose builds the image
+first if it does not exist yet, so the first run of a project takes longer.
+
+The user and group ids of whoever runs Ankor are always passed (see
+:mod:`ankor.services.host_user`), so files the container writes belong to them.
+"""
+
+from collections.abc import Sequence
+from pathlib import Path
+
+from ankor.errors import AnkorError
+from ankor.services.host_user import compose_environment
+from ankor.services.process import CommandResult, run_command
+
+SERVICE = "app"  # the service name in the generated compose.yaml
+
+# Text Docker prints when its background service (the daemon) is not running.
+DAEMON_DOWN = ("Cannot connect to the Docker daemon", "Is the docker daemon running")
+
+
+def compose_run(
+    project: Path, command: Sequence[str], *, capture: bool = True, interactive: bool = False
+) -> CommandResult:
+    """Run ``command`` in the project's container and return the result.
+
+    ``capture=True`` collects the output (for ``ankor check``); ``capture=False``
+    shows it live in the terminal (for ``ankor run``). ``interactive=True`` keeps
+    the keyboard connected, for ``ankor shell``. Raises :class:`AnkorError` when
+    Docker is missing or not running.
+    """
+    # `--progress quiet` hides Compose's own messages ("Container … Creating"),
+    # so the output is only the command's.
+    words = ["docker", "compose", "--progress", "quiet", "run", "--rm"]
+    if not interactive:
+        # Without a terminal attached, Compose must not try to allocate one
+        # (`-T`), or the command fails in CI and in captured runs.
+        words.append("-T")
+    words += [SERVICE, *command]
+
+    result = run_command(words, cwd=project, capture=capture, env=compose_environment())
+    if not result.ok and any(text in result.stderr for text in DAEMON_DOWN):
+        raise AnkorError(
+            "Docker is installed but not running.",
+            hint="Start it (on Linux: sudo systemctl start docker) and try again.",
+        )
+    return result
