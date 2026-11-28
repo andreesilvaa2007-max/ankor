@@ -1,6 +1,6 @@
 # `.claude/`
 
-> **Status:** specification. The example is illustrative.
+> **Status:** implemented. The example is shortened; the files in `src/ankor/packs/java/template/` are the full version.
 
 ## What it is
 
@@ -9,6 +9,8 @@ Claude Code configuration folder: custom commands (`/check`, `/task`) and skills
 ## Purpose
 
 Gives Claude Code users shortcuts and detailed instructions that are loaded only when relevant.
+
+`commands/check.md` (`/check`: runs `ankor check --json` and explains each failure without changing files), `commands/task.md` (`/task <description>`: runs `ankor task` and reports the result) and `skills/ankor/SKILL.md` (a short guide to verifying, running and fixing failures with Ankor, loaded by Claude Code when relevant).
 
 ## Example
 

@@ -1,6 +1,6 @@
 # `.ankor/prompts/task.md.j2`
 
-> **Status:** specification. The example is illustrative.
+> **Status:** implemented. The example is shortened; the files in `src/ankor/packs/java/template/` are the full version.
 
 ## What it is
 
@@ -9,6 +9,8 @@ Jinja2 template of the request that `ankor task` sends to the agent.
 ## Purpose
 
 Lets each team adapt the instructions given to the agent in headless mode.
+
+The file is itself a Jinja2 template of the generated project, so `ankor new` copies it without rendering (`copy_only` in the pack's `pack.yaml`); `ankor task` fills in `{{ request }}` when a task runs.
 
 ## Example
 

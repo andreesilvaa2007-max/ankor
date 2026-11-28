@@ -5,6 +5,11 @@ name: java
 description: Java 21 command-line program built with Maven
 uses_package: true
 
+# Files that are templates of the generated project itself: `ankor task` fills
+# them in later, so `ankor new` copies them without rendering.
+copy_only:
+  - ".ankor/prompts/*.j2"
+
 # Default thresholds offered by `ankor new` (ADR-0035, ADR-0036).
 coverage:
   lines: 80

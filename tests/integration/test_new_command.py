@@ -161,7 +161,9 @@ def test_generated_files_do_not_mention_ankor_internals(
     assert code == 0, output
     project = tmp_path / "notas"
     for path in project.rglob("*"):
-        if path.is_file() and ".git" not in path.parts:
+        # docs/adr/ holds the project's own decision records, where numbers such
+        # as "ADR-0123" refer to the project's ADRs, not to Ankor's.
+        if path.is_file() and ".git" not in path.parts and "adr" not in path.parts:
             text = path.read_text(encoding="utf-8", errors="ignore")
             assert "ADR-0" not in text, path.relative_to(project)
 
@@ -203,6 +205,37 @@ def test_pom_contains_only_the_tools_of_the_profile(
     # The pom must be well-formed XML whatever the combination of tools.
     # Security note (ruff S318): the XML is the file Ankor itself just generated.
     xml.dom.minidom.parseString(pom)  # noqa: S318
+
+
+def test_agent_and_decision_files_are_generated(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    code, output = run_new(
+        tmp_path, monkeypatch, "notas", "--no-input", "--no-git", "--analysis-profile", "basic"
+    )
+
+    project = tmp_path / "notas"
+    assert code == 0, output
+    assert "read" in output and "AGENTS.md" in output  # the agent is told where to look
+    assert (project / "CLAUDE.md").read_text() == "@AGENTS.md\n"
+    for relative in [
+        ".claude/commands/check.md",
+        ".claude/commands/task.md",
+        ".claude/skills/ankor/SKILL.md",
+        "docs/adr/template.md",
+        "docs/adr/0001-use-markdown-architectural-decision-records.md",
+    ]:
+        assert (project / relative).is_file(), relative
+
+    # AGENTS.md describes only the tools of the chosen profile.
+    agents = (project / "AGENTS.md").read_text()
+    assert "NullAway" in agents and "SpotBugs" not in agents
+    assert "80% of lines" in agents
+    assert "Notas.java" in agents  # points at the starting point to replace
+
+    # The prompt is a template of the project itself: copied, not rendered.
+    prompt = project / ".ankor/prompts/task.md.j2"
+    assert "{{ request }}" in prompt.read_text()
 
 
 def test_github_files_are_generated_unchanged(
