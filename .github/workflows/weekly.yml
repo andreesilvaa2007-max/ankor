@@ -1,0 +1,32 @@
+# Weekly end-to-end run of every analysis profile (ADR-0038, ADR-0046).
+#
+# Pull requests only test the `recommended` profile, to stay fast; this workflow
+# makes sure `basic` and `strict` still work, at most a week after something
+# breaks them. It can also be started by hand from the Actions tab.
+name: weekly
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"  # every Monday at 06:00 UTC
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    name: end-to-end (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [basic, recommended, strict]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest -m e2e tests/e2e
+        env:
+          ANKOR_E2E: "1"
+          ANKOR_E2E_PROFILES: ${{ matrix.profile }}
