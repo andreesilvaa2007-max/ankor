@@ -41,3 +41,22 @@ jobs:
       - run: uv run ruff check .
       - run: uv run mypy
       - run: uv run pytest
+
+  # Generates a real project with the `recommended` profile, checks that it starts
+  # green and that every tool catches a deliberate mistake (ADR-0038). Slower
+  # than the job above (Docker images and Maven downloads), so it runs separately.
+  e2e:
+    name: end-to-end (recommended)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest -m e2e tests/e2e
+        env:
+          ANKOR_E2E: "1"
+          ANKOR_E2E_PROFILES: recommended
