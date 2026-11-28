@@ -66,3 +66,6 @@ venv = ".venv"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = [
+    "e2e: end-to-end tests that build and check real projects with Docker (run with ANKOR_E2E=1)",
+]

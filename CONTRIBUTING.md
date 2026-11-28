@@ -107,7 +107,7 @@ When an AI agent (Claude Code) works on this repository, the hooks in [`.claude/
 ## Testing
 
 - New code requires new tests ([ADR-0034](docs/explanation/adr/0034-who-writes-the-tests.md)). Never weaken or delete a test to make it pass; if a test is wrong, explain why in the pull request.
-- Unit tests mock `services`; integration tests use real git in `tmp_path`; end-to-end tests run in CI with Docker ([ADR-0038](docs/explanation/adr/0038-testing-the-harness-itself.md)).
+- Unit tests mock `services`; integration tests use real git in `tmp_path`; end-to-end tests generate real projects and run them with Docker ([ADR-0038](docs/explanation/adr/0038-testing-the-harness-itself.md)). They are skipped unless `ANKOR_E2E=1`: run them with `ANKOR_E2E=1 uv run pytest -m e2e` (a few minutes; `ANKOR_E2E_PROFILES=basic,strict` chooses the profiles). CI runs `recommended` on every pull request and all profiles every week (`weekly.yml`).
 - Automated tests never call a real AI agent; the agent is always simulated.
 
 ## Architecture decisions
