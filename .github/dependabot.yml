@@ -1,0 +1,20 @@
+# Dependabot opens pull requests that update Ankor's dependencies (ADR-0031):
+# the Python packages in uv.lock and the GitHub Actions used by the workflows,
+# including the actions pinned to commit SHAs. Minor and patch updates are grouped
+# into one weekly pull request per ecosystem; major updates come one by one.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
