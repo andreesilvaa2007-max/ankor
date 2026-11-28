@@ -6,7 +6,7 @@ Every command accepts `--json` (structured output), `--verbose` and `--debug`. T
 
 ## `ankor new <name>`
 
-Creates a project from a pack. Prompts for missing values unless `--no-input` is given.
+Creates a project from a pack. Prompts for missing values unless `--no-input` is given. Steps: files, `.env` with the user's ids, Git repository with a first commit, Git hooks (pre-commit), the project's image (`docker compose build`) and a first `ankor check`. A failing step is reported with how to do it by hand and the project is kept; the exit code is then 1.
 
 | Option | Default | Description | ADR |
 |---|---|---|---|
