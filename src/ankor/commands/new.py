@@ -300,5 +300,8 @@ def run(options: GlobalOptions, request: NewRequest, output: Output | None = Non
         return 1
 
     output.info(f"Created {target}")
+    # An agent that ran `ankor new` may not load the new project's CLAUDE.md in the
+    # middle of its session, so it is told where the instructions are (ADR-0023).
+    output.info(f"Agents: read {target / 'AGENTS.md'} before working on the project.")
     output.finish(ok=True, result={"path": str(target), "pack": config.pack})
     return 0
