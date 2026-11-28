@@ -11,8 +11,9 @@ The command runs in two phases:
    commit. Each step is reported with ✓/✗ through
    :class:`~ankor.services.output.Output`.
 
-The remaining steps of ADR-0016 (Git hooks, ``docker build``, ``--github`` and the
-final ``ankor check``) are added together with the services they need.
+After that, :func:`finish_setup` installs the Git hooks, builds the project's
+image and runs a first ``ankor check`` (ADR-0016). ``--github`` is not
+implemented yet.
 """
 
 import re
@@ -22,6 +23,14 @@ from pathlib import Path
 from typing import Any, get_args
 
 from ankor import __version__
+from ankor.commands.check import (
+    CheckRequest,
+    in_dependency_order,
+    run_steps,
+    select_steps,
+    summary,
+)
+from ankor.commands.common import open_project
 from ankor.errors import AnkorError
 from ankor.models.pack import Pack
 from ankor.models.project_config import (
@@ -30,9 +39,10 @@ from ankor.models.project_config import (
     ProjectConfig,
 )
 from ankor.options import GlobalOptions
-from ankor.services import prompts
+from ankor.services import docker, prompts
 from ankor.services.config_files import write_yaml_model
 from ankor.services.git import commit_all, git_user_name, github_username, init_repository
+from ankor.services.hooks import install_hooks
 from ankor.services.host_user import write_ids_to_env_file
 from ankor.services.licenses import license_text
 from ankor.services.logs import configure_logging
@@ -67,6 +77,8 @@ class NewRequest:
     coverage_branches: int | None = None
     no_input: bool = False
     no_git: bool = False
+    no_docker: bool = False
+    skip_check: bool = False
     parent: Path = Path()  # folder in which the project folder is created
 
 
@@ -299,9 +311,75 @@ def run(options: GlobalOptions, request: NewRequest, output: Output | None = Non
         output.finish(ok=False, result={"path": str(target)})
         return 1
 
+    ok = finish_setup(target, request, output)
+
     output.info(f"Created {target}")
     # An agent that ran `ankor new` may not load the new project's CLAUDE.md in the
     # middle of its session, so it is told where the instructions are (ADR-0023).
     output.info(f"Agents: read {target / 'AGENTS.md'} before working on the project.")
-    output.finish(ok=True, result={"path": str(target), "pack": config.pack})
-    return 0
+    output.finish(ok=ok, result={"path": str(target), "pack": config.pack})
+    return 0 if ok else 1
+
+
+def finish_setup(target: Path, request: NewRequest, output: Output) -> bool:
+    """The optional last steps of ADR-0016: Git hooks, image and a first check.
+
+    Each step can be turned off (``--no-git``, ``--no-docker``, ``--skip-check``).
+    A failing step is reported with how to do it by hand, the following steps
+    that need it are skipped, and the project is never deleted. Returns whether
+    every step that ran passed.
+    """
+    ok = True
+
+    # 1. Git hooks (pre-commit), which need the Git repository.
+    if request.no_git:
+        output.step("hooks", "skipped", details="needs git (--no-git)")
+    else:
+        try:
+            install_hooks(target)
+            output.step("hooks", "ok", details="pre-commit, commit-msg and pre-push")
+        except AnkorError as error:
+            ok = False
+            output.step(
+                "hooks", "failed", details=f"{summary(error.message)}\n{error.hint or ''}".strip()
+            )
+
+    # 2. The project's image, so later commands start quickly.
+    image_ready = False
+    if request.no_docker:
+        output.step("image", "skipped", details="--no-docker")
+    else:
+        try:
+            build = docker.compose_build(target)
+            image_ready = build.ok
+            if build.ok:
+                output.step("image", "ok", duration=build.duration)
+            else:
+                ok = False
+                output.step(
+                    "image",
+                    "failed",
+                    duration=build.duration,
+                    details=summary(build.stdout + build.stderr)
+                    + "\nBuild it later with `docker compose build` in the project folder.",
+                )
+        except AnkorError as error:  # Docker missing or not running
+            ok = False
+            output.step("image", "failed", details=f"{error.message} {error.hint or ''}".strip())
+
+    # 3. A first `ankor check`: an agent can only judge its own work if the
+    #    starting point is verifiably green (ADR-0016).
+    if request.skip_check:
+        output.step("check", "skipped", details="--skip-check")
+    elif not image_ready:
+        output.step("check", "skipped", details="needs the image")
+    else:
+        output.info("First ankor check:")
+        try:
+            project = open_project(target)
+            steps = in_dependency_order(select_steps(project.pack, project.config, CheckRequest()))
+            ok = run_steps(project, steps, output) and ok
+        except AnkorError as error:
+            ok = False
+            output.error(error)
+    return ok

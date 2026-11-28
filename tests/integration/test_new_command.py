@@ -16,9 +16,13 @@ from ankor.services.git import git
 
 
 def run_new(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *args: str) -> tuple[int, str]:
-    """Run ``ankor new`` inside ``tmp_path``; return the exit code and output."""
+    """Run ``ankor new --no-docker`` inside ``tmp_path``; return the exit code and output.
+
+    ``--no-docker`` skips building the image and the first check, which take
+    minutes and are covered by the end-to-end tests.
+    """
     monkeypatch.chdir(tmp_path)  # the project is created in the current folder
-    result = CliRunner().invoke(cli, ["new", *args])
+    result = CliRunner().invoke(cli, ["new", *args, "--no-docker"])
     return result.exit_code, result.output
 
 
@@ -80,7 +84,16 @@ def test_json_output_is_one_document(
     document = json.loads(output)
     assert code == 0
     assert document["ok"] is True
-    assert [step["name"] for step in document["steps"]] == ["files", "user ids", "git"]
+    assert [step["name"] for step in document["steps"]] == [
+        "files",
+        "user ids",
+        "git",
+        "hooks",
+        "image",
+        "check",
+    ]
+    statuses = {step["name"]: step["status"] for step in document["steps"]}
+    assert statuses["image"] == statuses["check"] == "skipped"  # --no-docker
     assert document["result"]["pack"] == "java"
 
 
@@ -262,3 +275,15 @@ def test_github_files_are_generated_unchanged(
         assert (project / relative).is_file(), relative
     assert "ci-${{ github.ref }}" in (project / ".github/workflows/ci.yml").read_text()
     assert "ankor check" in (project / ".github/workflows/ci.yml").read_text()
+
+
+def test_the_git_hooks_are_installed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--no-input")
+
+    hooks = tmp_path / "notas" / ".git" / "hooks"
+    assert code == 0, output
+    assert "✓ hooks" in output
+    for hook in ["pre-commit", "commit-msg", "pre-push"]:
+        assert "pre-commit" in (hooks / hook).read_text(), hook  # written by pre-commit
