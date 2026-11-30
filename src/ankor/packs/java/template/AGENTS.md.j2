@@ -31,7 +31,7 @@ A task is done only when:
 1. `ankor check` passes;
 2. new or changed code has tests;
 3. coverage stays at or above {{ coverage.lines }}% of lines and {{ coverage.branches }}% of branches;
-4. each commit message follows Conventional Commits (`feat: …`, `fix: …`, `test: …`, `docs: …`, `refactor: …`).
+4. commit messages follow Conventional Commits (`feat: …`, `fix: …`, `test: …`, `docs: …`, `refactor: …`). When you work through `ankor task`, do not commit: Ankor commits your changes for you.
 
 ## Structure
 
@@ -68,7 +68,7 @@ A task is done only when:
 
 - Work in small steps: change a little, run `ankor check --fast`, repeat.
 - When a check fails, read the whole error and fix its cause.
-- Make one commit per logical change.
+- Outside `ankor task`, make one commit per logical change.
 - Keep changes inside this project folder.
 
 ## Do not
