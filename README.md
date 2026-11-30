@@ -8,7 +8,7 @@ Ankor is a command-line tool (`ankor`) that generates projects with a container 
 
 Developed for the Software Engineering Practices course (Práticas de Engenharia de Software) at the Faculty of Sciences, University of Lisbon (2026/2027).
 
-> **Status:** v0.1.0 is released ([changelog](CHANGELOG.md)). Implemented: `ankor new` (Java pack, with `--github` and `--describe`), `ankor check`, `ankor run`, `ankor shell`, `ankor doctor`, `ankor agent login`/`status` and `ankor task`. Decisions are recorded in [`docs/explanation/adr/`](docs/explanation/adr/README.md); what is still planned is in the [roadmap](docs/roadmap.md).
+> **Status:** v0.1.0 is released ([changelog](CHANGELOG.md)). Implemented: `ankor new` (Java and Python packs, with `--github` and `--describe`), `ankor check`, `ankor run`, `ankor shell`, `ankor doctor`, `ankor agent login`/`status` and `ankor task`. Decisions are recorded in [`docs/explanation/adr/`](docs/explanation/adr/README.md); what is still planned is in the [roadmap](docs/roadmap.md).
 
 ## Table of contents
 
@@ -25,7 +25,7 @@ The name comes from *anchor*, which keeps a ship from drifting with the current.
 
 A *harness* is the scaffolding around a project: everything that is not business logic but makes sure the code is built, tested and verified the same way every time. Ankor runs every command inside the project's container, so the result does not depend on what is installed on the computer.
 
-A generated Java project includes:
+Ankor has two language packs, Java and Python (`ankor new <name> --lang python`). A generated Java project includes:
 
 - a container environment (`Dockerfile`, `compose.yaml`, devcontainer);
 - Maven with the Maven Wrapper, JUnit 5, AssertJ and JaCoCo coverage thresholds;

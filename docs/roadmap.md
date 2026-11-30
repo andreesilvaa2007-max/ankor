@@ -80,6 +80,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [x] 64 Git hooks for the harness repository → ADR-0079
 - [x] 65 Verification of the task agent from the host → ADR-0080
 - [x] 66 Security boundary of the task agent → ADR-0081
+- [x] 67 Content of the Python pack → ADR-0082
 
 ## Submission checklist
 

@@ -10,15 +10,15 @@ Creates a project from a pack. Prompts for missing values unless `--no-input` is
 
 | Option | Default | Description | ADR |
 |---|---|---|---|
-| `--lang <pack>` | prompted | language (pack) | [0008](../explanation/adr/0008-code-organisation.md) |
-| `--package <package>` | `io.github.<github-user>.<name>` (the user from the GitHub noreply email or `gh`; otherwise `com.example.<name>`) | Java package | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md) |
+| `--lang java\|python` | prompted (`java` with `--no-input`) | language (pack) | [0008](../explanation/adr/0008-code-organisation.md) |
+| `--package <package>` | `io.github.<github-user>.<name>` (the user from the GitHub noreply email or `gh`; otherwise `com.example.<name>`) | Java package (Java pack only) | [0029](../explanation/adr/0029-structure-of-the-generated-java-project.md) |
 | `--license mit\|apache-2.0\|gpl-3.0\|none` | `none` | project licence | [0028](../explanation/adr/0028-licence-and-visibility.md) |
 | `--analysis-profile basic\|recommended\|strict` | `recommended` | static analysis profile | [0040](../explanation/adr/0040-static-analysis-profiles.md) |
 | `--analysis a,b,c` | — | individual analysis tools | [0039](../explanation/adr/0039-java-static-analysis-tools.md) |
-| `--coverage-lines N`, `--coverage-branches N` | 80, 70 | coverage thresholds | [0036](../explanation/adr/0036-setting-coverage-thresholds-at-project-creation.md) |
+| `--coverage-lines N`, `--coverage-branches N` | 80, 70 | coverage thresholds (the Python pack only uses `--coverage-lines`) | [0036](../explanation/adr/0036-setting-coverage-thresholds-at-project-creation.md) |
 | `--github` | off | creates a **private** GitHub repository with the GitHub CLI (`gh`, logged in as the user), records it in `.ankor.yaml` before the first commit, pushes `main` and protects it (pull requests and a passing `check` CI job; no required approval). On a free plan, private repositories cannot be protected: a warning is shown | [0016](../explanation/adr/0016-steps-of-ankor-new.md) |
 | `--public` | off | with `--github`: the repository is public | [0016](../explanation/adr/0016-steps-of-ankor-new.md) |
-| `--describe "…"` | — | after a green first check, the project's agent writes the described program through an ordinary `ankor task` and replaces the starting-point class; skipped, with the commands to run by hand, when the agent is not logged in (`ankor agent login`) | [0012](../explanation/adr/0012-role-of-the-llm-in-project-creation.md) |
+| `--describe "…"` | — | after a green first check, the project's agent writes the described program through an ordinary `ankor task` and replaces the starting point; skipped, with the commands to run by hand, when the agent is not logged in (`ankor agent login`) | [0012](../explanation/adr/0012-role-of-the-llm-in-project-creation.md) |
 | `--no-input` | — | never prompt | [0014](../explanation/adr/0014-interaction-model-of-ankor-new.md) |
 | `--no-git`, `--no-docker`, `--skip-check` | — | disable individual steps | [0016](../explanation/adr/0016-steps-of-ankor-new.md) |
 

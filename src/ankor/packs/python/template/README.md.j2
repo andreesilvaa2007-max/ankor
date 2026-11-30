@@ -1,0 +1,33 @@
+# {{ project.name }}
+
+Python 3.12 command-line program, created with [Ankor](https://github.com/andreesilvaa2007-max/ankor) {{ ankor_version }}.
+
+## Starting point
+
+`src/{{ module_name }}/__init__.py` and its test were created by Ankor only so the project runs and its checks pass from the start. Replace them with the real program: rename, change or delete them.
+
+## Usage
+
+```sh
+ankor run                 # runs the program
+uv tool install .         # installs the command `{{ project.name }}` on your computer
+```
+
+## Development
+
+Everything runs inside the project's container, so the only requirements are Git, Docker and Ankor.
+
+```sh
+ankor check               # formatting, analysis, tests and coverage
+ankor shell               # a shell inside the container
+```
+
+Coverage (lines and branches together) must stay at or above {{ coverage.lines }}%.
+
+## Licence
+
+{% if license == "none" -%}
+No licence has been chosen yet: all rights are reserved by the authors.
+{%- else -%}
+{{ {"mit": "MIT", "apache-2.0": "Apache 2.0", "gpl-3.0": "GPL 3.0"}[license] }}, see [LICENSE](LICENSE).
+{%- endif %}

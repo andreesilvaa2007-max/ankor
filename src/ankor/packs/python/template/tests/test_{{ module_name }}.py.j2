@@ -1,0 +1,15 @@
+"""Tests of the starting point. Replace them together with the module."""
+
+import pytest
+
+from {{ module_name }} import greeting, main
+
+
+def test_greeting_names_the_project() -> None:
+    assert greeting() == "Hello from {{ project.name }}!"
+
+
+def test_main_prints_the_greeting(capsys: pytest.CaptureFixture[str]) -> None:
+    main()
+
+    assert capsys.readouterr().out.strip() == greeting()

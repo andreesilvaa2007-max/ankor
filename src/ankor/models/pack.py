@@ -131,6 +131,11 @@ class Pack(StrictModel):
     agent_format: AgentFormat | None = Field(
         default=None, description="Formatter run after each edit by the task agent."
     )
+    prepare: list[list[str]] = Field(
+        default_factory=list,
+        description="Commands run on the host, in the new project, before its first commit"
+        " (for example `uv lock`).",
+    )
     copy_only: list[str] = Field(
         default_factory=list,
         description="Template paths (glob patterns) copied without rendering, even if they end"

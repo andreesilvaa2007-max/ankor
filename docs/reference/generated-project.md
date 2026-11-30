@@ -1,8 +1,8 @@
-# Reference: files of a generated project (Java pack)
+# Reference: files of a generated project
 
 > **Status:** implemented; options not implemented yet are marked.
 
-Detailed page for each file (what it is, purpose, example): [`files/`](files/README.md). For each file below: where it comes from, who edits it after generation, and whether the `ankor task` agent may change it ([ADR-0057](../explanation/adr/0057-agent-permissions.md), [ADR-0065](../explanation/adr/0065-agent-access-to-environment-configuration.md)).
+The tables describe the Java pack; [the Python pack](#python-pack) generates the same files except for the build ones. Detailed page for each file (what it is, purpose, example): [`files/`](files/README.md). For each file below: where it comes from, who edits it after generation, and whether the `ankor task` agent may change it ([ADR-0057](../explanation/adr/0057-agent-permissions.md), [ADR-0065](../explanation/adr/0065-agent-access-to-environment-configuration.md)).
 
 **Origin:** *template* = rendered with Jinja2 from a `*.j2` file using `.ankor.yaml`; *copy* = copied unchanged; *generated* = created by a command at another time.
 
@@ -52,3 +52,23 @@ Detailed page for each file (what it is, purpose, example): [`files/`](files/REA
 | [`.gitignore`](files/gitignore.md) | copy | ignores `target/`, `.env` and generated `.ankor/` folders | team | yes | — |
 
 > **Note:** only the generated subfolders of `.ankor/` are ignored, not the whole folder, because `.ankor/prompts/` is versioned.
+
+## Python pack
+
+`ankor new --lang python` generates the same harness, environment, process and documentation files as the Java pack ([ADR-0082](../explanation/adr/0082-content-of-the-python-pack.md)), with these differences:
+
+| File | Origin | Purpose | Edited by | Agent may change |
+|---|---|---|---|---|
+| `pyproject.toml` | template, based on `uv init --package` | project, command, dependencies, development tools of `analysis.tools` and their settings | team | yes |
+| `uv.lock` | generated (`uv lock`, before the first commit) | exact versions of every package | uv (`uv add`, `uv remove`) | yes |
+| `.python-version` | copy | Python version uv uses (3.12) | team | yes |
+| `src/<module>/__init__.py` | template | starting point; the module is the project name with `_` (`gestor-de-notas` → `gestor_de_notas`); to be renamed, changed or deleted | team or agent | yes |
+| `tests/test_<module>.py` | template | test of the starting point; replaced together with it | team or agent | yes |
+
+In the environment files, the `Dockerfile` starts from `python:3.12-slim` and copies uv from its official image, and `compose.yaml` keeps the virtual environment and the uv cache in Docker volumes. The CI caches the uv cache, the release publishes the wheel and the source archive, Dependabot updates the `uv` ecosystem, and the fast Git hook runs on Python files. There is no Maven Wrapper and no `config/checkstyle.xml`.
+
+| Profile | Steps of `ankor check` |
+|---|---|
+| `basic` | `format` and `lint` (ruff), `tests` (pytest), `coverage` |
+| `recommended` | `basic` plus `types` (mypy, strict mode) |
+| `strict` | `recommended` plus `security` (bandit) |

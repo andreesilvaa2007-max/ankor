@@ -1,0 +1,63 @@
+# The Python language pack (ADR-0069): a Python 3.12 command-line program
+# managed with uv. The format is the `Pack` model in src/ankor/models/pack.py.
+name: python
+description: Python 3.12 command-line program managed with uv
+uses_package: false
+
+# Files that are templates of the generated project itself (ADR-0054).
+copy_only:
+  - ".ankor/prompts/*.j2"
+
+# Run on the computer after the files are written and before the first commit:
+# `uv lock` writes uv.lock, so the first commit records the exact versions and
+# every later command can run with `--frozen` (never changing the lock file).
+prepare:
+  - ["uv", "lock"]
+
+# `ankor run -- <args>`: the command defined in pyproject.toml [project.scripts].
+run:
+  command: ["uv", "run", "--frozen", "{project.name}"]
+
+# Formatter the task agent's hook runs after each edit (ADR-0058).
+agent_format:
+  command: ["uv", "run", "--frozen", "ruff", "format", "."]
+
+# Default thresholds offered by `ankor new` (ADR-0035, ADR-0036). coverage.py
+# combines lines and branches into one percentage, checked against
+# `coverage.lines`; `coverage.branches` is not used by this pack.
+coverage:
+  lines: 80
+  branches: 70
+
+analysis:
+  tools: [ruff, mypy, bandit]
+  profiles:
+    basic: [ruff]
+    recommended: [ruff, mypy]
+    strict: [ruff, mypy, bandit]
+  default_profile: recommended
+
+# Steps of `ankor check`, run inside the project container (ADR-0044, ADR-0069).
+# Ruff is always installed; its steps are tagged so `--analysis` can drop them.
+steps:
+  - name: format
+    command: ["uv", "run", "--frozen", "ruff", "format", "--check", "."]
+    fast: true
+    tool: ruff
+  - name: lint
+    command: ["uv", "run", "--frozen", "ruff", "check", "--output-format=concise", "."]
+    fast: true
+    tool: ruff
+  - name: types
+    command: ["uv", "run", "--frozen", "mypy"]
+    fast: true
+    tool: mypy
+  - name: tests
+    command: ["uv", "run", "--frozen", "pytest", "--cov", "--cov-report=term-missing"]
+  - name: coverage
+    command: ["uv", "run", "--frozen", "coverage", "report", "--fail-under={coverage.lines}"]
+    needs: [tests]
+  - name: security
+    # `-f custom` prints one `file:line: id[bandit]: severity: message` per finding.
+    command: ["uv", "run", "--frozen", "bandit", "--quiet", "--recursive", "src", "-f", "custom"]
+    tool: bandit

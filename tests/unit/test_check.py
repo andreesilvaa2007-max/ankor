@@ -242,3 +242,24 @@ def test_summary_leaves_out_mavens_generic_help() -> None:
         "[WARNING] Rule violated for bundle demo: lines covered ratio is 0.75\n"
         "[ERROR] Failed to execute goal jacoco:check: Coverage checks have not been met."
     )
+
+
+def test_errors_are_read_from_python_tools() -> None:
+    output = "\n".join(
+        [
+            "src/demo/bad.py:1:8: F401 [*] `os` imported but unused",  # ruff
+            "src/demo/bad.py:2: error: Incompatible return value type  [return-value]",  # mypy
+            "/workspace/src/demo/bad.py:2: B307[bandit]: MEDIUM: Use of eval",  # bandit
+            "Found 1 error in 1 file (checked 3 source files)",
+        ]
+    )
+
+    assert extract_errors(output) == [
+        {"file": "src/demo/bad.py", "line": 1, "message": "F401 [*] `os` imported but unused"},
+        {
+            "file": "src/demo/bad.py",
+            "line": 2,
+            "message": "error: Incompatible return value type  [return-value]",
+        },
+        {"file": "src/demo/bad.py", "line": 2, "message": "B307[bandit]: MEDIUM: Use of eval"},
+    ]

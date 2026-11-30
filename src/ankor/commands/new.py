@@ -51,6 +51,7 @@ from ankor.services.licenses import license_text
 from ankor.services.logs import configure_logging
 from ankor.services.output import Output
 from ankor.services.packs import LoadedPack, discover_packs, load_pack
+from ankor.services.process import run_command
 from ankor.services.templates import render_tree
 
 # Same rule as `ProjectInfo.name`, checked first so the error names the argument.
@@ -272,6 +273,8 @@ def template_context(config: ProjectConfig, pack: Pack | None = None) -> dict[st
         "project": config.project,
         "package_path": package.replace(".", "/"),
         "class_name": class_name(config.project.name),
+        # Python module name: `gestor-de-notas` → `gestor_de_notas`.
+        "module_name": re.sub(r"[^a-z0-9_]", "_", config.project.name.lower()),
         "check_commands": check_commands,
         "tools": config.analysis.tools if config.analysis else [],
         "coverage": config.coverage,
@@ -319,6 +322,16 @@ def run(options: GlobalOptions, request: NewRequest, output: Output | None = Non
             (target / "LICENSE").write_text(text, encoding="utf-8")
             files.append(Path("LICENSE"))
         output.step("files", "ok", details=f"{len(files)} files from the {loaded.pack.name} pack")
+        for command in loaded.pack.prepare:
+            # For example `uv lock`: files the pack's tools must generate before
+            # the first commit, so later commands never change them by themselves.
+            prepared = run_command(command, cwd=target)
+            if not prepared.ok:
+                raise AnkorError(
+                    f"{' '.join(command)} failed:\n{summary(prepared.stdout + prepared.stderr)}",
+                    hint=f"Run `{' '.join(command)}` in {target} by hand, then commit.",
+                )
+            output.step("prepare", "ok", details=" ".join(command))
         # `.env` is ignored by Git, so it is written after the files and never committed.
         if write_ids_to_env_file(target):
             output.step("user ids", "ok", details=".env: the container runs with your user id")
@@ -430,13 +443,17 @@ def finish_setup(
     return ok
 
 
-def describe_request(description: str, class_name_: str) -> str:
-    """The task given to the agent for ``ankor new --describe``."""
+def describe_request(description: str) -> str:
+    """The task given to the agent for ``ankor new --describe``.
+
+    The starting point differs per pack (a class in Java, a module in Python);
+    ``AGENTS.md`` names it, so the request points there.
+    """
     return (
-        f"Create the program described below in this new project. Replace the starting point "
-        f"`{class_name_}` and its test `{class_name_}Test` with the real program: rename, "
-        f"change or delete them. Write tests for the new code, and keep `ankor check` passing."
-        f"\n\nDescription: {description}"
+        "Create the program described below in this new project. Replace the starting point "
+        "Ankor created and its test (listed under Structure in AGENTS.md) with the real "
+        "program: rename, change or delete them. Write tests for the new code, and keep "
+        f"`ankor check` passing.\n\nDescription: {description}"
     )
 
 
@@ -449,7 +466,7 @@ def describe_project(target: Path, request: NewRequest, output: Output) -> bool:
     project = open_project(target)
     adapter = load_adapter(project.config.agent.name)
     status = docker.compose_run(target, adapter.status)
-    task_text = describe_request(request.describe or "", class_name(request.name))
+    task_text = describe_request(request.describe or "")
     if not status.ok:
         output.step(
             "describe",

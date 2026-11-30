@@ -1,0 +1,16 @@
+"""Starting point of {{ project.name }}, created by Ankor.
+
+This module only exists so the project runs and has a passing test from the
+start. Replace it, and its test, with the real program: rename it, change it or
+delete it.
+"""
+
+
+def greeting() -> str:
+    """Return the text printed by :func:`main`."""
+    return "Hello from {{ project.name }}!"
+
+
+def main() -> None:
+    """Print a greeting (the command `{{ project.name }}` runs this function)."""
+    print(greeting())

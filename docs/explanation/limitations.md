@@ -9,9 +9,9 @@ The agent runs in the same devcontainer as the developer ([ADR-0017](adr/0017-is
 **Rationale:** for an academic project, a single shared environment is worth the weaker isolation.
 **Next step:** a hardened container for the agent built from the same image (no credentials, restricted network, no root, no access to the host Docker socket), or a virtual machine for full isolation.
 
-## Minimal Python pack
+## Differences of the Python pack
 
-The Python pack exists to demonstrate extensibility and covers only the essentials: uv, ruff, pytest, coverage and the container environment. It has no analysis profiles, CI or release templates ([ADR-0001](adr/0001-languages-of-generated-projects.md), [ADR-0069](adr/0069-minimal-content-of-the-python-pack.md)).
+The Python pack has the same commands, profiles and GitHub files as the Java pack ([ADR-0082](adr/0082-content-of-the-python-pack.md)), with two differences. coverage.py counts lines and branches together, so `coverage.branches` in `.ankor.yaml` has no effect. `ankor new` runs `uv lock` on the computer before the first commit, so uv must be installed there (it is also how Ankor is installed).
 
 ## LLM steps are not reproducible
 
