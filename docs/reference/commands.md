@@ -37,7 +37,7 @@ Not yet implemented: comparing durations with previous runs.
 
 ## `ankor task "<description>"`
 
-Orchestrates an agent task up to a pull request or a local branch. Unavailable without an agent.
+Lets the project's agent do a task and verifies it. The working tree must be clean. Ankor creates the branch `agent/<id>` (or uses `--branch`), writes the agent's permissions to `.ankor/agent-settings.json`, renders the request from `.ankor/prompts/task.md.j2` and runs attempts: the agent works in the project's container with `.git` read-only, a time limit and a turn limit; Ankor restores any protected file it changed, commits the changes with the trailers `Ankor-Task` and `Agent`, and runs `ankor check` from the host. If the check fails, the next attempt continues the same session with only the errors. The task stops when the check passes, when the attempts or the time or the cost budget run out, or when the errors repeat. Everything is recorded in `.ankor/tasks/<id>/`. At the end: with a person at the terminal, Ankor shows the changes and asks whether to keep the branch, discard it or open a pull request; without one, it opens a pull request (a draft if the check failed) when the project has GitHub, or keeps the branch. Requires `ankor agent login` once per project. ([ADR-0055](../explanation/adr/0055-attempt-limit-and-task-completion.md), [ADR-0080](../explanation/adr/0080-verification-of-the-task-agent-from-the-host.md), [ADR-0081](../explanation/adr/0081-security-boundary-of-the-task-agent.md))
 
 | Option | Description | ADR |
 |---|---|---|
@@ -46,6 +46,10 @@ Orchestrates an agent task up to a pull request or a local branch. Unavailable w
 | `--max-attempts N` | attempt limit (default from `.ankor.yaml`) | [0055](../explanation/adr/0055-attempt-limit-and-task-completion.md) |
 | `--branch <branch>` | work on an existing branch | [0032](../explanation/adr/0032-policy-when-an-update-breaks-the-build.md) |
 | `--list`, `--clean` | *(optional extension)* list and clean up tasks | [0055](../explanation/adr/0055-attempt-limit-and-task-completion.md) |
+
+## `ankor agent login`, `ankor agent status`
+
+Log the project's agent in inside its container (once per project; the credentials stay in the project's `agent-auth` Docker volume, never in the user's `~/.claude`), and show whether it is logged in. ([ADR-0056](../explanation/adr/0056-agent-credentials-in-the-container.md))
 
 ## `ankor run -- <args>`
 
