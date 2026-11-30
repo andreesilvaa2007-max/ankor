@@ -120,13 +120,68 @@ def read_request(request: TaskRequest) -> str:
     return (request.description or "").strip()
 
 
+# How the agent hands Ankor the commit message of its work: a fenced block at
+# the end of its final answer. It is added by Ankor, not by the project's request
+# template, because Ankor depends on the format.
+COMMIT_INSTRUCTION = (
+    "End your final answer with the commit message for your changes, in a block that "
+    "starts with ```commit and ends with ```. Use Conventional Commits: a first line "
+    "such as `feat: add the average of a list of numbers` (types: feat, fix, docs, test, "
+    "refactor, perf, build, ci, chore), at most 72 characters, optionally followed by a "
+    "blank line and a short body. Describe the whole change since the task began."
+)
+# The last ```commit block of the agent's answer.
+COMMIT_BLOCK = re.compile(r"```commit[ \t]*\n(.*?)\n?```", re.DOTALL)
+# A Conventional Commits subject line (ADR-0024).
+CONVENTIONAL = re.compile(
+    r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([\w./-]+\))?!?: \S"
+)
+# A line Git could read as a trailer (`Key: value`); Git ignores case and allows
+# spaces before the separator.
+TRAILER = re.compile(r"^\s*[A-Za-z][A-Za-z0-9-]*\s*[:=]")
+# Trailers only Ankor may write, wherever the agent puts them.
+RESERVED_TRAILER = re.compile(r"^\s*(ankor-[a-z0-9-]*|agent)\s*[:=]", re.IGNORECASE)
+MAX_SUBJECT = 72
+
+
 def render_prompt(project: Path, request: str) -> str:
     """The first message to the agent, from the project's own template."""
     path = project / PROMPT_TEMPLATE
     if not path.is_file():
         raise AnkorError(f"The request template {PROMPT_TEMPLATE} is missing.")
     template = make_environment().from_string(path.read_text(encoding="utf-8"))
-    return template.render(request=request)
+    return f"{template.render(request=request)}\n\n{COMMIT_INSTRUCTION}"
+
+
+def commit_message(answer: str, fallback: str) -> str:
+    """The commit message the agent wrote at the end of ``answer``, or ``fallback``.
+
+    The agent's message is used only when its first line follows Conventional
+    Commits and fits in :data:`MAX_SUBJECT` characters. Ankor adds the trailers
+    itself, and the agent must not be able to forge ``Ankor-Task``, ``Ankor-Attempt``
+    or ``Agent``: lines with those keys are removed anywhere in the message, and a
+    final paragraph containing any trailer-shaped line is dropped.
+    """
+    blocks = COMMIT_BLOCK.findall(answer)
+    if not blocks:
+        return fallback
+    # Lines with only spaces separate paragraphs for Git, so they become empty;
+    # reserved trailers are removed wherever they are.
+    lines = [
+        "" if not line.strip() else line.rstrip()
+        for line in blocks[-1].splitlines()
+        if not RESERVED_TRAILER.match(line)
+    ]
+    paragraphs = [p for p in "\n".join(lines).split("\n\n") if p.strip()]
+    # A final paragraph that is mostly trailers (Git reads it as the trailer block)
+    # is dropped, so Ankor's trailers start a block of their own.
+    while len(paragraphs) > 1 and any(TRAILER.match(line) for line in paragraphs[-1].splitlines()):
+        paragraphs.pop()
+    message = "\n\n".join(paragraph.strip("\n") for paragraph in paragraphs).strip()
+    subject = message.splitlines()[0] if message else ""
+    if not CONVENTIONAL.match(subject) or len(subject) > MAX_SUBJECT:
+        return fallback
+    return message
 
 
 def container_environment(project: Path) -> dict[str, str]:
@@ -158,7 +213,11 @@ def check_project(project: Project) -> tuple[bool, str]:
 
 def follow_up(errors: str, restored: list[str]) -> str:
     """The message for the next attempt: only what is still wrong."""
-    parts = ["`ankor check` failed after your changes. Fix these problems:", errors]
+    parts = [
+        "`ankor check` failed after your changes. Fix these problems, then end your final "
+        "answer with a new ```commit block describing this fix.",
+        errors,
+    ]
     if restored:
         parts.append(
             "These files may not be changed and were restored: "
@@ -292,8 +351,10 @@ def attempt_loop(project: Project, state: TaskState, request: TaskRequest, outpu
         (folder / f"attempt-{number}.log").write_text(run.stdout + run.stderr, encoding="utf-8")
         commit_task(
             project.path,
-            f'chore(task): attempt {number} of "{first_line(state.request)}"',
-            {"Ankor-Task": state.id, "Agent": state.agent},
+            commit_message(
+                result.summary, f'chore(task): attempt {number} of "{first_line(state.request)}"'
+            ),
+            {"Ankor-Task": state.id, "Ankor-Attempt": str(number), "Agent": state.agent},
         )
         passed, errors = check_project(project)
         state.attempts.append(
