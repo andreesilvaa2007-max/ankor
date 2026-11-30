@@ -6,5 +6,5 @@ Task: {{ request }}
 Before you start, read AGENTS.md: it explains this project, its commands and its rules.
 
 Work only inside this project folder. Do not commit and do not push: Ankor commits your changes when the task ends.
-When you think you are done, run `ankor check --json` and fix every error it reports. The task is finished only when `ankor check` passes.
+When you think you are done, run the checks listed in AGENTS.md ("Inside the project's container") and fix every error. Ankor then runs `ankor check` and sends you anything still failing; the task is finished only when it passes.
 If the task needs a change to the Dockerfile, compose.yaml or .devcontainer/, do not make it: describe it in your final summary.
