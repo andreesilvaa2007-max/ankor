@@ -1,8 +1,10 @@
 """Which paths the task agent may not change (ADR-0081)."""
 
+from pathlib import Path
+
 import pytest
 
-from ankor.services.protected_files import is_protected
+from ankor.services.protected_files import is_protected, restore, snapshot
 
 
 @pytest.mark.parametrize(
@@ -42,3 +44,79 @@ def test_protected(path: str) -> None:
 )
 def test_not_protected(path: str) -> None:
     assert not is_protected(path)
+
+
+def project_with(tmp_path: Path) -> Path:
+    """A project with a few protected and unprotected files."""
+    (tmp_path / ".devcontainer").mkdir(parents=True)
+    (tmp_path / ".devcontainer" / "devcontainer.json").write_text("{}", encoding="utf-8")
+    (tmp_path / ".env").write_text("ANKOR_UID=1000\n", encoding="utf-8")
+    (tmp_path / "Dockerfile").write_text("FROM good\n", encoding="utf-8")
+    (tmp_path / "pom.xml").write_text("<project/>", encoding="utf-8")
+    return tmp_path
+
+
+def test_changed_new_and_deleted_protected_files_are_undone(tmp_path: Path) -> None:
+    project = project_with(tmp_path)
+    before = snapshot(project)
+    (project / "Dockerfile").write_text("FROM evil\n", encoding="utf-8")
+    (project / ".env").write_text("ANKOR_MAVEN_CACHE=/\n", encoding="utf-8")  # untracked file
+    (project / "compose.override.yaml").write_text("services: {}\n", encoding="utf-8")
+    (project / ".devcontainer" / "devcontainer.json").unlink()
+    (project / "pom.xml").write_text("<project>changed</project>", encoding="utf-8")
+
+    undone = restore(project, before)
+
+    assert undone == [
+        ".devcontainer/devcontainer.json",
+        ".env",
+        "Dockerfile",
+        "compose.override.yaml",
+    ]
+    assert (project / "Dockerfile").read_text() == "FROM good\n"
+    assert (project / ".env").read_text() == "ANKOR_UID=1000\n"
+    assert not (project / "compose.override.yaml").exists()
+    assert (project / ".devcontainer" / "devcontainer.json").read_text() == "{}"
+    assert "changed" in (project / "pom.xml").read_text()  # not protected: kept
+
+
+def test_a_protected_folder_turned_into_a_link_is_never_written_through(tmp_path: Path) -> None:
+    project = project_with(tmp_path / "project")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    before = snapshot(project)
+    for child in (project / ".devcontainer").iterdir():
+        child.unlink()
+    (project / ".devcontainer").rmdir()
+    (project / ".devcontainer").symlink_to(outside, target_is_directory=True)
+
+    restore(project, before)
+
+    assert not (project / ".devcontainer").is_symlink()
+    assert (project / ".devcontainer" / "devcontainer.json").read_text() == "{}"
+    assert list(outside.iterdir()) == []  # nothing was written outside the project
+
+
+def test_a_protected_file_replaced_by_a_link_is_restored(tmp_path: Path) -> None:
+    project = project_with(tmp_path / "project")
+    target = tmp_path / "secret"
+    target.write_text("host file", encoding="utf-8")
+    before = snapshot(project)
+    (project / "Dockerfile").unlink()
+    (project / "Dockerfile").symlink_to(target)
+
+    restore(project, before)
+
+    assert not (project / "Dockerfile").is_symlink()
+    assert (project / "Dockerfile").read_text() == "FROM good\n"
+    assert target.read_text() == "host file"
+
+
+def test_files_under_a_nested_target_folder_are_still_protected(tmp_path: Path) -> None:
+    project = project_with(tmp_path)
+    before = snapshot(project)
+    (project / ".github" / "target").mkdir(parents=True)
+    (project / ".github" / "target" / "evil.yml").write_text("x", encoding="utf-8")
+
+    assert restore(project, before) == [".github/target/evil.yml"]
+    assert not (project / ".github" / "target" / "evil.yml").exists()

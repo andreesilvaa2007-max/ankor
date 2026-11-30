@@ -5,74 +5,127 @@ tool it can write any file under ``/workspace``. Some files would then run code
 on the host, or change what the container can see: Compose files and ``.env``,
 Git hooks and configuration, the agent's own settings… So, around each attempt:
 
-1. :func:`fingerprint` records a SHA-256 hash of every protected file;
-2. after the attempt, :func:`restore` compares, puts back every protected file
-   that changed or was deleted (from Git) and removes every protected file that
-   appeared (for example ``compose.override.yaml``), and returns their names.
+1. :func:`snapshot` saves the **contents** of every protected file (and notes
+   every protected path that is a symbolic link);
+2. after the attempt, :func:`restore` puts every protected file back exactly as
+   it was, removes protected files that appeared (for example
+   ``compose.override.yaml``) and removes symbolic links on protected paths, so
+   nothing is ever written through a link to a place outside the project;
+3. it then takes a new snapshot and, if anything still differs, raises an error:
+   the task stops without pushing or opening a pull request (fail closed).
 
-``ankor task`` calls :func:`restore` before it runs anything else on the host.
+Files are restored from the saved contents, not with ``git checkout``, so no
+path is ever interpreted as a Git pattern, and untracked files such as ``.env``
+are restored too. ``ankor task`` calls :func:`restore` before it runs anything
+else on the host.
 """
 
-import hashlib
 import os
+from dataclasses import dataclass
 from fnmatch import fnmatch
 from pathlib import Path
 
+from ankor.errors import AnkorError
 from ankor.services.agent_settings import PROTECTED
-from ankor.services.git import safe_git
 
 # Inside .git only these can run code; the rest (objects, refs) is read-only in
 # the agent's container anyway.
 GIT_PATTERNS = [".git/config", ".git/hooks/*"]
 # Written by Ankor itself on the host, during or between attempts.
 WRITTEN_BY_ANKOR = [".ankor/tasks/*", ".ankor/logs/*", ".ankor/agent-settings.json"]
-# Build output and caches: large and never protected.
-SKIPPED_DIRS = {"target", "node_modules", ".gradle"}
+# Exact folders (relative to the project) that are never protected: build
+# output and Git's object store. Only these exact paths are skipped.
+SKIPPED = {"target", ".git/objects"}
+LINK = "symlink"  # value saved for a protected path that is a symbolic link
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    """The protected files of a project at one moment: path → contents (or LINK)."""
+
+    files: dict[str, bytes | str]
 
 
 def is_protected(relative: str) -> bool:
     """Whether a path (relative, with ``/``) is one the agent may not change."""
     if any(fnmatch(relative, pattern) for pattern in WRITTEN_BY_ANKOR):
         return False
-    if relative.startswith(".git/"):
+    if relative == ".git" or relative.startswith(".git/"):
         return any(fnmatch(relative, pattern) for pattern in GIT_PATTERNS)
     for pattern in PROTECTED:
         if pattern.endswith("/**"):
-            if relative.startswith(pattern[:-2]):  # "dir/**" → anything under "dir/"
+            folder = pattern[:-3]
+            if relative == folder or relative.startswith(folder + "/"):
                 return True
         elif fnmatch(relative, pattern):
             return True
     return False
 
 
-def fingerprint(project: Path) -> dict[str, str]:
-    """``{relative path: SHA-256}`` of every protected file in the project."""
-    hashes: dict[str, str] = {}
-    for folder, dirs, files in os.walk(project):
-        # Changing `dirs` in place tells os.walk not to go into those folders.
-        dirs[:] = [d for d in dirs if d not in SKIPPED_DIRS and d != "objects"]
-        for name in files:
-            path = Path(folder) / name
+def snapshot(project: Path) -> Snapshot:
+    """Save the contents of every protected file; note protected symbolic links."""
+    files: dict[str, bytes | str] = {}
+    for folder, dirs, names in os.walk(project):  # does not follow links into folders
+        here = Path(folder)
+        keep = []
+        for name in dirs:
+            relative = (here / name).relative_to(project).as_posix()
+            if relative in SKIPPED:
+                continue
+            if (here / name).is_symlink():  # a link to a folder: never walked into
+                if is_protected(relative) or is_protected(relative + "/x"):
+                    files[relative] = LINK
+                continue
+            keep.append(name)
+        dirs[:] = keep  # tells os.walk which folders to visit next
+        for name in names:
+            path = here / name
             relative = path.relative_to(project).as_posix()
-            if is_protected(relative) and path.is_file():
-                hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
-    return hashes
+            if not is_protected(relative):
+                continue
+            files[relative] = LINK if path.is_symlink() else path.read_bytes()
+    return Snapshot(files)
 
 
-def restore(project: Path, before: dict[str, str]) -> list[str]:
-    """Undo changes to protected files since ``before``; return the paths undone."""
-    after = fingerprint(project)
-    undone: list[str] = []
-    for relative in sorted(set(before) | set(after)):
-        if before.get(relative) == after.get(relative):
-            continue
-        undone.append(relative)
+def restore(project: Path, before: Snapshot) -> list[str]:
+    """Undo every change to protected files since ``before``; return the paths undone.
+
+    Raises :class:`AnkorError` when a file cannot be put back exactly: the task
+    must then stop instead of running anything else.
+    """
+    after = snapshot(project)
+    changed = sorted(
+        path
+        for path in set(before.files) | set(after.files)
+        if before.files.get(path) != after.files.get(path)
+    )
+    for relative in changed:
+        remove_links_on_the_way(project, relative)
         path = project / relative
-        tracked = safe_git(project, "ls-files", "--error-unmatch", relative, check=False).ok
-        if tracked:
-            safe_git(project, "checkout", "--", relative)  # the committed version
-        elif relative not in before:
-            path.unlink(missing_ok=True)  # a new file the agent created
-        # An untracked file that existed before (such as .env or a Git hook) is
-        # rewritten by the caller when it matters; here it is reported.
-    return undone
+        if path.is_symlink() or path.is_file():
+            path.unlink()  # a link, a new file, or a changed file about to be rewritten
+        saved = before.files.get(relative)
+        if isinstance(saved, bytes):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(saved)
+
+    if changed and snapshot(project).files != before.files:
+        raise AnkorError(
+            "Protected files could not be restored after the agent changed them.",
+            hint="Check the project by hand before using it; nothing was pushed.",
+        )
+    return changed
+
+
+def remove_links_on_the_way(project: Path, relative: str) -> None:
+    """Replace every symbolic link among the parent folders of ``relative`` by a folder.
+
+    Without this, writing ``.devcontainer/devcontainer.json`` after the agent
+    turned ``.devcontainer`` into a link would write wherever the link points.
+    """
+    current = project
+    for part in Path(relative).parts[:-1]:
+        current = current / part
+        if current.is_symlink():
+            current.unlink()
+            current.mkdir()
