@@ -118,3 +118,15 @@ def test_a_failure_makes_the_exit_code_1(
     fake_programs(monkeypatch, {"git --version": None, "git": None})
 
     assert doctor.run(GlobalOptions(json_output=True), start=tmp_path) == 1
+
+
+@pytest.mark.parametrize(
+    ("url", "shown"),
+    [
+        ("https://user:ghp_secret@github.com/a/b.git", "https://github.com/a/b.git"),
+        ("https://github.com/a/b.git", "https://github.com/a/b.git"),
+        ("git@github.com:a/b.git", "git@github.com:a/b.git"),
+    ],
+)
+def test_remote_addresses_are_shown_without_credentials(url: str, shown: str) -> None:
+    assert doctor.without_credentials(url) == shown

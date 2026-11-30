@@ -232,10 +232,16 @@ def task(
 
 @cli.command()
 @common_options
-def doctor(json_output: bool, verbose: bool, debug: bool) -> None:
-    """Check what Ankor needs (Docker, Git, the project, the agent) and how to fix it."""
+@click.option(
+    "--agent",
+    "check_agent",
+    is_flag=True,
+    help="Also check the agent's login (starts the container).",
+)
+def doctor(json_output: bool, verbose: bool, debug: bool, check_agent: bool) -> None:
+    """Check what Ankor needs (Docker, Git, the project) and how to fix it."""
     options = GlobalOptions(json_output=json_output, verbose=verbose, debug=debug)
-    raise SystemExit(doctor_command.run(options))
+    raise SystemExit(doctor_command.run(options, check_agent=check_agent))
 
 
 @cli.group()

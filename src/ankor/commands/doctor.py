@@ -7,8 +7,9 @@ Checks are grouped:
 * **project** (when run inside one): ``.ankor.yaml`` valid, pack found, the
   project created by a compatible Ankor version, the image built;
 * **git**: repository, hooks installed, remote, uncommitted changes;
-* **agent**: logged in inside the container (a missing login is only a warning:
-  ``ankor task`` and ``--describe`` are then unavailable);
+* **agent**, only with ``--agent``: logged in inside the container (a missing
+  login is only a warning: ``ankor task`` and ``--describe`` are then
+  unavailable). Without the flag ``ankor doctor`` never starts a container;
 * **resources**: free disk space and memory.
 
 Each check reports ``ok``, ``warning`` or ``failed`` with a short explanation and,
@@ -21,6 +22,7 @@ import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 from ankor import __version__
 from ankor.commands.common import Project, open_project
@@ -148,7 +150,7 @@ def git_checks(path: Path) -> list[Finding]:
     )
     remote = safe_git(path, "remote", "get-url", "origin", check=False)
     findings.append(
-        Finding("remote", "ok", remote.stdout.strip())
+        Finding("remote", "ok", without_credentials(remote.stdout.strip()))
         if remote.ok
         else Finding("remote", "warning", "no origin remote: pull requests are not possible")
     )
@@ -158,6 +160,19 @@ def git_checks(path: Path) -> list[Finding]:
         else Finding("changes", "ok", "working tree clean")
     )
     return findings
+
+
+def without_credentials(url: str) -> str:
+    """A remote address without a user name or token, safe to show and to log.
+
+    ``https://user:token@github.com/a/b`` becomes ``https://github.com/a/b``.
+    Addresses that are not URLs (``git@github.com:a/b``) carry no secret.
+    """
+    parts = urlsplit(url)
+    if parts.scheme and parts.hostname:
+        host = parts.hostname + (f":{parts.port}" if parts.port else "")
+        return urlunsplit((parts.scheme, host, parts.path, parts.query, parts.fragment))
+    return url
 
 
 def agent_checks(project: Project, image_built: bool) -> list[Finding]:
@@ -206,8 +221,18 @@ def resource_checks(path: Path) -> list[Finding]:
     return findings
 
 
-def run(options: GlobalOptions, start: Path = Path(), output: Output | None = None) -> int:
-    """Run every check and report it; return 1 when a check failed."""
+def run(
+    options: GlobalOptions,
+    start: Path = Path(),
+    output: Output | None = None,
+    check_agent: bool = False,
+) -> int:
+    """Run every check and report it; return 1 when a check failed.
+
+    ``ankor doctor`` only reads: it never starts the project's container, whose
+    ``compose.yaml`` may come from someone else's repository. ``--agent``
+    (``check_agent``) asks for the agent's login, which needs the container.
+    """
     output = output or Output(options)
     try:
         project: Project | None = open_project(start)
@@ -233,7 +258,12 @@ def run(options: GlobalOptions, start: Path = Path(), output: Output | None = No
     if project is not None:
         built = any(f.name == "image" and f.status == "ok" for f in findings)
         output.info("agent:")
-        for finding in agent_checks(project, built):
+        agent_findings = (
+            agent_checks(project, built)
+            if check_agent
+            else [Finding("agent", "skipped", "run `ankor doctor --agent` or `ankor agent status`")]
+        )
+        for finding in agent_findings:
             findings.append(finding)
             output.step(finding.name, finding.status, details=finding.details)
 
