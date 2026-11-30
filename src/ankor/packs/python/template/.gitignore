@@ -1,0 +1,29 @@
+# Python bytecode, build output and tool caches
+__pycache__/
+*.py[cod]
+dist/
+build/
+*.egg-info/
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# A virtual environment created by running uv on the computer; the container's
+# lives in a Docker volume.
+.venv/
+
+# Per-machine settings and secrets (user ids, agent token): never committed
+.env
+
+# Files Ankor generates while working. `.ankor/prompts/` is not listed because it
+# is part of the project and committed.
+.ankor/logs/
+.ankor/tasks/
+.ankor/profiles/
+.ankor/agent-settings.json
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
