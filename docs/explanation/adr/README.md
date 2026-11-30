@@ -82,7 +82,7 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0071](0071-adopting-existing-projects-with-ankor-init.md) | 56 | Adopting existing projects with ankor init | Accepted |
 | [0072](0072-additional-commands.md) | 57 | Additional commands | Accepted |
 | [0073](0073-location-of-packs-in-the-installed-harness.md) | 58 | Location of packs in the installed harness | Accepted |
-| [0074](0074-documentation-site.md) | 60e | Documentation site | Accepted |
+| [0074](0074-documentation-site.md) | 60e | Documentation site | Superseded by 0083 |
 | [0075](0075-dogfooding-the-harness-manages-its-own-repository.md) | 63 | Dogfooding: the harness manages its own repository | Accepted |
 | [0076](0076-pull-request-merge-method.md) | 24a | Pull request merge method | Accepted |
 | [0077](0077-branch-protection-of-main.md) | 24 | Branch protection of main | Accepted |
@@ -91,3 +91,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0080](0080-verification-of-the-task-agent-from-the-host.md) | 65 | Verification of the task agent from the host | Accepted |
 | [0081](0081-security-boundary-of-the-task-agent.md) | 66 | Security boundary of the task agent | Accepted |
 | [0082](0082-content-of-the-python-pack.md) | 67 | Content of the Python pack | Accepted |
+| [0083](0083-documentation-site-built-with-zensical.md) | 68 | Documentation site built with Zensical | Accepted |

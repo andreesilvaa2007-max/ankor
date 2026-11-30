@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0083
 date: 2026-11-24
 ---
 
