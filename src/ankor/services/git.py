@@ -96,3 +96,45 @@ def github_username(project: Path) -> str | None:
     if not login.ok:  # not logged in, or no network
         return None
     return login.stdout.strip() or None
+
+
+# Options for every Git command Ankor runs on the host while an agent task is
+# active: no hooks and no filesystem monitor, which are the two ways files in
+# the project could make Git run a program (ADR-0081).
+SAFE_OPTIONS = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false"]
+
+
+def safe_git(project: Path, *args: str, check: bool = True) -> CommandResult:
+    """Run ``git`` in ``project`` with hooks and the filesystem monitor disabled."""
+    result = run_command(["git", *SAFE_OPTIONS, "-C", str(project), *args])
+    if check and not result.ok:
+        raise AnkorError(
+            f"git {' '.join(args)} failed:\n{result.stderr.strip() or result.stdout.strip()}"
+        )
+    return result
+
+
+def current_branch(project: Path) -> str:
+    """The name of the checked-out branch."""
+    return safe_git(project, "branch", "--show-current").stdout.strip()
+
+
+def has_changes(project: Path) -> bool:
+    """Whether there are uncommitted changes, including new files not ignored by Git."""
+    return bool(safe_git(project, "status", "--porcelain").stdout.strip())
+
+
+def commit_task(project: Path, message: str, trailers: dict[str, str]) -> str | None:
+    """Commit every change with ``trailers``; return the commit hash, or None if none.
+
+    Trailers are ``Key: value`` lines at the end of the message, such as
+    ``Ankor-Task: <id>`` (ADR-0024); Git adds them with ``--trailer``.
+    """
+    if not has_changes(project):
+        return None
+    safe_git(project, "add", "--all")
+    words = ["commit", "--quiet", "--no-verify", "--message", message]
+    for key, value in trailers.items():
+        words += ["--trailer", f"{key}: {value}"]
+    safe_git(project, *words)
+    return safe_git(project, "rev-parse", "HEAD").stdout.strip()
