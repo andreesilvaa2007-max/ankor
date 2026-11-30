@@ -16,6 +16,7 @@ uv run pre-commit install   # installs the Git hooks (see below)
 - The Python version used for development and CI is pinned in `.python-version`; uv installs it automatically ([ADR-0007](docs/explanation/adr/0007-python-version.md)).
 - Dependencies are declared with minimum versions in `pyproject.toml`; exact versions live in `uv.lock`, which is committed ([ADR-0006](docs/explanation/adr/0006-installation-and-dependency-management.md), [ADR-0011](docs/explanation/adr/0011-dependency-version-constraints-for-users.md)).
 - Add a dependency with `uv add <package>` (or `uv add --dev <package>` for development tools); never edit `uv.lock` by hand.
+- The documentation site is built with [Zensical](https://zensical.org/) from `docs/` ([ADR-0083](docs/explanation/adr/0083-documentation-site-built-with-zensical.md)): `uv run --group docs zensical serve` previews it at http://localhost:8000, and `uv run --group docs zensical build --strict` fails on a link to a missing page or anchor, as CI does.
 - `uv.lock` also lists indirect dependencies (dependencies of dependencies). Use `uv tree` to see the whole dependency tree, and `uv tree --invert --package <name>` to find out why a package is present.
 
 ## Repository layout

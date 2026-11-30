@@ -1,0 +1,40 @@
+# Documentation site of Ankor (ADR-0083), built with Zensical from the Markdown
+# files in docs/ without changing them. Zensical reads this MkDocs-format file.
+#   uv run --group docs zensical serve            preview at http://localhost:8000
+#   uv run --group docs zensical build --strict   what CI runs: fails on a link
+#                                                 to a missing page or anchor
+# The README.md of each folder is that folder's index page.
+site_name: Ankor
+site_description: A software engineering harness for projects worked on by people and AI coding agents.
+repo_url: https://github.com/andreesilvaa2007-max/ankor
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+theme:
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/weather-sunny, name: Light mode}
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  # Mermaid diagrams in ```mermaid blocks are drawn by the theme.
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
