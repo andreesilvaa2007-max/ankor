@@ -28,7 +28,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v10
+      # Third-party actions are pinned to a commit SHA: a tag can be moved to
+      # other code. Dependabot keeps them up to date.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
       - name: Install Ankor (the version recorded in .ankor.yaml)
         env:

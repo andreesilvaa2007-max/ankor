@@ -46,7 +46,8 @@ jobs:
           (cd dist && sha256sum ./*.zip > SHA256SUMS)
 
       - name: Write the release notes
-        uses: orhun/git-cliff-action@v4
+        # Pinned to a commit SHA (third-party action); Dependabot keeps it up to date.
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
           args: --latest --strip header
         env:
