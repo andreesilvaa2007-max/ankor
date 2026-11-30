@@ -5,9 +5,9 @@ tool it can write any file under ``/workspace``. Some files would then run code
 on the host, or change what the container can see: Compose files and ``.env``,
 Git hooks and configuration, the agent's own settings… So, around each attempt:
 
-1. :func:`snapshot` saves the **contents** of every protected file (larger
-   files, links and special files are described exactly instead, see
-   :func:`read_safely`);
+1. :func:`snapshot` saves the **contents** of every protected file (links and
+   special files are described exactly instead, and an oversized file stops
+   the task, see :func:`read_safely`);
 2. after the attempt, :func:`restore` puts every protected file back exactly as
    it was, removes protected files that appeared (for example
    ``compose.override.yaml``) and removes symbolic links on protected paths, so
@@ -21,7 +21,6 @@ are restored too. ``ankor task`` calls :func:`restore` before it runs anything
 else on the host.
 """
 
-import hashlib
 import os
 import stat
 from dataclasses import dataclass
@@ -39,11 +38,9 @@ WRITTEN_BY_ANKOR = [".ankor/tasks/*", ".ankor/logs/*", ".ankor/agent-settings.js
 # Exact folders (relative to the project) that are never protected: build
 # output and Git's object store. Only these exact paths are skipped.
 SKIPPED = {"target", ".git/objects"}
-# Protected files are small configuration files. Larger ones are identified by
-# a hash of their contents instead of being kept in memory, so they cannot be
-# restored: if one changes, the task stops (see `restore`).
+# Protected files are small configuration files. A larger one is never read
+# (a huge or sparse file would take forever to read or hash): the task stops.
 MAX_SIZE = 1024 * 1024  # 1 MB
-CHUNK = 64 * 1024
 
 
 @dataclass(frozen=True)
@@ -99,14 +96,13 @@ def read_safely(path: Path) -> bytes | str:
 
     * a regular file up to :data:`MAX_SIZE`: its contents (bytes), so it can be
       written back;
-    * a larger regular file: ``"sha256:<hash>:<size>"``, read in chunks;
     * a symbolic link: ``"link:<target>"``;
     * anything else (a pipe, a socket, a device): ``"special:<type>:<inode>"``.
       Reading a pipe would block forever, so these are never opened.
 
-    The text values describe the path exactly, so replacing one link, pipe or
-    large file by another counts as a change. ``os.lstat`` describes the path
-    itself, not what a link points to.
+    A regular file larger than :data:`MAX_SIZE` raises :class:`AnkorError`
+    without being read: it cannot be checked cheaply, so the task stops (fail
+    closed). ``os.lstat`` describes the path itself, not what a link points to.
     """
     info = os.lstat(path)
     if stat.S_ISLNK(info.st_mode):
@@ -114,11 +110,10 @@ def read_safely(path: Path) -> bytes | str:
     if not stat.S_ISREG(info.st_mode):
         return f"special:{stat.S_IFMT(info.st_mode)}:{info.st_ino}"
     if info.st_size > MAX_SIZE:
-        digest = hashlib.sha256()
-        with path.open("rb") as file:
-            while chunk := file.read(CHUNK):
-                digest.update(chunk)
-        return f"sha256:{digest.hexdigest()}:{info.st_size}"
+        raise AnkorError(
+            f"The protected file {path.name} is larger than {MAX_SIZE // 1024} KB.",
+            hint="Protected files are small configuration files; check the project by hand.",
+        )
     return path.read_bytes()
 
 
