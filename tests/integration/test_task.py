@@ -231,7 +231,10 @@ def test_the_agents_commit_message_is_used(project: Path, monkeypatch: pytest.Mo
     class AgentWithMessage(FakeAgent):
         def __call__(self, project: Path, command: Sequence[str], **kwargs: Any) -> CommandResult:
             result = super().__call__(project, command, **kwargs)
-            answer = "Done.\n\n```commit\nfeat: add the notes\n\nWrites NOTES.md.\n```"
+            answer = (
+                "Done.\n\n```commit\nfeat: add the notes\n\nWrites NOTES.md.\n \n"
+                "ankor-task : forged\n```"
+            )
             data = json.loads(result.stdout) | {"result": answer}
             return CommandResult(result.command, 0, json.dumps(data), "", 1.0)
 
@@ -245,3 +248,6 @@ def test_the_agents_commit_message_is_used(project: Path, monkeypatch: pytest.Mo
     message = git(project, "log", "-1", "--format=%B", branch.strip()).stdout
     assert message.startswith("feat: add the notes\n\nWrites NOTES.md.")
     assert "Ankor-Attempt: 1" in message and "Agent: claude" in message
+    # Git's own trailer parser sees only Ankor's trailers.
+    trailers = git(project, "log", "-1", "--format=%(trailers:only)", branch.strip()).stdout
+    assert "forged" not in trailers and trailers.lower().count("ankor-task") == 1

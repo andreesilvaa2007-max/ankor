@@ -42,3 +42,18 @@ def test_trailers_written_by_the_agent_are_dropped() -> None:
     text = answer("feat: add the average\n\nAnkor-Task: someone-else\nAgent: human")
 
     assert commit_message(text, FALLBACK) == "feat: add the average"
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        "feat: add the average\n \nAnkor-Task: forged",  # a line with only a space
+        "feat: add the average\n\nankor-task : forged",  # case and space before ':'
+        "feat: add the average\n\nSee the tests.\nAgent: human\nAnkor-Attempt: 9",
+    ],
+)
+def test_reserved_trailers_cannot_be_forged(block: str) -> None:
+    message = commit_message(answer(block), FALLBACK)
+
+    assert "forged" not in message and "human" not in message and "Attempt" not in message
+    assert message.startswith("feat: add the average")
