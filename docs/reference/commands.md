@@ -18,7 +18,7 @@ Creates a project from a pack. Prompts for missing values unless `--no-input` is
 | `--coverage-lines N`, `--coverage-branches N` | 80, 70 | coverage thresholds | [0036](../explanation/adr/0036-setting-coverage-thresholds-at-project-creation.md) |
 | `--github` | off | creates a **private** GitHub repository with the GitHub CLI (`gh`, logged in as the user), records it in `.ankor.yaml` before the first commit, pushes `main` and protects it (pull requests and a passing `check` CI job; no required approval). On a free plan, private repositories cannot be protected: a warning is shown | [0016](../explanation/adr/0016-steps-of-ankor-new.md) |
 | `--public` | off | with `--github`: the repository is public | [0016](../explanation/adr/0016-steps-of-ankor-new.md) |
-| `--describe "…"` | — | the agent creates the domain code (through `ankor task`) | [0012](../explanation/adr/0012-role-of-the-llm-in-project-creation.md) |
+| `--describe "…"` | — | after a green first check, the project's agent writes the described program through an ordinary `ankor task` and replaces the starting-point class; skipped, with the commands to run by hand, when the agent is not logged in (`ankor agent login`) | [0012](../explanation/adr/0012-role-of-the-llm-in-project-creation.md) |
 | `--no-input` | — | never prompt | [0014](../explanation/adr/0014-interaction-model-of-ankor-new.md) |
 | `--no-git`, `--no-docker`, `--skip-check` | — | disable individual steps | [0016](../explanation/adr/0016-steps-of-ankor-new.md) |
 
@@ -69,7 +69,7 @@ Prints the harness version. ([ADR-0072](../explanation/adr/0072-additional-comma
 
 ## `ankor doctor`
 
-Diagnoses the system, project, Git, agent and resources, suggesting a fix for each failure. `--fix` *(optional extension)* applies safe fixes. ([ADR-0050](../explanation/adr/0050-checks-performed-by-ankor-doctor.md))
+Diagnoses, in groups: **system** (Docker installed and running, Docker Compose, Git, uv, and the GitHub CLI, which only fails when the project uses GitHub), **project** when run inside one (`.ankor.yaml` valid, Ankor version compared with the one that created the project, image built), **git** (repository, hooks, `origin` remote, uncommitted changes), **resources** (free disk, memory) and, only with `--agent`, the **agent** (logged in inside the container; a missing login is a warning). Without `--agent`, `ankor doctor` only reads: it never starts the project's container, whose `compose.yaml` may come from someone else's repository. Remote addresses are shown without credentials. Each finding is `ok`, `warning` or `failed` with the fix to apply; the exit code is 1 only when a check failed. `--fix` *(optional extension, not implemented)* would apply safe fixes. ([ADR-0050](../explanation/adr/0050-checks-performed-by-ankor-doctor.md))
 
 ## `ankor regenerate [file]`
 
