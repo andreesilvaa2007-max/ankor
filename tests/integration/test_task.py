@@ -98,7 +98,11 @@ def test_the_agent_runs_isolated(project: Path, monkeypatch: pytest.MonkeyPatch)
     run_task(project, description="Do it")
 
     call = agent.calls[0]
-    assert call["volumes"] == [f"{project / '.git'}:/workspace/.git:ro"]  # Git is read-only
+    # Git and Ankor's own folder are read-only for the agent.
+    assert call["volumes"] == [
+        f"{project / '.git'}:/workspace/.git:ro",
+        f"{project / '.ankor'}:/workspace/.ankor:ro",
+    ]
     assert call["container_env"]["ANKOR_TASK_DEPTH"] == "1"  # no nested tasks
     assert "--settings" in call["command"]
     assert (project / ".ankor/agent-settings.json").is_file()

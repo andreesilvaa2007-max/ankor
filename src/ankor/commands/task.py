@@ -260,16 +260,21 @@ def attempt_loop(project: Project, state: TaskState, request: TaskRequest, outpu
             container_env=container_environment(project.path),
             name=f"ankor-task-{state.id}-{number}",
             timeout=min(limits.attempt_timeout_minutes * 60, remaining),
-            # The agent may read Git but not change it (ADR-0081).
-            volumes=[f"{project.path / '.git'}:{WORKSPACE}/.git:ro"],
+            # The agent may read Git and Ankor's own folder but not change them
+            # (ADR-0081): otherwise it could, for example, turn .ankor/tasks into
+            # a link and make Ankor write its records over a file of the host.
+            volumes=[
+                f"{project.path / '.git'}:{WORKSPACE}/.git:ro",
+                f"{project.path / '.ankor'}:{WORKSPACE}/.ankor:ro",
+            ],
         )
-        (folder / f"attempt-{number}.log").write_text(run.stdout + run.stderr, encoding="utf-8")
         result: AgentResult = parse_output(adapter, run.stdout)
         if run.returncode == TIMED_OUT:
             result = AgentResult(False, session, 0.0, 0, "timed out", "timeout")
 
         # Before anything else runs on the host: undo changes to protected files.
         restored = restore(project.path, protected)
+        (folder / f"attempt-{number}.log").write_text(run.stdout + run.stderr, encoding="utf-8")
         commit_task(
             project.path,
             f'chore(task): attempt {number} of "{first_line(state.request)}"',
