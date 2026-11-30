@@ -3,6 +3,56 @@
 All notable changes to this project will be documented in this file.
 
 
+## 0.2.0 - 2026-11-30
+
+[731b594...0876243](https://github.com/andreesilvaa2007-max/ankor/compare/731b594b4cf2fe2f8246e090bff18427f89d6c68...08762435424ed463856dfba616ac2500234b882e)
+
+### Bug Fixes
+
+- Protect Compose overrides, .env, .git and the Maven Wrapper; agent Git is read-only ([9cdf1d4](https://github.com/andreesilvaa2007-max/ankor/commit/9cdf1d4c5f9603d97f7501f35270e7bbfc39e91f))
+- Always read compose.yaml only, never override files ([c948ae5](https://github.com/andreesilvaa2007-max/ankor/commit/c948ae5bf5d5d9788f3392833285cb6fc49aa17f))
+- Tell task agents that Ankor makes the commits ([6d479e6](https://github.com/andreesilvaa2007-max/ankor/commit/6d479e63c1d51e47815cb28c1def9d76b545078e))
+- Restore from saved contents, never through links, and stop when restoring fails ([cd4c856](https://github.com/andreesilvaa2007-max/ankor/commit/cd4c85629fc552e31219da576be54cbe40d8671c))
+- Take paths literally in Git commands run during a task ([0bea744](https://github.com/andreesilvaa2007-max/ankor/commit/0bea744396fe2021b2f93216b0401b7cfd51f6e9))
+- Never read pipes, devices or huge files on protected paths ([df8e586](https://github.com/andreesilvaa2007-max/ankor/commit/df8e58676f5f4e3531e33f9e57c545dc2163527a))
+- Mount .ankor read-only for the agent and log attempts after restoring files ([5dda31e](https://github.com/andreesilvaa2007-max/ankor/commit/5dda31eb48a6e8d24bf94f1ddea95799adfb8a60))
+- Describe large, linked and special files exactly and stop on unrestorable changes ([401f66e](https://github.com/andreesilvaa2007-max/ankor/commit/401f66e3d51083d692b614437c6cf5a3add32d9f))
+- Stop the task on oversized protected files instead of reading them ([45e69a0](https://github.com/andreesilvaa2007-max/ankor/commit/45e69a0fe19719d1aaf74e08b4579924a03c5c71))
+- Restore every file before reporting what could not be put back ([3cfb9ac](https://github.com/andreesilvaa2007-max/ankor/commit/3cfb9ac5dd2e3f51b18723ed3251679015dccb90))
+- Accept only plain agent names, never paths ([254c0db](https://github.com/andreesilvaa2007-max/ankor/commit/254c0db4e599ea1f3715af76322688dec58d7067))
+- Never start the container unless --agent, and hide remote credentials ([0f5f16d](https://github.com/andreesilvaa2007-max/ankor/commit/0f5f16db4428c5b4028b0360570e3aae2e82e766))
+- Name the starting point through AGENTS.md in the --describe request ([6167570](https://github.com/andreesilvaa2007-max/ankor/commit/616757058e79f4afc09991525dc0d1a2bd3463b7))
+- Point the task agent to the in-container checks instead of ankor check ([121eb6f](https://github.com/andreesilvaa2007-max/ankor/commit/121eb6f4bf084ba7b1e14eb948effbfdaa5b445b))
+- Remove reserved trailers anywhere in the agent's commit message ([1597af8](https://github.com/andreesilvaa2007-max/ankor/commit/1597af871592a8b739341c91c76f0c513af904c2))
+
+### Features
+
+- Describe agents with adapters and add the Claude Code adapter ([84a738d](https://github.com/andreesilvaa2007-max/ankor/commit/84a738d91e9ba910762e4c15827c3e8cb6af374d))
+- Let a pack name the formatter the task agent runs after edits ([d367f2d](https://github.com/andreesilvaa2007-max/ankor/commit/d367f2dfa462eba8909e9a00b45e4b5fbc85957a))
+- Write the task agent's permissions and formatter hook ([771612c](https://github.com/andreesilvaa2007-max/ankor/commit/771612c772647e08ef114e97198aa32eb908d1a7))
+- Add ankor agent login and ankor agent status ([73cda23](https://github.com/andreesilvaa2007-max/ankor/commit/73cda23c3a660de867c50af8bd953f181fc10b23))
+- List the in-container check commands in AGENTS.md ([24cdc57](https://github.com/andreesilvaa2007-max/ankor/commit/24cdc573305a8802e427c145e082cf27df95d221))
+- Stop commands that run longer than a timeout ([1cd82c1](https://github.com/andreesilvaa2007-max/ankor/commit/1cd82c1f0848a71a8d8e5aec3ca640266a34dbed))
+- Pass container variables, mounts, a name and a timeout to runs ([3275a3c](https://github.com/andreesilvaa2007-max/ankor/commit/3275a3cd29a2f760ce650914165a47d369f610e3))
+- Run Git without hooks and commit task changes with trailers ([d7f5e22](https://github.com/andreesilvaa2007-max/ankor/commit/d7f5e2242debc4ac2ce8fd9703da1d431a4ba0ed))
+- Read an issue and open a pull request ([901965a](https://github.com/andreesilvaa2007-max/ankor/commit/901965a26b7b0e5ed44913380c515d6c68125279))
+- Restore protected files the task agent changed ([729b6e6](https://github.com/andreesilvaa2007-max/ankor/commit/729b6e61c52533caf03bf082d6fa4893f704c4d6))
+- Run the agent in attempts, verify with ankor check and keep or propose the result ([f33f451](https://github.com/andreesilvaa2007-max/ankor/commit/f33f4519de0eea1ec9c6272c9ef4f79a00260481))
+- Add --describe, letting the agent write the described program ([df6ad4a](https://github.com/andreesilvaa2007-max/ankor/commit/df6ad4acf60e687124c990a9fbec16e5d0d4bde1))
+- Diagnose the system, project, Git, agent and resources with fixes ([c9ae574](https://github.com/andreesilvaa2007-max/ankor/commit/c9ae5741ce16764e854e85d7004d0f4852954b1f))
+- Run a pack's prepare commands before the first commit ([cf62fb0](https://github.com/andreesilvaa2007-max/ankor/commit/cf62fb0d821668755df98cc39eaf19c59ea5b553))
+- Recognise the file and line of ruff, mypy, bandit and pytest errors ([b5babc6](https://github.com/andreesilvaa2007-max/ankor/commit/b5babc6cede57e25ff5c3701786f1d7ac2c69f4d))
+- Add the pack's steps, profiles, development tools and starting test ([c0588cc](https://github.com/andreesilvaa2007-max/ankor/commit/c0588cc407a54ebf50638927adcbb7159d1b099b))
+- Add the container environment with uv and volumes for the virtual environment ([cb47d18](https://github.com/andreesilvaa2007-max/ankor/commit/cb47d184b02adc0e05c067e71b4f5cd778f55d76))
+- Add CI, release, Dependabot and Git hooks for Python projects ([119ae07](https://github.com/andreesilvaa2007-max/ankor/commit/119ae072f577952ca318fbebc6105abe928dbd5e))
+- Add the agent, decision record, README and .gitignore files ([611c7f5](https://github.com/andreesilvaa2007-max/ankor/commit/611c7f5a7a7225289b31054ec5f1746e8f151ce4))
+- Commit each attempt with the message the agent writes ([d0b2783](https://github.com/andreesilvaa2007-max/ankor/commit/d0b278332632d435c13ef3857b3e89bbf1003311))
+
+### Refactor
+
+- Let other commands run a task inside their own output ([38b84e4](https://github.com/andreesilvaa2007-max/ankor/commit/38b84e452c3c4c1f51742091ca5fba8c993293fc))
+
+
 ## 0.1.0 - 2026-11-30
 
 ### Bug Fixes
