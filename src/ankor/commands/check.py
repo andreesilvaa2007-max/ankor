@@ -41,9 +41,13 @@ logger = logging.getLogger(__name__)
 #     [ERROR] /workspace/src/main/java/a/B.java:[5,21] message
 #   Checkstyle:
 #     [WARN] /workspace/src/main/java/a/B.java:9:20: message [RuleName]
+#   Python tools (ruff, mypy, bandit, pytest tracebacks), with or without column:
+#     src/a/b.py:12:5: F401 `os` imported but unused
+#     /workspace/src/a/b.py:12: error: Incompatible return value type
 ERROR_PATTERNS = [
     re.compile(r"\[ERROR\] /workspace/(?P<file>[^:\[]+):\[(?P<line>\d+),\d+\] (?P<message>.+)"),
     re.compile(r"\[WARN\] /workspace/(?P<file>[^:\[]+):(?P<line>\d+):\d+: (?P<message>.+)"),
+    re.compile(r"^(?:/workspace/)?(?P<file>[\w./-]+\.py):(?P<line>\d+):(?:\d+:)? (?P<message>.+)"),
 ]
 # Colour codes some tools print even without a terminal (LiquidJava does).
 ANSI_COLOUR = re.compile(r"\x1b\[[0-9;]*m")
