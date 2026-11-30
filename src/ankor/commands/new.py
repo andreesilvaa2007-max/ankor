@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, get_args
 
 from ankor import __version__
+from ankor.commands import task as task_command
 from ankor.commands.check import (
     CheckRequest,
     in_dependency_order,
@@ -41,6 +42,7 @@ from ankor.models.project_config import (
 )
 from ankor.options import GlobalOptions
 from ankor.services import docker, github, prompts
+from ankor.services.agents import load_adapter
 from ankor.services.config_files import write_yaml_model
 from ankor.services.git import commit_all, git_user_name, github_username, init_repository
 from ankor.services.hooks import install_hooks
@@ -80,7 +82,9 @@ class NewRequest:
     no_git: bool = False
     no_docker: bool = False
     skip_check: bool = False
+    interactive: bool = False  # a person is at the terminal (used by --describe's task)
     github: bool = False  # create a GitHub repository (ADR-0016)
+    describe: str | None = None  # what the program should do: the agent writes it (ADR-0029)
     public: bool = False  # make that repository public instead of private
     parent: Path = Path()  # folder in which the project folder is created
 
@@ -357,6 +361,7 @@ def finish_setup(
     every step that ran passed.
     """
     ok = True
+    checked_green = False  # whether the first `ankor check` ran and passed
 
     # 1. Git hooks (pre-commit), which need the Git repository.
     if request.no_git:
@@ -409,11 +414,58 @@ def finish_setup(
         try:
             project = open_project(target)
             steps = in_dependency_order(select_steps(project.pack, project.config, CheckRequest()))
-            ok = run_steps(project, steps, output) and ok
+            checked_green = run_steps(project, steps, output)
+            ok = checked_green and ok
         except AnkorError as error:
             ok = False
             output.error(error)
+
+    # 5. With --describe, the agent replaces the starting point with the domain
+    #    code (ADR-0012, ADR-0029), through an ordinary `ankor task`.
+    if request.describe:
+        if not checked_green:
+            output.step("describe", "skipped", details="needs a passing first check")
+        else:
+            ok = describe_project(target, request, output) and ok
     return ok
+
+
+def describe_request(description: str, class_name_: str) -> str:
+    """The task given to the agent for ``ankor new --describe``."""
+    return (
+        f"Create the program described below in this new project. Replace the starting point "
+        f"`{class_name_}` and its test `{class_name_}Test` with the real program: rename, "
+        f"change or delete them. Write tests for the new code, and keep `ankor check` passing."
+        f"\n\nDescription: {description}"
+    )
+
+
+def describe_project(target: Path, request: NewRequest, output: Output) -> bool:
+    """Run ``ankor task`` with the description; return whether its check passed.
+
+    The agent must be logged in first (``ankor agent login``); otherwise the step
+    is skipped with the commands to run by hand.
+    """
+    project = open_project(target)
+    adapter = load_adapter(project.config.agent.name)
+    status = docker.compose_run(target, adapter.status)
+    task_text = describe_request(request.describe or "", class_name(request.name))
+    if not status.ok:
+        output.step(
+            "describe",
+            "skipped",
+            details="the agent is not logged in: run `ankor agent login`, then "
+            f'`ankor task "{request.describe}"` in the project folder',
+        )
+        return True  # the project itself is fine
+    output.info("The agent writes the program from the description:")
+    state = task_command.execute(
+        task_command.TaskRequest(
+            description=task_text, interactive=request.interactive, start=target
+        ),
+        output,
+    )
+    return state is not None and state.status == "passed"
 
 
 def publish_on_github(target: Path, repo: str, public: bool, output: Output) -> bool:
