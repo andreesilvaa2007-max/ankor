@@ -43,7 +43,10 @@ def agents_dir() -> Path:
 
 def load_adapter(name: str, folder: Path | None = None) -> AgentAdapter:
     """Load and validate ``agents/<name>.yaml``."""
-    path = (folder or agents_dir()) / f"{name}.yaml"
+    base = (folder or agents_dir()).resolve()
+    path = (base / f"{name}.yaml").resolve()
+    if path.parent != base:  # a name such as "../x" must not leave the agents folder
+        raise AnkorError(f"Invalid agent name '{name}'.")
     if not path.is_file():
         available = sorted(p.stem for p in (folder or agents_dir()).glob("*.yaml"))
         raise AnkorError(

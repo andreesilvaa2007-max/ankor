@@ -179,3 +179,8 @@ def test_status_reports_a_missing_login(
     document = json.loads(capsys.readouterr().out)
     assert code == 1
     assert document["result"]["status"] == "Not logged in"
+
+
+def test_an_agent_name_cannot_leave_the_agents_folder() -> None:
+    with pytest.raises(AnkorError, match="Invalid agent name"):
+        load_adapter("../../packs/java/pack")
