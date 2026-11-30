@@ -77,7 +77,7 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0066](0066-documentation-language.md) | 59a | Documentation language | Accepted |
 | [0067](0067-language-of-cli-messages-values-and-source-code.md) | 59b | Language of CLI messages, values and source code | Accepted |
 | [0068](0068-time-and-cost-limits-per-task.md) | 53 | Time and cost limits per task | Accepted |
-| [0069](0069-minimal-content-of-the-python-pack.md) | 54 | Minimal content of the Python pack | Accepted |
+| [0069](0069-minimal-content-of-the-python-pack.md) | 54 | Minimal content of the Python pack | Superseded by 0082 |
 | [0070](0070-user-pack-directory.md) | 55 | User pack directory | Accepted |
 | [0071](0071-adopting-existing-projects-with-ankor-init.md) | 56 | Adopting existing projects with ankor init | Accepted |
 | [0072](0072-additional-commands.md) | 57 | Additional commands | Accepted |
@@ -90,3 +90,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0079](0079-git-hooks-for-the-harness-repository.md) | 64 | Git hooks for the harness repository | Accepted |
 | [0080](0080-verification-of-the-task-agent-from-the-host.md) | 65 | Verification of the task agent from the host | Accepted |
 | [0081](0081-security-boundary-of-the-task-agent.md) | 66 | Security boundary of the task agent | Accepted |
+| [0082](0082-content-of-the-python-pack.md) | 67 | Content of the Python pack | Accepted |
