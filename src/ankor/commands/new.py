@@ -30,7 +30,7 @@ from ankor.commands.check import (
     select_steps,
     summary,
 )
-from ankor.commands.common import open_project
+from ankor.commands.common import fill_placeholders, open_project
 from ankor.errors import AnkorError
 from ankor.models.pack import Pack
 from ankor.models.project_config import (
@@ -246,19 +246,29 @@ def copyright_holder(request: NewRequest) -> str:
     return name or f"The {request.name} authors"
 
 
-def template_context(config: ProjectConfig) -> dict[str, Any]:
+def template_context(config: ProjectConfig, pack: Pack | None = None) -> dict[str, Any]:
     """The values templates can use, for example ``{{ project.name }}``.
 
     ``package_path`` turns ``pt.ulisboa.notas`` into ``pt/ulisboa/notas`` for folder
     names; ``tools`` is the list of enabled analysis tools, so a template can write
-    ``{% if "spotless" in tools %}``.
+    ``{% if "spotless" in tools %}``. ``check_commands`` lists, for each check step
+    of the pack whose tool is enabled, the command that runs it inside the
+    container: ``AGENTS.md`` gives them to agents, which cannot run ``ankor``
+    there (ADR-0080).
     """
     package = config.project.package or ""
+    enabled = set(config.analysis.tools) if config.analysis else set()
+    check_commands = [
+        {"name": step.name, "command": " ".join(fill_placeholders(step.command, config))}
+        for step in (pack.steps if pack else [])
+        if step.tool is None or step.tool in enabled
+    ]
     return {
         "config": config,
         "project": config.project,
         "package_path": package.replace(".", "/"),
         "class_name": class_name(config.project.name),
+        "check_commands": check_commands,
         "tools": config.analysis.tools if config.analysis else [],
         "coverage": config.coverage,
         "license": config.license,
@@ -291,7 +301,10 @@ def run(options: GlobalOptions, request: NewRequest, output: Output | None = Non
             config = config.model_copy(update={"github": GitHubSettings(enabled=True, repo=repo)})
 
         files = render_tree(
-            loaded.template_dir, target, template_context(config), loaded.pack.copy_only
+            loaded.template_dir,
+            target,
+            template_context(config, loaded.pack),
+            loaded.pack.copy_only,
         )
         write_yaml_model(target / CONFIG_FILE, config, header=CONFIG_HEADER)
         files.append(Path(CONFIG_FILE))

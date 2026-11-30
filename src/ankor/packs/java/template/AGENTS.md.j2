@@ -15,6 +15,15 @@ All commands run inside the project's container, so nothing needs to be installe
 - `./mvnw spotless:apply`: formats every Java file. Never format by hand.
 {%- endif %}
 
+### Inside the project's container
+
+When you run inside the project's container (as `ankor task` agents do), `ankor` is not available there. Run the same checks directly, from `/workspace`:
+
+{% for step in check_commands -%}
+- {{ step.name }}: `{{ step.command }}`
+{% endfor %}
+After you finish, Ankor runs `ankor check` from outside the container and sends you any errors.
+
 ## Definition of done
 
 A task is done only when:
