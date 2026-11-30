@@ -83,6 +83,11 @@ def split_tools(
     "--github", is_flag=True, help="Create a private GitHub repository, push and protect main."
 )
 @click.option("--public", is_flag=True, help="With --github: make the repository public.")
+@click.option(
+    "--describe",
+    metavar="TEXT",
+    help="What the program should do: the project's agent writes it after the first check.",
+)
 def new(
     json_output: bool,
     verbose: bool,
@@ -101,6 +106,7 @@ def new(
     skip_check: bool,
     github: bool,
     public: bool,
+    describe: str | None,
 ) -> None:
     """Create a new project called NAME in the current folder.
 
@@ -125,6 +131,8 @@ def new(
         skip_check=skip_check,
         github=github,
         public=public,
+        describe=describe,
+        interactive=sys.stdin.isatty(),
     )
     raise SystemExit(new_command.run(options, request))
 

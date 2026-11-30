@@ -155,3 +155,54 @@ def test_without_github_nothing_is_created(fakes: dict[str, Any], tmp_path: Path
     finish_setup(tmp_path, NewRequest(name="notas"), output)
 
     assert "github" not in statuses(output)
+
+
+def fake_project(monkeypatch: pytest.MonkeyPatch, *, logged_in: bool) -> list[Any]:
+    """Make `describe_project` see a project whose agent is (or is not) logged in."""
+    project = SimpleNamespace(config=SimpleNamespace(agent=SimpleNamespace(name="claude")))
+    monkeypatch.setattr(new, "open_project", lambda target: project)
+    status = CommandResult(("claude",), 0 if logged_in else 1, "", "", 0.0)
+    monkeypatch.setattr(new.docker, "compose_run", lambda target, command, **kw: status)
+    tasks: list[Any] = []
+
+    def execute(request: Any, output: Output) -> Any:
+        tasks.append(request)
+        return SimpleNamespace(status="passed")
+
+    monkeypatch.setattr(new.task_command, "execute", execute)
+    return tasks
+
+
+def test_describe_runs_a_task_that_replaces_the_starting_point(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    tasks = fake_project(monkeypatch, logged_in=True)
+    request = NewRequest(name="gestor-de-notas", describe="Manage student grades")
+
+    assert new.describe_project(tmp_path, request, quiet_output())
+
+    text = tasks[0].description
+    assert "Manage student grades" in text
+    assert "`GestorDeNotas`" in text and "`GestorDeNotasTest`" in text
+    assert tasks[0].start == tmp_path
+
+
+def test_describe_without_login_is_skipped_with_the_commands(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    tasks = fake_project(monkeypatch, logged_in=False)
+    output = quiet_output()
+
+    ok = new.describe_project(tmp_path, NewRequest(name="notas", describe="Grades"), output)
+
+    assert ok and tasks == []  # the project itself is fine
+    step = output.steps[0]
+    assert step["status"] == "skipped" and "ankor agent login" in step["details"]
+
+
+def test_describe_needs_a_green_first_check(fakes: dict[str, Any], tmp_path: Path) -> None:
+    output = quiet_output()
+
+    finish_setup(tmp_path, NewRequest(name="notas", describe="Grades", skip_check=True), output)
+
+    assert statuses(output)["describe"] == "skipped"
