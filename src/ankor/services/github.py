@@ -112,3 +112,27 @@ def protect_main(repo: str) -> bool:
     raise AnkorError(
         f"Could not protect main on {repo}:\n{result.stderr.strip() or result.stdout.strip()}"
     )
+
+
+def issue_text(number: int) -> str:
+    """The title and body of issue ``number`` of the current repository (ADR-0054)."""
+    result = gh(
+        "issue", "view", str(number), "--json", "title,body", "--jq", '.title + "\n\n" + .body'
+    )
+    if not result.ok:
+        raise AnkorError(f"Could not read issue #{number}:\n{result.stderr.strip()}")
+    return result.stdout.strip() + f"\n\nCloses #{number}"
+
+
+def create_pull_request(project: Path, *, branch: str, title: str, body: str, draft: bool) -> str:
+    """Open a pull request from ``branch``; return its address."""
+    words = ["pr", "create", "--head", branch, "--title", title, "--body", body]
+    if draft:
+        words.append("--draft")  # the check failed: a person must look first
+    result = gh(*words, cwd=project)
+    if not result.ok:
+        raise AnkorError(
+            f"Could not open the pull request:\n{result.stderr.strip()}",
+            hint=f"The branch {branch} was pushed; open the pull request on GitHub.",
+        )
+    return result.stdout.strip()
