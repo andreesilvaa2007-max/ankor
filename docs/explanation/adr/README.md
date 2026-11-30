@@ -65,7 +65,7 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0054](0054-headless-mode-and-task-input.md) | 46 | Headless mode and task input | Accepted |
 | [0055](0055-attempt-limit-and-task-completion.md) | 47 | Attempt limit and task completion | Accepted |
 | [0056](0056-agent-credentials-in-the-container.md) | 48 | Agent credentials in the container | Accepted |
-| [0057](0057-agent-permissions.md) | 49 | Agent permissions | Accepted |
+| [0057](0057-agent-permissions.md) | 49 | Agent permissions | Superseded in part by 0081 |
 | [0058](0058-claude-code-hooks.md) | 50 | Claude Code hooks | Superseded in part by 0080 |
 | [0059](0059-content-of-agents-md.md) | 51 | Content of AGENTS.md | Accepted |
 | [0060](0060-agent-task-records.md) | 52 | Agent task records | Accepted |
@@ -89,3 +89,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0078](0078-product-name.md) | 61 | Product name | Accepted |
 | [0079](0079-git-hooks-for-the-harness-repository.md) | 64 | Git hooks for the harness repository | Accepted |
 | [0080](0080-verification-of-the-task-agent-from-the-host.md) | 65 | Verification of the task agent from the host | Accepted |
+| [0081](0081-security-boundary-of-the-task-agent.md) | 66 | Security boundary of the task agent | Accepted |
