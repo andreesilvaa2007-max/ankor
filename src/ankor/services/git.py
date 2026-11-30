@@ -100,8 +100,15 @@ def github_username(project: Path) -> str | None:
 
 # Options for every Git command Ankor runs on the host while an agent task is
 # active: no hooks and no filesystem monitor, which are the two ways files in
-# the project could make Git run a program (ADR-0081).
-SAFE_OPTIONS = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false"]
+# the project could make Git run a program; and paths taken literally, so a file
+# name such as "*" is never read as a pattern (ADR-0081).
+SAFE_OPTIONS = [
+    "--literal-pathspecs",
+    "-c",
+    "core.hooksPath=/dev/null",
+    "-c",
+    "core.fsmonitor=false",
+]
 
 
 def safe_git(project: Path, *args: str, check: bool = True) -> CommandResult:
