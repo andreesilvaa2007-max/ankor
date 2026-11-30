@@ -171,17 +171,28 @@ def follow_up(errors: str, restored: list[str]) -> str:
 def run(options: GlobalOptions, request: TaskRequest, output: Output | None = None) -> int:
     """Run the task; return 0 when ``ankor check`` passes at the end."""
     output = output or Output(options)
+    state = execute(request, output)
+    result = {"task": state.id, "branch": state.branch} if state else {}
+    ok = state is not None and state.status == "passed"
+    output.finish(ok=ok, result=result)
+    return 0 if ok else 1
+
+
+def execute(request: TaskRequest, output: Output) -> TaskState | None:
+    """Run the task and report its steps; return its state (None if it never started).
+
+    Used by ``ankor task`` and by ``ankor new --describe``, which reports the
+    task in the middle of its own output.
+    """
     if os.environ.get(DEPTH_VARIABLE, "0") not in ("", "0"):
         output.error(AnkorError("ankor task cannot be started from inside another task."))
-        output.finish(ok=False)
-        return 1
+        return None
     try:
         project = open_project(request.start)
         state = prepare(project, request)
     except AnkorError as error:
         output.error(error)
-        output.finish(ok=False)
-        return 1
+        return None
 
     try:
         attempt_loop(project, state, request, output)
@@ -190,8 +201,7 @@ def run(options: GlobalOptions, request: TaskRequest, output: Output | None = No
         output.error(error)
     record(project.path, state)
     finish_task(project, state, request, output)
-    output.finish(ok=state.status == "passed", result={"task": state.id, "branch": state.branch})
-    return 0 if state.status == "passed" else 1
+    return state
 
 
 def prepare(project: Project, request: TaskRequest) -> TaskState:
