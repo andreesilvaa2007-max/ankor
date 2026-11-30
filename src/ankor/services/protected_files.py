@@ -5,8 +5,9 @@ tool it can write any file under ``/workspace``. Some files would then run code
 on the host, or change what the container can see: Compose files and ``.env``,
 Git hooks and configuration, the agent's own settings… So, around each attempt:
 
-1. :func:`snapshot` saves the **contents** of every protected file (and notes
-   every protected path that is a symbolic link);
+1. :func:`snapshot` saves the **contents** of every protected file (larger
+   files, links and special files are described exactly instead, see
+   :func:`read_safely`);
 2. after the attempt, :func:`restore` puts every protected file back exactly as
    it was, removes protected files that appeared (for example
    ``compose.override.yaml``) and removes symbolic links on protected paths, so
@@ -20,6 +21,7 @@ are restored too. ``ankor task`` calls :func:`restore` before it runs anything
 else on the host.
 """
 
+import hashlib
 import os
 import stat
 from dataclasses import dataclass
@@ -37,17 +39,16 @@ WRITTEN_BY_ANKOR = [".ankor/tasks/*", ".ankor/logs/*", ".ankor/agent-settings.js
 # Exact folders (relative to the project) that are never protected: build
 # output and Git's object store. Only these exact paths are skipped.
 SKIPPED = {"target", ".git/objects"}
-LINK = "symlink"  # value saved for a protected path that is a symbolic link
-# Value saved for anything that is not a regular file of a reasonable size: a
-# pipe (FIFO), a socket, a device, or a huge file. Reading a pipe would block
-# forever, so these are never read; restore() removes them.
-SPECIAL = "special"
-MAX_SIZE = 1024 * 1024  # protected files are small configuration files (1 MB)
+# Protected files are small configuration files. Larger ones are identified by
+# a hash of their contents instead of being kept in memory, so they cannot be
+# restored: if one changes, the task stops (see `restore`).
+MAX_SIZE = 1024 * 1024  # 1 MB
+CHUNK = 64 * 1024
 
 
 @dataclass(frozen=True)
 class Snapshot:
-    """The protected files of a project at one moment: path → contents (or LINK)."""
+    """The protected files of a project at one moment: path → contents or description."""
 
     files: dict[str, bytes | str]
 
@@ -80,7 +81,7 @@ def snapshot(project: Path) -> Snapshot:
                 continue
             if (here / name).is_symlink():  # a link to a folder: never walked into
                 if is_protected(relative) or is_protected(relative + "/x"):
-                    files[relative] = LINK
+                    files[relative] = read_safely(here / name)
                 continue
             keep.append(name)
         dirs[:] = keep  # tells os.walk which folders to visit next
@@ -94,16 +95,30 @@ def snapshot(project: Path) -> Snapshot:
 
 
 def read_safely(path: Path) -> bytes | str:
-    """The contents of a regular file, or LINK / SPECIAL for anything else.
+    """What is saved for one protected path, without ever blocking or following a link.
 
-    ``os.lstat`` describes the path itself without following a link, and
-    ``stat.S_ISREG`` says whether it is a regular file; only those are read.
+    * a regular file up to :data:`MAX_SIZE`: its contents (bytes), so it can be
+      written back;
+    * a larger regular file: ``"sha256:<hash>:<size>"``, read in chunks;
+    * a symbolic link: ``"link:<target>"``;
+    * anything else (a pipe, a socket, a device): ``"special:<type>:<inode>"``.
+      Reading a pipe would block forever, so these are never opened.
+
+    The text values describe the path exactly, so replacing one link, pipe or
+    large file by another counts as a change. ``os.lstat`` describes the path
+    itself, not what a link points to.
     """
     info = os.lstat(path)
     if stat.S_ISLNK(info.st_mode):
-        return LINK
-    if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_SIZE:
-        return SPECIAL
+        return f"link:{os.readlink(path)}"
+    if not stat.S_ISREG(info.st_mode):
+        return f"special:{stat.S_IFMT(info.st_mode)}:{info.st_ino}"
+    if info.st_size > MAX_SIZE:
+        digest = hashlib.sha256()
+        with path.open("rb") as file:
+            while chunk := file.read(CHUNK):
+                digest.update(chunk)
+        return f"sha256:{digest.hexdigest()}:{info.st_size}"
     return path.read_bytes()
 
 

@@ -132,3 +132,20 @@ def test_a_pipe_on_a_protected_path_is_removed_without_reading_it(tmp_path: Path
 
     assert restore(project, before) == ["compose.override.yaml"]
     assert not (project / "compose.override.yaml").exists()
+
+
+def test_a_changed_large_protected_file_stops_the_task(tmp_path: Path) -> None:
+    import pytest as _pytest
+
+    from ankor.errors import AnkorError
+    from ankor.services import protected_files
+
+    project = project_with(tmp_path)
+    big = project / ".github" / "big.bin"
+    big.parent.mkdir()
+    big.write_bytes(b"a" * (protected_files.MAX_SIZE + 1))
+    before = snapshot(project)
+    big.write_bytes(b"b" * (protected_files.MAX_SIZE + 1))  # same size, other contents
+
+    with _pytest.raises(AnkorError, match="could not be restored"):
+        restore(project, before)
