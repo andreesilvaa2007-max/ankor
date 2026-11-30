@@ -1,13 +1,9 @@
 # How-to guides
 
-> **Status:** to be written during implementation. Each guide solves one concrete task.
+Each guide solves one task. They assume a project created with `ankor new`; the [tutorial](../tutorial/README.md) shows how to create one.
 
-Planned guides:
-
-- How to add a language (new pack)
-- How to add an agent adapter
-- How to log the agent in inside the container (volume or token)
-- How to run an agent task (`ankor task`) and review the result
-- How to adjust coverage thresholds and the analysis profile
-- How to resolve a dependency update that breaks the build
-- How to cut a release (tag and release workflow)
+- [Log the agent in inside the container](log-the-agent-in.md)
+- [Run an agent task and review the result](run-an-agent-task.md)
+- [Change the coverage thresholds or the analysis profile](change-coverage-and-analysis.md)
+- [Fix a dependency update that breaks the build](fix-a-breaking-dependency-update.md)
+- [Release a version of a generated project](release-a-version.md)
