@@ -25,6 +25,11 @@ run:
     - "-DoutputDirectory=target/lib"
   command: ["java", "-jar", "target/{project.name}-dev.jar"]
 
+# Formatter the task agent's hook runs after each edit (ADR-0058).
+agent_format:
+  command: ["./mvnw", "--quiet", "spotless:apply"]
+  tool: spotless
+
 # Default thresholds offered by `ankor new` (ADR-0035, ADR-0036).
 coverage:
   lines: 80

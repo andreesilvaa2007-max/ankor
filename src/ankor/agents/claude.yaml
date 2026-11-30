@@ -1,0 +1,33 @@
+# Adapter for Claude Code, the agent Ankor implements and tests (ADR-0053).
+# Format: the AgentAdapter model in src/ankor/models/agent.py.
+# Reference: https://code.claude.com/docs/en/cli-reference
+name: claude
+description: Claude Code, run in headless (print) mode inside the project's container
+
+# -p (print mode) runs one request without a person and prints the result;
+# --output-format json gives a single JSON object with the session id, the cost
+# and the number of turns; --max-turns bounds one attempt (ADR-0068);
+# --settings loads the permissions and hooks Ankor writes for the task (ADR-0057);
+# --permission-mode acceptEdits lets it edit files without asking, within those
+# permissions (in print mode nobody could answer a question).
+command:
+  - claude
+  - -p
+  - "{prompt}"
+  - --output-format
+  - json
+  - --max-turns
+  - "{max_turns}"
+  - --settings
+  - "{settings}"
+  - --permission-mode
+  - acceptEdits
+
+# Added to `command` for a follow-up attempt in the same session (ADR-0054).
+resume: [--resume, "{session_id}"]
+
+# `ankor agent login`: an interactive login, stored in the agent-auth volume (ADR-0056).
+login: [claude, auth, login]
+status: [claude, auth, status, --text]
+
+output: claude-json

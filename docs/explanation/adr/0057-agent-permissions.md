@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded in part by ADR-0081 (commits and the security boundary)
 date: 2026-11-24
 ---
 

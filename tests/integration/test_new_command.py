@@ -245,6 +245,8 @@ def test_agent_and_decision_files_are_generated(
     assert "NullAway" in agents and "SpotBugs" not in agents
     assert "80% of lines" in agents
     assert "Notas.java" in agents  # points at the starting point to replace
+    # Agents in the container get the check commands, since `ankor` is not there.
+    assert "- compile: `./mvnw --quiet compile`" in agents
 
     # The prompt is a template of the project itself: copied, not rendered.
     prompt = project / ".ankor/prompts/task.md.j2"

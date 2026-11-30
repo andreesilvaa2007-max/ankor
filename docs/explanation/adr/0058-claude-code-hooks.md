@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0080 (the Stop hook part)
 date: 2026-11-24
 ---
 

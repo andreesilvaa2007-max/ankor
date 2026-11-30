@@ -85,6 +85,13 @@ class RunCommand(StrictModel):
     command: list[str] = Field(min_length=1, description="Command that runs the program.")
 
 
+class AgentFormat(StrictModel):
+    """The command the task agent's hook runs after each edit (ADR-0058)."""
+
+    command: list[str] = Field(min_length=1)
+    tool: str | None = Field(default=None, description="Only when this tool is enabled.")
+
+
 class CoverageThresholds(StrictModel):
     """Minimum test coverage, in percent (ADR-0035)."""
 
@@ -121,6 +128,9 @@ class Pack(StrictModel):
         default=False, description="Whether `ankor new` asks for a package name (Java)."
     )
     run: RunCommand | None = Field(default=None, description="How `ankor run` runs the program.")
+    agent_format: AgentFormat | None = Field(
+        default=None, description="Formatter run after each edit by the task agent."
+    )
     copy_only: list[str] = Field(
         default_factory=list,
         description="Template paths (glob patterns) copied without rendering, even if they end"
