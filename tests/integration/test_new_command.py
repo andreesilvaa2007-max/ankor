@@ -287,3 +287,27 @@ def test_the_git_hooks_are_installed(
     assert "✓ hooks" in output
     for hook in ["pre-commit", "commit-msg", "pre-push"]:
         assert "pre-commit" in (hooks / hook).read_text(), hook  # written by pre-commit
+
+
+def test_github_records_the_repository_before_the_first_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    import ankor.commands.new as new_module
+
+    # Pretend to be logged in as "andre" and keep GitHub itself out of the test.
+    monkeypatch.setattr(new_module.github, "logged_in_user", lambda: "andre")
+    monkeypatch.setattr(new_module, "publish_on_github", lambda target, repo, public, output: True)
+
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--no-input", "--github")
+
+    assert code == 0, output
+    config = load_yaml_model(tmp_path / "notas" / ".ankor.yaml", ProjectConfig)
+    assert config.github.enabled is True and config.github.repo == "andre/notas"
+    assert git(tmp_path / "notas", "status", "--porcelain").stdout == ""  # in the first commit
+
+
+def test_github_needs_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--no-input", "--github", "--no-git")
+
+    assert code == 1
+    assert "--github needs the Git repository" in output

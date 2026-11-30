@@ -16,7 +16,8 @@ Creates a project from a pack. Prompts for missing values unless `--no-input` is
 | `--analysis-profile basic\|recommended\|strict` | `recommended` | static analysis profile | [0040](../explanation/adr/0040-static-analysis-profiles.md) |
 | `--analysis a,b,c` | — | individual analysis tools | [0039](../explanation/adr/0039-java-static-analysis-tools.md) |
 | `--coverage-lines N`, `--coverage-branches N` | 80, 70 | coverage thresholds | [0036](../explanation/adr/0036-setting-coverage-thresholds-at-project-creation.md) |
-| `--github` | off | creates a GitHub repository, pushes and protects `main` | [0016](../explanation/adr/0016-steps-of-ankor-new.md) |
+| `--github` | off | creates a **private** GitHub repository with the GitHub CLI (`gh`, logged in as the user), records it in `.ankor.yaml` before the first commit, pushes `main` and protects it (pull requests and a passing `check` CI job; no required approval). On a free plan, private repositories cannot be protected: a warning is shown | [0016](../explanation/adr/0016-steps-of-ankor-new.md) |
+| `--public` | off | with `--github`: the repository is public | [0016](../explanation/adr/0016-steps-of-ankor-new.md) |
 | `--describe "…"` | — | the agent creates the domain code (through `ankor task`) | [0012](../explanation/adr/0012-role-of-the-llm-in-project-creation.md) |
 | `--no-input` | — | never prompt | [0014](../explanation/adr/0014-interaction-model-of-ankor-new.md) |
 | `--no-git`, `--no-docker`, `--skip-check` | — | disable individual steps | [0016](../explanation/adr/0016-steps-of-ankor-new.md) |

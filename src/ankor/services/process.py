@@ -51,13 +51,15 @@ def run_command(
     cwd: Path | None = None,
     capture: bool = True,
     env: Mapping[str, str] | None = None,
+    input_text: str | None = None,
 ) -> CommandResult:
     """Run ``command`` and return its result; never raises on a non-zero exit code.
 
     ``capture=True`` collects the output into the result (for commands whose output
     Ankor reads or reports); ``capture=False`` lets the output go straight to the
     terminal (for interactive commands such as ``ankor shell``). ``env`` adds or
-    overrides environment variables for this command only.
+    overrides environment variables for this command only. ``input_text`` is sent
+    to the program's standard input (for example a JSON document for ``gh api``).
 
     Raises :class:`AnkorError` when the program does not exist.
     """
@@ -78,6 +80,7 @@ def run_command(
             cwd=cwd,
             env=full_env,
             capture_output=capture,
+            input=input_text,
             text=True,  # decode output as text instead of bytes
             check=False,  # a non-zero exit code is reported in the result, not raised
         )
