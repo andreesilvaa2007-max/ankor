@@ -1,6 +1,6 @@
 # `.ankor/agent-settings.json`
 
-> **Status:** specification. The example is illustrative.
+> **Status:** implemented. The example is shortened; `src/ankor/services/agent_settings.py` writes the full file.
 
 ## What it is
 
@@ -8,18 +8,22 @@ Permissions and hooks for the `ankor task` agent, generated for every task.
 
 ## Purpose
 
-Applies least privilege to the automated agent and gives it immediate feedback, without affecting interactive sessions.
+Applies least privilege to the automated agent without affecting a person's own Claude Code sessions. Ankor rewrites it before every attempt. These rules are a first line of defence only: the security boundary is on the host (ADR-0081), where the agent's `.git` and `.ankor` are read-only, Ankor makes the commits and every protected file is restored after each attempt. Verification is not a hook: Ankor runs `ankor check` from the host after each attempt (ADR-0080).
 
 ## Example
 
 ```json
 {
   "permissions": {
-    "allow": ["Edit", "Bash(ankor check:*)", "Bash(./mvnw:*)", "Bash(git commit:*)"],
-    "deny": ["Bash(git push:*)", "Bash(curl:*)", "Read(.env)", "Edit(AGENTS.md)", "Edit(.github/**)",
-             "Edit(Dockerfile)", "Edit(compose.yaml)", "Edit(.devcontainer/**)"]
+    "allow": ["Edit", "Write", "Bash(./mvnw *)", "Bash(git diff *)", "Bash(git status *)", "Bash(git log *)"],
+    "deny": ["Bash(git push *)", "Bash(git commit *)", "Bash(curl *)", "Read(./.env)",
+             "Edit(Dockerfile)", "Edit(compose.*)", "Edit(.env)", "Edit(.git/**)", "Edit(.mvn/**)",
+             "Edit(.github/**)", "Edit(.ankor/**)", "Edit(AGENTS.md)", "…"]
   },
-  "hooks": { "PostToolUse": ["…ankor check --fast…"], "Stop": ["…ankor check…"] }
+  "hooks": {
+    "PostToolUse": [{"matcher": "Edit|Write|MultiEdit",
+                     "hooks": [{"type": "command", "command": "cd /workspace && ./mvnw --quiet spotless:apply …"}]}]
+  }
 }
 ```
 

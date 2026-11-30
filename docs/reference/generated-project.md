@@ -1,6 +1,6 @@
 # Reference: files of a generated project (Java pack)
 
-> **Status:** specification. Reflects the decisions in [`../explanation/adr/`](../explanation/adr/README.md); to be updated whenever templates change.
+> **Status:** implemented; options not implemented yet are marked.
 
 Detailed page for each file (what it is, purpose, example): [`files/`](files/README.md). For each file below: where it comes from, who edits it after generation, and whether the `ankor task` agent may change it ([ADR-0057](../explanation/adr/0057-agent-permissions.md), [ADR-0065](../explanation/adr/0065-agent-access-to-environment-configuration.md)).
 
