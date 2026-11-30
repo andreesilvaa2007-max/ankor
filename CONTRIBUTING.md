@@ -133,7 +133,7 @@ Dependabot proposes updates weekly. When an update breaks the build: split group
 Versions follow SemVer and come from Git tags (`vX.Y.Z`); the package version is derived from the tag ([ADR-0025](docs/explanation/adr/0025-versioning.md), [ADR-0049](docs/explanation/adr/0049-releasing-and-distributing-the-harness.md)).
 
 1. On a branch, regenerate the changelog with git-cliff (configuration in `cliff.toml`):
-   `git-cliff --tag vX.Y.Z -o CHANGELOG.md` (for example through `docker run --rm -v "$PWD":/app -w /app ghcr.io/orhun/git-cliff/git-cliff:latest --tag vX.Y.Z -o CHANGELOG.md`).
+   `git-cliff --tag vX.Y.Z -o CHANGELOG.md` (for example through `docker run --rm --user "$(id -u):$(id -g)" -e GITHUB_REPOSITORY=andreesilvaa2007-max/ankor -v "$PWD":/app -w /app ghcr.io/orhun/git-cliff/git-cliff:latest --tag vX.Y.Z -o CHANGELOG.md`). `GITHUB_REPOSITORY` makes the commit hashes links to GitHub, as in CI; `--user` keeps the file yours.
 2. Open a pull request `chore(release): vX.Y.Z` with the new `CHANGELOG.md` and merge it.
 3. Tag the merge commit on `main` and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 4. `release.yml` builds the wheel and sdist with `uv build`, writes `SHA256SUMS`, generates the release notes and publishes the GitHub release.
