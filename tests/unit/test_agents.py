@@ -107,8 +107,9 @@ def test_the_agent_may_edit_and_commit_but_not_push() -> None:
     settings = build_settings(*java_pack_and_config(["spotless"]))
 
     allow, deny = settings["permissions"]["allow"], settings["permissions"]["deny"]
-    assert "Edit" in allow and "Bash(./mvnw *)" in allow and "Bash(git commit *)" in allow
-    assert "Bash(git push *)" in deny and "Bash(curl *)" in deny
+    assert "Edit" in allow and "Bash(./mvnw *)" in allow and "Bash(git diff)" in allow
+    # Ankor makes the commits on the host (ADR-0081); the agent only reads Git.
+    assert "Bash(git commit *)" in deny and "Bash(git push *)" in deny and "Bash(curl *)" in deny
     assert "Read(./.env)" in deny
 
 

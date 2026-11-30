@@ -1,27 +1,28 @@
-"""The permissions and hooks of the task agent (ADR-0057, ADR-0058, ADR-0080).
+"""The permissions and hooks of the task agent (ADR-0057, ADR-0058, ADR-0080, ADR-0081).
 
-Before each task, Ankor writes ``.ankor/agent-settings.json`` in the project and
+Before each attempt, Ankor writes ``.ankor/agent-settings.json`` in the project and
 passes it to Claude Code with ``--settings``. It only applies to the task agent,
 never to a person's own Claude Code sessions. The file is ignored by Git.
 
-**Allowed:** editing project files, the pack's build tool (``./mvnw`` for Java)
-and the Git commands needed to commit locally (``add``, ``commit``, ``diff``,
-``status``, ``log``).
+These rules are a **first line of defence, not a security boundary**: the agent
+may run the build tool (``./mvnw``), and the build runs whatever ``pom.xml`` says,
+so in the worst case the agent can write any file under ``/workspace``. The real
+boundary is on the host (ADR-0081): the project's ``.git`` is read-only in the
+agent's container, Ankor makes the commits itself with Git hooks disabled, and
+after each attempt it restores any protected file the agent changed before it
+runs anything else.
+
+**Allowed:** editing project files, the pack's build tool and read-only Git
+commands (``diff``, ``status``, ``log``).
 
 **Denied** (deny rules win over allow rules, in every permission mode):
-
-* ``git push`` and other ways to publish or destroy work: Ankor pushes and opens
-  pull requests itself, after verifying the result;
-* downloading from the network with ``curl`` or ``wget``;
-* reading ``.env`` and other secrets;
-* editing the files people own: the container's configuration (whoever controls
-  it controls what the container can see, ADR-0065), the agent's own
-  instructions and the project's configuration.
+publishing or destroying work (``git push``, ``git commit``, ``git reset``),
+downloads with ``curl`` or ``wget``, reading secrets, and editing the files
+people own (:data:`PROTECTED`).
 
 **Hook:** after each edit the pack's formatter runs (``./mvnw spotless:apply``
-when Spotless is enabled), so the agent never has to fix formatting by hand.
-Verification is not a hook: Ankor runs ``ankor check`` from the host after each
-attempt and sends the errors back (ADR-0080).
+when Spotless is enabled). Verification is not a hook: Ankor runs ``ankor check``
+from the host after each attempt and sends the errors back (ADR-0080).
 """
 
 import json
@@ -34,14 +35,30 @@ from ankor.models.project_config import ProjectConfig
 
 SETTINGS_FILE = Path(".ankor") / "agent-settings.json"
 
-# Files and folders the agent may not change (ADR-0057, ADR-0065).
+# Files and folders the agent may not change (ADR-0057, ADR-0065, ADR-0081). The
+# same list is checked on the host after each attempt (see `ankor task`).
 PROTECTED = [
+    # The container's configuration: whoever controls it controls what the
+    # container (and Docker on the host) can see. Compose also reads override
+    # files and .env on its own, so those are protected too.
     "Dockerfile",
+    ".dockerignore",
     "compose.yaml",
+    "compose.*",
+    "docker-compose*",
+    ".env",
+    ".env.*",
     ".devcontainer/**",
+    # Git's own data: hooks and configuration run code on the host.
+    ".git/**",
+    # The Maven Wrapper decides which Maven runs.
+    "mvnw",
+    "mvnw.cmd",
+    ".mvn/**",
+    # People's configuration and the agent's own instructions and settings.
     ".github/**",
     ".ankor.yaml",
-    ".ankor/prompts/**",
+    ".ankor/**",
     "AGENTS.md",
     "CLAUDE.md",
     ".claude/**",
@@ -49,16 +66,16 @@ PROTECTED = [
 DENIED_COMMANDS = [
     "Bash(git push *)",
     "Bash(git push)",
-    "Bash(git reset --hard *)",
+    "Bash(git commit *)",
+    "Bash(git reset *)",
     "Bash(git remote *)",
+    "Bash(git config *)",
     "Bash(rm -rf *)",
     "Bash(curl *)",
     "Bash(wget *)",
 ]
 DENIED_READS = ["Read(./.env)", "Read(./.env.*)", "Read(**/*credentials*)"]
 ALLOWED_GIT = [
-    "Bash(git add *)",
-    "Bash(git commit *)",
     "Bash(git diff *)",
     "Bash(git diff)",
     "Bash(git status *)",
