@@ -12,8 +12,9 @@ The flow (ADR-0054, ADR-0055, ADR-0057, ADR-0060, ADR-0068, ADR-0080, ADR-0081):
    a. the agent runs in the project's container, with ``.git`` read-only, a time
       limit and a turn limit;
    b. any protected file it changed is restored and reported (ADR-0081);
-   c. Ankor commits the attempt's changes with the trailers ``Ankor-Task`` and
-      ``Agent``;
+   c. Ankor commits the attempt's changes, with the commit message the agent wrote
+      at the end of its answer when it is valid, and the trailers ``Ankor-Task``,
+      ``Ankor-Attempt`` and ``Agent``;
    d. ``ankor check`` runs from the host. If it passes, the task is done.
       Otherwise the next attempt continues the same session with only the errors
       (ADR-0080). The task also stops when the errors repeat (no progress), or
