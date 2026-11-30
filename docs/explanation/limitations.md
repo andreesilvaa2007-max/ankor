@@ -13,6 +13,10 @@ The agent runs in the same devcontainer as the developer ([ADR-0017](adr/0017-is
 
 The Python pack has the same commands, profiles and GitHub files as the Java pack ([ADR-0082](adr/0082-content-of-the-python-pack.md)), with two differences. coverage.py counts lines and branches together, so `coverage.branches` in `.ankor.yaml` has no effect. `ankor new` runs `uv lock` on the computer before the first commit, so uv must be installed there (it is also how Ankor is installed).
 
+## Young documentation tool
+
+The documentation site is built with Zensical 0.1.x ([ADR-0083](adr/0083-documentation-site-built-with-zensical.md)), whose options may still change. The documentation stays plain Markdown, which GitHub renders on its own, so the site can be rebuilt with another tool without touching the pages.
+
 ## LLM steps are not reproducible
 
 `ankor task`, `ankor new --describe` and `ankor pack create` depend on an LLM and do not produce the same result twice. They are optional, verified by `ankor check` and reviewed by a person before reaching `main` ([ADR-0012](adr/0012-role-of-the-llm-in-project-creation.md)).
