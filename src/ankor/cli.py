@@ -15,6 +15,7 @@ How a command reaches this file:
 """
 
 import sys
+from pathlib import Path
 
 import click
 
@@ -27,6 +28,7 @@ from ankor.commands import check as check_command
 from ankor.commands import new as new_command
 from ankor.commands import run as run_command
 from ankor.commands import shell as shell_command
+from ankor.commands import task as task_command
 from ankor.errors import AnkorError
 from ankor.options import GlobalOptions, common_options
 
@@ -174,6 +176,49 @@ def shell(json_output: bool, verbose: bool, debug: bool) -> None:
     """Open a shell inside the project's container (leave it with `exit`)."""
     options = GlobalOptions(json_output=json_output, verbose=verbose, debug=debug)
     raise SystemExit(shell_command.run(options))
+
+
+@cli.command()
+@common_options
+@click.argument("description", required=False)
+@click.option(
+    "--file",
+    "file",
+    type=click.Path(exists=True, path_type=Path),
+    help="Read the task from a file.",
+)
+@click.option("--issue", type=int, help="Read the task from GitHub issue N.")
+@click.option("--agent", "agent_name", help="Agent adapter (default: from .ankor.yaml).")
+@click.option("--max-attempts", type=click.IntRange(1, 20), help="Attempts before giving up.")
+@click.option("--branch", help="Work on this existing branch instead of a new one.")
+def task(
+    json_output: bool,
+    verbose: bool,
+    debug: bool,
+    description: str | None,
+    file: Path | None,
+    issue: int | None,
+    agent_name: str | None,
+    max_attempts: int | None,
+    branch: str | None,
+) -> None:
+    """Let the project's agent do a task, verify it with ankor check and keep the result.
+
+    For example:
+
+        ankor task "Add a command that prints the average of the numbers given"
+    """
+    options = GlobalOptions(json_output=json_output, verbose=verbose, debug=debug)
+    request = task_command.TaskRequest(
+        description=description,
+        file=file,
+        issue=issue,
+        agent=agent_name,
+        max_attempts=max_attempts,
+        branch=branch,
+        interactive=sys.stdin.isatty(),
+    )
+    raise SystemExit(task_command.run(options, request))
 
 
 @cli.group()

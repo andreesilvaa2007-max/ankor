@@ -28,6 +28,9 @@ from ankor.errors import AnkorError
 # the `ankor` logger configured by `ankor.services.logs`.
 logger = logging.getLogger(__name__)
 
+# Exit code reported when a command is stopped by its timeout (as the `timeout` tool does).
+TIMED_OUT = 124
+
 
 @dataclass(frozen=True)
 class CommandResult:
@@ -52,6 +55,7 @@ def run_command(
     capture: bool = True,
     env: Mapping[str, str] | None = None,
     input_text: str | None = None,
+    timeout: float | None = None,
 ) -> CommandResult:
     """Run ``command`` and return its result; never raises on a non-zero exit code.
 
@@ -60,6 +64,8 @@ def run_command(
     terminal (for interactive commands such as ``ankor shell``). ``env`` adds or
     overrides environment variables for this command only. ``input_text`` is sent
     to the program's standard input (for example a JSON document for ``gh api``).
+    ``timeout`` (seconds) stops the program when it runs too long; the result then
+    has exit code :data:`TIMED_OUT`.
 
     Raises :class:`AnkorError` when the program does not exist.
     """
@@ -83,6 +89,14 @@ def run_command(
             input=input_text,
             text=True,  # decode output as text instead of bytes
             check=False,  # a non-zero exit code is reported in the result, not raised
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as expired:
+        # The program was stopped; keep what it printed before that.
+        partial = expired.stdout if isinstance(expired.stdout, str) else ""
+        logger.debug("timed out after %ss", timeout)
+        return CommandResult(
+            words, TIMED_OUT, partial, f"timed out after {timeout}s", timeout or 0.0
         )
     except FileNotFoundError as error:
         raise AnkorError(
