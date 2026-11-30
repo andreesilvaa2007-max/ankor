@@ -120,13 +120,55 @@ def read_request(request: TaskRequest) -> str:
     return (request.description or "").strip()
 
 
+# How the agent hands Ankor the commit message of its work: a fenced block at
+# the end of its final answer. It is added by Ankor, not by the project's request
+# template, because Ankor depends on the format.
+COMMIT_INSTRUCTION = (
+    "End your final answer with the commit message for your changes, in a block that "
+    "starts with ```commit and ends with ```. Use Conventional Commits: a first line "
+    "such as `feat: add the average of a list of numbers` (types: feat, fix, docs, test, "
+    "refactor, perf, build, ci, chore), at most 72 characters, optionally followed by a "
+    "blank line and a short body. Describe the whole change since the task began."
+)
+# The last ```commit block of the agent's answer.
+COMMIT_BLOCK = re.compile(r"```commit[ \t]*\n(.*?)\n?```", re.DOTALL)
+# A Conventional Commits subject line (ADR-0024).
+CONVENTIONAL = re.compile(
+    r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([\w./-]+\))?!?: \S"
+)
+# A line shaped like a Git trailer (`Key: value`), such as `Ankor-Task: …`.
+TRAILER = re.compile(r"^[A-Za-z][A-Za-z0-9-]*: ")
+MAX_SUBJECT = 72
+
+
 def render_prompt(project: Path, request: str) -> str:
     """The first message to the agent, from the project's own template."""
     path = project / PROMPT_TEMPLATE
     if not path.is_file():
         raise AnkorError(f"The request template {PROMPT_TEMPLATE} is missing.")
     template = make_environment().from_string(path.read_text(encoding="utf-8"))
-    return template.render(request=request)
+    return f"{template.render(request=request)}\n\n{COMMIT_INSTRUCTION}"
+
+
+def commit_message(answer: str, fallback: str) -> str:
+    """The commit message the agent wrote at the end of ``answer``, or ``fallback``.
+
+    The agent's message is used only when its first line follows Conventional
+    Commits and fits in :data:`MAX_SUBJECT` characters. A final paragraph made only
+    of trailer lines is dropped: Ankor adds the trailers itself, and the agent must
+    not be able to write its own ``Ankor-Task`` or ``Agent``.
+    """
+    blocks = COMMIT_BLOCK.findall(answer)
+    if not blocks:
+        return fallback
+    paragraphs = blocks[-1].strip().split("\n\n")
+    if len(paragraphs) > 1 and all(TRAILER.match(line) for line in paragraphs[-1].splitlines()):
+        paragraphs.pop()
+    message = "\n\n".join(paragraph.strip() for paragraph in paragraphs).strip()
+    subject = message.splitlines()[0] if message else ""
+    if not CONVENTIONAL.match(subject) or len(subject) > MAX_SUBJECT:
+        return fallback
+    return message
 
 
 def container_environment(project: Path) -> dict[str, str]:
@@ -158,7 +200,11 @@ def check_project(project: Project) -> tuple[bool, str]:
 
 def follow_up(errors: str, restored: list[str]) -> str:
     """The message for the next attempt: only what is still wrong."""
-    parts = ["`ankor check` failed after your changes. Fix these problems:", errors]
+    parts = [
+        "`ankor check` failed after your changes. Fix these problems, then end your final "
+        "answer with a new ```commit block describing this fix.",
+        errors,
+    ]
     if restored:
         parts.append(
             "These files may not be changed and were restored: "
@@ -292,8 +338,10 @@ def attempt_loop(project: Project, state: TaskState, request: TaskRequest, outpu
         (folder / f"attempt-{number}.log").write_text(run.stdout + run.stderr, encoding="utf-8")
         commit_task(
             project.path,
-            f'chore(task): attempt {number} of "{first_line(state.request)}"',
-            {"Ankor-Task": state.id, "Agent": state.agent},
+            commit_message(
+                result.summary, f'chore(task): attempt {number} of "{first_line(state.request)}"'
+            ),
+            {"Ankor-Task": state.id, "Ankor-Attempt": str(number), "Agent": state.agent},
         )
         passed, errors = check_project(project)
         state.attempts.append(

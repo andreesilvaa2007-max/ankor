@@ -225,3 +225,23 @@ def test_task_ids_are_readable() -> None:
         task.task_id("Add a 'sum' command, please!", now)
         == "20261130-142501-add-a-sum-command-please"
     )
+
+
+def test_the_agents_commit_message_is_used(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    class AgentWithMessage(FakeAgent):
+        def __call__(self, project: Path, command: Sequence[str], **kwargs: Any) -> CommandResult:
+            result = super().__call__(project, command, **kwargs)
+            answer = "Done.\n\n```commit\nfeat: add the notes\n\nWrites NOTES.md.\n```"
+            data = json.loads(result.stdout) | {"result": answer}
+            return CommandResult(result.command, 0, json.dumps(data), "", 1.0)
+
+    agent = AgentWithMessage(project, [add_file("NOTES.md")])
+    use(monkeypatch, agent, [(True, "")])
+
+    run_task(project, description="Write the notes")
+
+    assert "```commit" in agent.calls[0]["command"][2]  # the agent was asked for it
+    branch = git(project, "branch", "--list", "agent/*", "--format=%(refname:short)").stdout
+    message = git(project, "log", "-1", "--format=%B", branch.strip()).stdout
+    assert message.startswith("feat: add the notes\n\nWrites NOTES.md.")
+    assert "Ankor-Attempt: 1" in message and "Agent: claude" in message
