@@ -1,6 +1,6 @@
 # `CHANGELOG.md`
 
-> **Status:** specification. The example is illustrative.
+> **Status:** implemented.
 
 ## What it is
 

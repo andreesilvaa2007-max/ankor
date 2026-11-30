@@ -1,6 +1,6 @@
 # Reference: commands
 
-> **Status:** specification; the final syntax is whatever `ankor --help` reports after implementation.
+> **Status:** implemented; options not implemented yet are marked.
 
 Every command accepts `--json` (structured output), `--verbose` and `--debug`. The log level can also be set with `ANKOR_LOG_LEVEL`.
 
@@ -45,7 +45,7 @@ Lets the project's agent do a task and verifies it. The working tree must be cle
 | `--agent <name>` | adapter to use | [0053](../explanation/adr/0053-supported-agents.md) |
 | `--max-attempts N` | attempt limit (default from `.ankor.yaml`) | [0055](../explanation/adr/0055-attempt-limit-and-task-completion.md) |
 | `--branch <branch>` | work on an existing branch | [0032](../explanation/adr/0032-policy-when-an-update-breaks-the-build.md) |
-| `--list`, `--clean` | *(optional extension)* list and clean up tasks | [0055](../explanation/adr/0055-attempt-limit-and-task-completion.md) |
+| `--list`, `--clean` | *(optional extension, not implemented)* list and clean up tasks | [0055](../explanation/adr/0055-attempt-limit-and-task-completion.md) |
 
 ## `ankor agent login`, `ankor agent status`
 
@@ -65,7 +65,7 @@ Prints the harness version. ([ADR-0072](../explanation/adr/0072-additional-comma
 
 ## `ankor clean`
 
-*(Optional extension.)* Removes stopped containers, cache volumes and old logs after confirmation; the agent credentials volume is only removed after a separate, explicit confirmation. ([ADR-0072](../explanation/adr/0072-additional-commands.md))
+*(Optional extension, not implemented.)* Removes stopped containers, cache volumes and old logs after confirmation; the agent credentials volume is only removed after a separate, explicit confirmation. ([ADR-0072](../explanation/adr/0072-additional-commands.md))
 
 ## `ankor doctor`
 
@@ -73,12 +73,8 @@ Diagnoses, in groups: **system** (Docker installed and running, Docker Compose, 
 
 ## `ankor regenerate [file]`
 
-*(Optional extension.)* Regenerates stale generated blocks (currently the one in `AGENTS.md`), showing a diff and asking for confirmation. ([ADR-0059](../explanation/adr/0059-content-of-agents-md.md))
-
-## `ankor agent login`
-
-Logs the agent in inside the container and stores the credentials in a dedicated volume. ([ADR-0056](../explanation/adr/0056-agent-credentials-in-the-container.md))
+*(Optional extension, not implemented.)* Regenerates stale generated blocks (currently the one in `AGENTS.md`), showing a diff and asking for confirmation. ([ADR-0059](../explanation/adr/0059-content-of-agents-md.md))
 
 ## `ankor pack create <language>`
 
-*(Extra.)* The agent drafts a pack for a new language, which is validated and reviewed by a person. ([ADR-0012](../explanation/adr/0012-role-of-the-llm-in-project-creation.md))
+*(Extra, not implemented.)* The agent drafts a pack for a new language, which is validated and reviewed by a person. ([ADR-0012](../explanation/adr/0012-role-of-the-llm-in-project-creation.md))

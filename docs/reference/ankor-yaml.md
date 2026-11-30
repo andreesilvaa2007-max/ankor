@@ -1,6 +1,6 @@
 # Reference: `.ankor.yaml`
 
-> **Status:** specification. The final format is defined by the Pydantic model `ProjectConfig` (`src/ankor/models/`); this page will be generated from its JSON Schema ([ADR-0061](../explanation/adr/0061-documentation-of-generated-files.md)).
+> **Status:** implemented; options not implemented yet are marked.
 
 `.ankor.yaml` sits at the root of every generated project and is committed to Git. `ankor new` writes it with the choices made at creation time; `check`, `task` and `doctor` read it. It records how the project was created and configures its behaviour.
 

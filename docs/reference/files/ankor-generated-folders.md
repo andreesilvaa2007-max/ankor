@@ -1,6 +1,6 @@
 # `.ankor/logs/`, `.ankor/tasks/`, `.ankor/profiles/`
 
-> **Status:** specification. The example is illustrative.
+> **Status:** implemented (logs and tasks; profiles are not implemented).
 
 ## What it is
 
@@ -14,8 +14,9 @@ Local diagnostics and traceability.
 
 ```text
 .ankor/
-├── logs/2026-11-24T15-30-12-check.log
-└── tasks/2026-11-24-add-average/
+├── agent-settings.json            # rewritten before each agent attempt
+├── logs/20261124T153012123456Z-check.log
+└── tasks/20261124-153012-add-the-average/
     ├── task.json
     ├── attempt-1.log
     └── summary.md

@@ -2,7 +2,7 @@
 
 One page for each file created by `ankor new` (Java pack). Generated source code is not covered.
 
-> **Status:** specification. Examples are illustrative and will be replaced by the actual template content during implementation.
+> **Status:** implemented.
 
 | File | Description |
 |---|---|
