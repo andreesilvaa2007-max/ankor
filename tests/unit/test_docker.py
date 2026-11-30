@@ -32,7 +32,8 @@ def test_commands_run_in_the_app_service_with_the_users_ids(
 
     call = calls[0]
     assert call["command"] == [
-        "docker", "compose", "--progress", "quiet", "run", "--rm", "-T", "app", "./mvnw", "test",
+        "docker", "compose", "-f", "compose.yaml", "--progress", "quiet", "run", "--rm", "-T",
+        "app", "./mvnw", "test",
     ]  # fmt: skip
     assert call["cwd"] == tmp_path
     assert call["env"] == {"ANKOR_UID": "1234"}

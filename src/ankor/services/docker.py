@@ -22,6 +22,8 @@ from ankor.services.host_user import compose_environment
 from ankor.services.process import CommandResult, run_command
 
 SERVICE = "app"  # the service name in the generated compose.yaml
+# Only this file is read: no override files (see `compose_run`).
+COMPOSE = ["docker", "compose", "-f", "compose.yaml"]
 
 # Text Docker prints when its background service (the daemon) is not running.
 DAEMON_DOWN = ("Cannot connect to the Docker daemon", "Is the docker daemon running")
@@ -37,9 +39,11 @@ def compose_run(
     the keyboard connected, for ``ankor shell``. Raises :class:`AnkorError` when
     Docker is missing or not running.
     """
-    # `--progress quiet` hides Compose's own messages ("Container … Creating"),
-    # so the output is only the command's.
-    words = ["docker", "compose", "--progress", "quiet", "run", "--rm"]
+    # `-f compose.yaml` names the file explicitly, so Compose never merges an
+    # override file such as compose.override.yaml that someone else wrote
+    # (ADR-0081). `--progress quiet` hides Compose's own messages
+    # ("Container … Creating"), so the output is only the command's.
+    words = [*COMPOSE, "--progress", "quiet", "run", "--rm"]
     if not interactive:
         # Without a terminal attached, Compose must not try to allocate one
         # (`-T`), or the command fails in CI and in captured runs.
@@ -61,7 +65,7 @@ def compose_build(project: Path) -> CommandResult:
     ``ankor new`` builds it once at the end, so the first ``ankor check`` or
     ``ankor run`` does not have to wait for it.
     """
-    words = ["docker", "compose", "--progress", "quiet", "build", SERVICE]
+    words = [*COMPOSE, "--progress", "quiet", "build", SERVICE]
     result = run_command(words, cwd=project, env=compose_environment())
     if not result.ok and any(text in result.stderr for text in DAEMON_DOWN):
         raise AnkorError(
