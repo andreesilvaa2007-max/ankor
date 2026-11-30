@@ -443,13 +443,17 @@ def finish_setup(
     return ok
 
 
-def describe_request(description: str, class_name_: str) -> str:
-    """The task given to the agent for ``ankor new --describe``."""
+def describe_request(description: str) -> str:
+    """The task given to the agent for ``ankor new --describe``.
+
+    The starting point differs per pack (a class in Java, a module in Python);
+    ``AGENTS.md`` names it, so the request points there.
+    """
     return (
-        f"Create the program described below in this new project. Replace the starting point "
-        f"`{class_name_}` and its test `{class_name_}Test` with the real program: rename, "
-        f"change or delete them. Write tests for the new code, and keep `ankor check` passing."
-        f"\n\nDescription: {description}"
+        "Create the program described below in this new project. Replace the starting point "
+        "Ankor created and its test (listed under Structure in AGENTS.md) with the real "
+        "program: rename, change or delete them. Write tests for the new code, and keep "
+        f"`ankor check` passing.\n\nDescription: {description}"
     )
 
 
@@ -462,7 +466,7 @@ def describe_project(target: Path, request: NewRequest, output: Output) -> bool:
     project = open_project(target)
     adapter = load_adapter(project.config.agent.name)
     status = docker.compose_run(target, adapter.status)
-    task_text = describe_request(request.describe or "", class_name(request.name))
+    task_text = describe_request(request.describe or "")
     if not status.ok:
         output.step(
             "describe",

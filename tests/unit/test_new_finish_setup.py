@@ -183,7 +183,7 @@ def test_describe_runs_a_task_that_replaces_the_starting_point(
 
     text = tasks[0].description
     assert "Manage student grades" in text
-    assert "`GestorDeNotas`" in text and "`GestorDeNotasTest`" in text
+    assert "starting point" in text and "AGENTS.md" in text  # AGENTS.md names it per pack
     assert tasks[0].start == tmp_path
 
 
