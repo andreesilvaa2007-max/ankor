@@ -22,6 +22,7 @@ from ankor import __version__
 
 # Imported under another name so it does not clash with the `run` function below:
 # `run` is the terminal-facing function, `run_command.run` does the actual work.
+from ankor.commands import agent as agent_command
 from ankor.commands import check as check_command
 from ankor.commands import new as new_command
 from ankor.commands import run as run_command
@@ -173,6 +174,27 @@ def shell(json_output: bool, verbose: bool, debug: bool) -> None:
     """Open a shell inside the project's container (leave it with `exit`)."""
     options = GlobalOptions(json_output=json_output, verbose=verbose, debug=debug)
     raise SystemExit(shell_command.run(options))
+
+
+@cli.group()
+def agent() -> None:
+    """Log the project's coding agent in and check its login."""
+
+
+@agent.command("login")
+@common_options
+def agent_login(json_output: bool, verbose: bool, debug: bool) -> None:
+    """Log the agent in inside the project's container (once per project)."""
+    options = GlobalOptions(json_output=json_output, verbose=verbose, debug=debug)
+    raise SystemExit(agent_command.login(options))
+
+
+@agent.command("status")
+@common_options
+def agent_status(json_output: bool, verbose: bool, debug: bool) -> None:
+    """Show whether the agent is logged in inside the project's container."""
+    options = GlobalOptions(json_output=json_output, verbose=verbose, debug=debug)
+    raise SystemExit(agent_command.status(options))
 
 
 def debug_requested(words: list[str]) -> bool:
