@@ -5,9 +5,9 @@ tool it can write any file under ``/workspace``. Some files would then run code
 on the host, or change what the container can see: Compose files and ``.env``,
 Git hooks and configuration, the agent's own settings… So, around each attempt:
 
-1. :func:`snapshot` saves the **contents** of every protected file (links and
-   special files are described exactly instead, and an oversized file stops
-   the task, see :func:`read_safely`);
+1. :func:`snapshot` saves the **contents** of every protected file (links,
+   special files and oversized files are described instead, see
+   :func:`read_safely`);
 2. after the attempt, :func:`restore` puts every protected file back exactly as
    it was, removes protected files that appeared (for example
    ``compose.override.yaml``) and removes symbolic links on protected paths, so
@@ -39,8 +39,10 @@ WRITTEN_BY_ANKOR = [".ankor/tasks/*", ".ankor/logs/*", ".ankor/agent-settings.js
 # output and Git's object store. Only these exact paths are skipped.
 SKIPPED = {"target", ".git/objects"}
 # Protected files are small configuration files. A larger one is never read
-# (a huge or sparse file would take forever to read or hash): the task stops.
+# (a huge or sparse file would take forever to read or hash): it is removed if
+# it is new, and the task stops if it cannot be put back (see `restore`).
 MAX_SIZE = 1024 * 1024  # 1 MB
+OVERSIZE = "oversize:"
 
 
 @dataclass(frozen=True)
@@ -96,13 +98,13 @@ def read_safely(path: Path) -> bytes | str:
 
     * a regular file up to :data:`MAX_SIZE`: its contents (bytes), so it can be
       written back;
+    * a larger regular file: ``"oversize:<size>:<inode>:<mtime>"``, without
+      reading it (a huge or sparse file would take forever);
     * a symbolic link: ``"link:<target>"``;
     * anything else (a pipe, a socket, a device): ``"special:<type>:<inode>"``.
       Reading a pipe would block forever, so these are never opened.
 
-    A regular file larger than :data:`MAX_SIZE` raises :class:`AnkorError`
-    without being read: it cannot be checked cheaply, so the task stops (fail
-    closed). ``os.lstat`` describes the path itself, not what a link points to.
+    ``os.lstat`` describes the path itself, not what a link points to.
     """
     info = os.lstat(path)
     if stat.S_ISLNK(info.st_mode):
@@ -110,18 +112,26 @@ def read_safely(path: Path) -> bytes | str:
     if not stat.S_ISREG(info.st_mode):
         return f"special:{stat.S_IFMT(info.st_mode)}:{info.st_ino}"
     if info.st_size > MAX_SIZE:
-        raise AnkorError(
-            f"The protected file {path.name} is larger than {MAX_SIZE // 1024} KB.",
-            hint="Protected files are small configuration files; check the project by hand.",
-        )
+        return f"{OVERSIZE}{info.st_size}:{info.st_ino}:{info.st_mtime_ns}"
     return path.read_bytes()
+
+
+def oversized(snapshot_: Snapshot) -> list[str]:
+    """Protected paths holding a file too large to keep (see :func:`read_safely`)."""
+    return sorted(
+        path
+        for path, value in snapshot_.files.items()
+        if isinstance(value, str) and value.startswith(OVERSIZE)
+    )
 
 
 def restore(project: Path, before: Snapshot) -> list[str]:
     """Undo every change to protected files since ``before``; return the paths undone.
 
-    Raises :class:`AnkorError` when a file cannot be put back exactly: the task
-    must then stop instead of running anything else.
+    Every path is handled before anything is reported, so one file that cannot be
+    put back never leaves the others changed. Raises :class:`AnkorError` at the
+    end, naming the paths, when something could not be put back exactly (for
+    example a file too large to keep): the task must then stop.
     """
     after = snapshot(project)
     changed = sorted(
@@ -133,16 +143,24 @@ def restore(project: Path, before: Snapshot) -> list[str]:
         remove_links_on_the_way(project, relative)
         path = project / relative
         if path.is_symlink() or (path.exists() and not path.is_dir()):
-            path.unlink()  # a link, a pipe, a new file, or a changed file about to be rewritten
+            path.unlink()  # a link, a pipe, a new or oversized file, or one to rewrite
         saved = before.files.get(relative)
         if isinstance(saved, bytes):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(saved)
 
-    if changed and snapshot(project).files != before.files:
+    final = snapshot(project)
+    unrestored = sorted(
+        path
+        for path in set(before.files) | set(final.files)
+        if before.files.get(path) != final.files.get(path)
+    )
+    # An oversized file cannot be compared reliably, so it is never trusted.
+    unrestored = sorted(set(unrestored) | set(oversized(final)))
+    if unrestored:
         raise AnkorError(
-            "Protected files could not be restored after the agent changed them.",
-            hint="Check the project by hand before using it; nothing was pushed.",
+            "Protected files could not be restored: " + ", ".join(unrestored) + ".",
+            hint="Check them by hand before using the project; nothing was pushed.",
         )
     return changed
 

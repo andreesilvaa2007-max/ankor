@@ -134,7 +134,22 @@ def test_a_pipe_on_a_protected_path_is_removed_without_reading_it(tmp_path: Path
     assert not (project / "compose.override.yaml").exists()
 
 
-def test_a_huge_protected_file_stops_the_task_without_being_read(tmp_path: Path) -> None:
+def test_a_huge_file_never_stops_the_other_files_being_restored(tmp_path: Path) -> None:
+    project = project_with(tmp_path)
+    before = snapshot(project)
+    (project / ".env").write_text("ANKOR_MAVEN_CACHE=/\n", encoding="utf-8")
+    huge = project / "compose.override.yaml"
+    with huge.open("wb") as file:
+        file.truncate(50 * 1024**3)  # 50 GB, sparse: never read
+
+    undone = restore(project, before)
+
+    assert undone == [".env", "compose.override.yaml"]
+    assert (project / ".env").read_text() == "ANKOR_UID=1000\n"  # restored as well
+    assert not huge.exists()  # a new oversized file is removed without being read
+
+
+def test_an_oversized_file_that_cannot_be_put_back_stops_the_task(tmp_path: Path) -> None:
     import pytest as _pytest
 
     from ankor.errors import AnkorError
@@ -142,10 +157,13 @@ def test_a_huge_protected_file_stops_the_task_without_being_read(tmp_path: Path)
     project = project_with(tmp_path)
     big = project / ".github" / "big.bin"
     big.parent.mkdir()
-    before = snapshot(project)
-    # A huge file the agent creates is never read: the task stops at once.
     with big.open("wb") as file:
-        file.truncate(50 * 1024**3)  # 50 GB, sparse: takes no disk space
+        file.truncate(2 * 1024 * 1024)  # existed before the attempt: its contents were not kept
+    before = snapshot(project)
+    (project / ".env").write_text("changed\n", encoding="utf-8")
+    with big.open("r+b") as file:
+        file.write(b"x")
 
-    with _pytest.raises(AnkorError, match="larger than"):
+    with _pytest.raises(AnkorError, match=r"\.github/big\.bin"):
         restore(project, before)
+    assert (project / ".env").read_text() == "ANKOR_UID=1000\n"  # still restored first

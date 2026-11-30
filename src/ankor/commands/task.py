@@ -47,7 +47,7 @@ from ankor.services.agents import AgentResult, build_command, load_adapter, pars
 from ankor.services.git import commit_task, current_branch, git_user_name, has_changes, safe_git
 from ankor.services.output import Output
 from ankor.services.process import TIMED_OUT
-from ankor.services.protected_files import restore, snapshot
+from ankor.services.protected_files import oversized, restore, snapshot
 from ankor.services.templates import make_environment
 
 DEPTH_VARIABLE = "ANKOR_TASK_DEPTH"
@@ -246,6 +246,11 @@ def attempt_loop(project: Project, state: TaskState, request: TaskRequest, outpu
             state.status, state.stop_reason = "failed", "timeout"
             return
         protected = snapshot(project.path)
+        if too_large := oversized(protected):
+            raise AnkorError(
+                "Protected files are too large to be checked: " + ", ".join(too_large) + ".",
+                hint="Protected files are small configuration files; check them by hand.",
+            )
         settings = write_settings(project.path, project.pack, project.config)
         command = build_command(
             adapter,
