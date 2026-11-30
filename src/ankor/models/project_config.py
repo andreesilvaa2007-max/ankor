@@ -42,7 +42,8 @@ class AgentLimits(StrictModel):
 class AgentSettings(StrictModel):
     """Which agent `ankor task` uses and how hard it may try (ADR-0053, ADR-0055)."""
 
-    name: str = "claude"
+    # Only a plain name: it selects the file agents/<name>.yaml (no paths).
+    name: str = Field(default="claude", pattern=r"^[a-z][a-z0-9-]*$")
     max_attempts: int = Field(default=3, ge=1)
     limits: AgentLimits = Field(default_factory=AgentLimits)
 

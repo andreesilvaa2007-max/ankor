@@ -25,6 +25,7 @@ from ankor import __version__
 # `run` is the terminal-facing function, `run_command.run` does the actual work.
 from ankor.commands import agent as agent_command
 from ankor.commands import check as check_command
+from ankor.commands import doctor as doctor_command
 from ankor.commands import new as new_command
 from ankor.commands import run as run_command
 from ankor.commands import shell as shell_command
@@ -227,6 +228,20 @@ def task(
         interactive=sys.stdin.isatty(),
     )
     raise SystemExit(task_command.run(options, request))
+
+
+@cli.command()
+@common_options
+@click.option(
+    "--agent",
+    "check_agent",
+    is_flag=True,
+    help="Also check the agent's login (starts the container).",
+)
+def doctor(json_output: bool, verbose: bool, debug: bool, check_agent: bool) -> None:
+    """Check what Ankor needs (Docker, Git, the project) and how to fix it."""
+    options = GlobalOptions(json_output=json_output, verbose=verbose, debug=debug)
+    raise SystemExit(doctor_command.run(options, check_agent=check_agent))
 
 
 @cli.group()
