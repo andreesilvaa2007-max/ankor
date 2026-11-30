@@ -21,6 +21,7 @@ else on the host.
 """
 
 import os
+import stat
 from dataclasses import dataclass
 from fnmatch import fnmatch
 from pathlib import Path
@@ -37,6 +38,11 @@ WRITTEN_BY_ANKOR = [".ankor/tasks/*", ".ankor/logs/*", ".ankor/agent-settings.js
 # output and Git's object store. Only these exact paths are skipped.
 SKIPPED = {"target", ".git/objects"}
 LINK = "symlink"  # value saved for a protected path that is a symbolic link
+# Value saved for anything that is not a regular file of a reasonable size: a
+# pipe (FIFO), a socket, a device, or a huge file. Reading a pipe would block
+# forever, so these are never read; restore() removes them.
+SPECIAL = "special"
+MAX_SIZE = 1024 * 1024  # protected files are small configuration files (1 MB)
 
 
 @dataclass(frozen=True)
@@ -83,8 +89,22 @@ def snapshot(project: Path) -> Snapshot:
             relative = path.relative_to(project).as_posix()
             if not is_protected(relative):
                 continue
-            files[relative] = LINK if path.is_symlink() else path.read_bytes()
+            files[relative] = read_safely(path)
     return Snapshot(files)
+
+
+def read_safely(path: Path) -> bytes | str:
+    """The contents of a regular file, or LINK / SPECIAL for anything else.
+
+    ``os.lstat`` describes the path itself without following a link, and
+    ``stat.S_ISREG`` says whether it is a regular file; only those are read.
+    """
+    info = os.lstat(path)
+    if stat.S_ISLNK(info.st_mode):
+        return LINK
+    if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_SIZE:
+        return SPECIAL
+    return path.read_bytes()
 
 
 def restore(project: Path, before: Snapshot) -> list[str]:
@@ -102,8 +122,8 @@ def restore(project: Path, before: Snapshot) -> list[str]:
     for relative in changed:
         remove_links_on_the_way(project, relative)
         path = project / relative
-        if path.is_symlink() or path.is_file():
-            path.unlink()  # a link, a new file, or a changed file about to be rewritten
+        if path.is_symlink() or (path.exists() and not path.is_dir()):
+            path.unlink()  # a link, a pipe, a new file, or a changed file about to be rewritten
         saved = before.files.get(relative)
         if isinstance(saved, bytes):
             path.parent.mkdir(parents=True, exist_ok=True)

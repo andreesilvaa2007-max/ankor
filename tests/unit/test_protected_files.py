@@ -120,3 +120,15 @@ def test_files_under_a_nested_target_folder_are_still_protected(tmp_path: Path) 
 
     assert restore(project, before) == [".github/target/evil.yml"]
     assert not (project / ".github" / "target" / "evil.yml").exists()
+
+
+def test_a_pipe_on_a_protected_path_is_removed_without_reading_it(tmp_path: Path) -> None:
+    import os
+
+    project = project_with(tmp_path)
+    before = snapshot(project)
+    # Reading a pipe with nobody writing to it would block forever.
+    os.mkfifo(project / "compose.override.yaml")
+
+    assert restore(project, before) == ["compose.override.yaml"]
+    assert not (project / "compose.override.yaml").exists()
