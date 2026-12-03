@@ -136,5 +136,9 @@ Versions follow SemVer and come from Git tags (`vX.Y.Z`); the package version is
    `git-cliff --tag vX.Y.Z -o CHANGELOG.md` (for example through `docker run --rm --user "$(id -u):$(id -g)" -e GITHUB_REPOSITORY=andreesilvaa2007-max/ankor -v "$PWD":/app -w /app ghcr.io/orhun/git-cliff/git-cliff:latest --tag vX.Y.Z -o CHANGELOG.md`). `GITHUB_REPOSITORY` makes the commit hashes links to GitHub, as in CI; `--user` keeps the file yours.
 2. Open a pull request `chore(release): vX.Y.Z` with the new `CHANGELOG.md` and merge it.
 3. Tag the merge commit on `main` and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-4. `release.yml` builds the wheel and sdist with `uv build`, writes `SHA256SUMS`, generates the release notes and publishes the GitHub release.
+4. `release.yml` builds the wheel and sdist with `uv build`, writes `SHA256SUMS`, generates the release notes and publishes the GitHub release "Ankor X.Y.Z". Its `pypi` job then uploads the same wheel and sdist to [PyPI](https://pypi.org/project/ankor/) with trusted publishing ([ADR-0084](docs/explanation/adr/0084-publishing-the-harness-on-pypi.md)).
+
+A version on PyPI can never be replaced, only yanked: check the changelog and the README (PyPI's project page) before tagging.
+
+Trusted publishing is set up once, by a maintainer, on pypi.org: *Your account → Publishing → Add a new pending publisher → GitHub*, with project name `ankor`, owner `andreesilvaa2007-max`, repository `ankor`, workflow `release.yml` and environment `pypi`. No token is stored in GitHub.
 
