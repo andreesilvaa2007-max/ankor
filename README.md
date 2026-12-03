@@ -8,7 +8,7 @@ Ankor is a command-line tool (`ankor`) that generates projects with a container 
 
 Developed for the Software Engineering Practices course (Práticas de Engenharia de Software) at the Faculty of Sciences, University of Lisbon (2026/2027).
 
-> **Status:** the latest release is 0.2.1, on [PyPI](https://pypi.org/project/ankor/) and [GitHub](https://github.com/andreesilvaa2007-max/ankor/releases) ([changelog](https://github.com/andreesilvaa2007-max/ankor/blob/main/CHANGELOG.md)). Implemented: `ankor new` (Java and Python packs, with `--github` and `--describe`), `ankor check`, `ankor run`, `ankor shell`, `ankor doctor`, `ankor agent login`/`status` and `ankor task`. Decisions are recorded in [`docs/explanation/adr/`](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/explanation/adr/README.md); what is still planned is in the [roadmap](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/roadmap.md).
+> **Status:** the latest release is 0.3.0, on [PyPI](https://pypi.org/project/ankor/) and [GitHub](https://github.com/andreesilvaa2007-max/ankor/releases) ([changelog](https://github.com/andreesilvaa2007-max/ankor/blob/main/CHANGELOG.md)). Implemented: `ankor new` (Java and Python packs, with `--github` and `--describe`), `ankor check`, `ankor run`, `ankor shell`, `ankor doctor`, `ankor agent login`/`status` and `ankor task`. Decisions are recorded in [`docs/explanation/adr/`](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/explanation/adr/README.md); what is still planned is in the [roadmap](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/roadmap.md).
 
 ## Table of contents
 
@@ -47,9 +47,9 @@ uv tool upgrade ankor        # later, to update
 Other ways to install:
 
 ```sh
-uv tool install ankor==0.2.1                                               # a specific version
-uv tool install git+https://github.com/andreesilvaa2007-max/ankor@v0.2.1   # a tag, straight from GitHub
-uv tool install ./ankor-0.2.1-py3-none-any.whl                            # the wheel of a GitHub release
+uv tool install ankor==0.3.0                                               # a specific version
+uv tool install git+https://github.com/andreesilvaa2007-max/ankor@v0.3.0   # a tag, straight from GitHub
+uv tool install ./ankor-0.3.0-py3-none-any.whl                            # the wheel of a GitHub release
 uv tool install .                                                         # a checkout, for example the submitted archive
 ```
 
