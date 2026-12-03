@@ -8,7 +8,7 @@ Ankor is a command-line tool (`ankor`) that generates projects with a container 
 
 Developed for the Software Engineering Practices course (Práticas de Engenharia de Software) at the Faculty of Sciences, University of Lisbon (2026/2027).
 
-> **Status:** v0.1.0 is released ([changelog](CHANGELOG.md)). Implemented: `ankor new` (Java and Python packs, with `--github` and `--describe`), `ankor check`, `ankor run`, `ankor shell`, `ankor doctor`, `ankor agent login`/`status` and `ankor task`. Decisions are recorded in [`docs/explanation/adr/`](docs/explanation/adr/README.md); what is still planned is in the [roadmap](docs/roadmap.md).
+> **Status:** the latest release is 0.2.1, on [PyPI](https://pypi.org/project/ankor/) and [GitHub](https://github.com/andreesilvaa2007-max/ankor/releases) ([changelog](https://github.com/andreesilvaa2007-max/ankor/blob/main/CHANGELOG.md)). Implemented: `ankor new` (Java and Python packs, with `--github` and `--describe`), `ankor check`, `ankor run`, `ankor shell`, `ankor doctor`, `ankor agent login`/`status` and `ankor task`. Decisions are recorded in [`docs/explanation/adr/`](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/explanation/adr/README.md); what is still planned is in the [roadmap](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/roadmap.md).
 
 ## Table of contents
 
@@ -38,17 +38,22 @@ Ankor has two language packs, Java and Python (`ankor new <name> --lang python`)
 
 Requirements: Git, Docker (with Docker Compose) and [uv](https://docs.astral.sh/uv/). `ankor doctor` checks them.
 
-From the wheel of a [release](https://github.com/andreesilvaa2007-max/ankor/releases):
-
 ```sh
-uv tool install ./ankor-0.1.0-py3-none-any.whl
+uv tool install ankor        # from PyPI
+ankor --version
+uv tool upgrade ankor        # later, to update
 ```
 
-From a checkout of this repository, for example the submitted archive:
+Other ways to install:
 
 ```sh
-uv tool install .
+uv tool install ankor==0.2.1                                               # a specific version
+uv tool install git+https://github.com/andreesilvaa2007-max/ankor@v0.2.1   # a tag, straight from GitHub
+uv tool install ./ankor-0.2.1-py3-none-any.whl                            # the wheel of a GitHub release
+uv tool install .                                                         # a checkout, for example the submitted archive
 ```
+
+Each [GitHub release](https://github.com/andreesilvaa2007-max/ankor/releases) has the wheel, the source archive and `SHA256SUMS`; check a download with `sha256sum -c SHA256SUMS`.
 
 ## Usage
 
@@ -63,25 +68,25 @@ ankor agent login                    # once per project: log the agent in inside
 ankor task "add a command that prints the average of the numbers given"
 ```
 
-Start with the [tutorial](docs/tutorial/README.md). All commands and options: [`docs/reference/commands.md`](docs/reference/commands.md).
+Start with the [tutorial](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/tutorial/README.md). All commands and options: [`docs/reference/commands.md`](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/reference/commands.md).
 
 ## Documentation
 
-The documentation follows [Diátaxis](https://diataxis.fr/); the index is [`docs/README.md`](docs/README.md).
+The documentation follows [Diátaxis](https://diataxis.fr/); the index is [`docs/README.md`](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/README.md).
 
-- Tutorial: [your first project](docs/tutorial/README.md)
-- How-to guides: [list](docs/how-to/README.md)
-- Reference: [commands](docs/reference/commands.md), [`.ankor.yaml`](docs/reference/ankor-yaml.md), [generated files](docs/reference/generated-project.md)
-- Explanation: [architecture](docs/explanation/architecture.md), [requirements](docs/explanation/requirements.md), [limitations](docs/explanation/limitations.md), [decisions (ADRs)](docs/explanation/adr/README.md)
+- Tutorial: [your first project](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/tutorial/README.md)
+- How-to guides: [list](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/how-to/README.md)
+- Reference: [commands](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/reference/commands.md), [`.ankor.yaml`](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/reference/ankor-yaml.md), [generated files](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/reference/generated-project.md)
+- Explanation: [architecture](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/explanation/architecture.md), [requirements](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/explanation/requirements.md), [limitations](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/explanation/limitations.md), [decisions (ADRs)](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/explanation/adr/README.md)
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the development environment, workflow and conventions. In short:
+See [`CONTRIBUTING.md`](https://github.com/andreesilvaa2007-max/ankor/blob/main/CONTRIBUTING.md) for the development environment, workflow and conventions. In short:
 
 - GitHub Flow: short-lived branches (`feat/`, `fix/`, `docs/`, `ci/`…) from `main`; code enters through pull requests with green CI and review.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
-- A new or revised technical decision gets a new ADR in [`docs/explanation/adr/`](docs/explanation/adr/README.md), using the [MADR template](docs/explanation/adr/template.md).
+- A new or revised technical decision gets a new ADR in [`docs/explanation/adr/`](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/explanation/adr/README.md), using the [MADR template](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/explanation/adr/template.md).
 
 ## License
 
-[Apache License 2.0](LICENSE) © 2026 André Gonçalves and João Pires. Anyone redistributing this software, modified or not, must retain the [`NOTICE`](NOTICE) file.
+[Apache License 2.0](https://github.com/andreesilvaa2007-max/ankor/blob/main/LICENSE) © 2026 André Gonçalves and João Pires. Anyone redistributing this software, modified or not, must retain the [`NOTICE`](https://github.com/andreesilvaa2007-max/ankor/blob/main/NOTICE) file.
