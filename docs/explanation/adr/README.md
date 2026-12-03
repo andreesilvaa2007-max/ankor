@@ -57,7 +57,7 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0046](0046-ci-workflows-and-jobs.md) | 38b | CI workflows and jobs | Accepted |
 | [0047](0047-ci-caching.md) | 39 | CI caching | Accepted |
 | [0048](0048-releases-of-generated-projects.md) | 40 | Releases of generated projects | Accepted |
-| [0049](0049-releasing-and-distributing-the-harness.md) | 41 | Releasing and distributing the harness | Accepted |
+| [0049](0049-releasing-and-distributing-the-harness.md) | 41 | Releasing and distributing the harness | Superseded in part by 0084 |
 | [0050](0050-checks-performed-by-ankor-doctor.md) | 42 | Checks performed by ankor doctor | Accepted |
 | [0051](0051-logging-verbose-and-debug-modes.md) | 43 | Logging, verbose and debug modes | Accepted |
 | [0052](0052-profiling.md) | 44 | Profiling | Accepted |
@@ -92,3 +92,4 @@ Every significant technical decision is recorded in its own file using the **[MA
 | [0081](0081-security-boundary-of-the-task-agent.md) | 66 | Security boundary of the task agent | Accepted |
 | [0082](0082-content-of-the-python-pack.md) | 67 | Content of the Python pack | Accepted |
 | [0083](0083-documentation-site-built-with-zensical.md) | 68 | Documentation site built with Zensical | Accepted |
+| [0084](0084-publishing-the-harness-on-pypi.md) | 69 | Publishing the harness on PyPI | Accepted |
