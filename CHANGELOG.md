@@ -3,9 +3,18 @@
 All notable changes to this project will be documented in this file.
 
 
+## 0.2.1 - 2026-12-03
+
+[4110f38...963d046](https://github.com/andreesilvaa2007-max/ankor/compare/4110f385f5ba50771e6a792e5b4aefba82dd9bea...963d046f25d21aab9e3c8e02ba4878cc75ee1b97)
+
+### Bug Fixes
+
+- Install Ankor in generated CI without the ANKOR_TOKEN secret ([3a61f45](https://github.com/andreesilvaa2007-max/ankor/commit/3a61f45ddc9bca859469aad525f8cb550fc1a811))
+
+
 ## 0.2.0 - 2026-11-30
 
-[731b594...0876243](https://github.com/andreesilvaa2007-max/ankor/compare/731b594b4cf2fe2f8246e090bff18427f89d6c68...08762435424ed463856dfba616ac2500234b882e)
+[731b594...4110f38](https://github.com/andreesilvaa2007-max/ankor/compare/731b594b4cf2fe2f8246e090bff18427f89d6c68...4110f385f5ba50771e6a792e5b4aefba82dd9bea)
 
 ### Bug Fixes
 
