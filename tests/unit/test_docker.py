@@ -82,3 +82,33 @@ def test_a_missing_compose_plugin_gives_the_install_command(
         with pytest.raises(AnkorError, match="Docker Compose is not installed") as raised:
             call()
         assert raised.value.hint is not None and "docker-compose-v2" in raised.value.hint
+
+
+@pytest.mark.parametrize(
+    ("stderr", "message", "hint"),
+    [
+        (
+            # Real output of a user outside the docker group (Docker 29).
+            "permission denied while trying to connect to the docker API at "
+            "unix:///var/run/docker.sock",
+            "may not use Docker",
+            "usermod -aG docker",
+        ),
+        (
+            # Real output when the daemon cannot see the folder (Docker 29).
+            'Error response from daemon: invalid mount config for type "bind": '
+            "bind source path does not exist: /tmp/demo",
+            "cannot see the project folder",
+            "snap",
+        ),
+    ],
+)
+def test_docker_setup_problems_are_explained(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, stderr: str, message: str, hint: str
+) -> None:
+    monkeypatch.setattr(docker, "run_command", fake_runner([], stderr=stderr, code=1))
+
+    with pytest.raises(AnkorError, match=message) as raised:
+        docker.compose_run(tmp_path, ["true"])
+
+    assert raised.value.hint is not None and hint in raised.value.hint
