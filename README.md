@@ -72,6 +72,8 @@ Start with the [tutorial](https://github.com/andreesilvaa2007-max/ankor/blob/mai
 
 ## Documentation
 
+The documentation is published at **https://andreesilvaa2007-max.github.io/ankor/**, built from the Markdown in `docs/`.
+
 The documentation follows [Diátaxis](https://diataxis.fr/); the index is [`docs/README.md`](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/README.md).
 
 - Tutorial: [your first project](https://github.com/andreesilvaa2007-max/ankor/blob/main/docs/tutorial/README.md)
