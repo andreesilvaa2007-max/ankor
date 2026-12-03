@@ -37,6 +37,8 @@ from ankor.services.process import run_command
 MIN_DISK_GB = 5  # images, Maven dependencies and builds
 MIN_MEMORY_GB = 4  # the container is limited to 4 GB (compose.yaml)
 GB = 1024**3
+# "1" when SELinux is enforcing; missing when the system has no SELinux.
+SELINUX_ENFORCE = Path("/sys/fs/selinux/enforce")
 
 
 @dataclass(frozen=True)
@@ -74,6 +76,8 @@ def system_checks(needs_github: bool) -> list[Finding]:
                 "docker", "failed", "installed but not running: sudo systemctl start docker"
             )
         )
+        if server:
+            findings += docker_mode_checks()
         compose = program_version(["docker", "compose", "version", "--short"])
         findings.append(
             Finding("docker compose", "ok", compose)
@@ -81,7 +85,8 @@ def system_checks(needs_github: bool) -> list[Finding]:
             else Finding(
                 "docker compose",
                 "failed",
-                "missing: install the Compose plugin (Ubuntu: sudo apt install docker-compose-v2)",
+                "missing: install the Compose plugin (Ubuntu: sudo apt install docker-compose-v2; "
+                "Debian: Docker's own packages, https://docs.docker.com/engine/install/)",
             )
         )
     git = program_version(["git", "--version"])
@@ -106,6 +111,40 @@ def system_checks(needs_github: bool) -> list[Finding]:
                 "gh",
                 level,
                 "not installed: needed for --github and pull requests (https://cli.github.com)",
+            )
+        )
+    return findings
+
+
+def docker_mode_checks() -> list[Finding]:
+    """Docker setups where the project folder is visible but may not be writable.
+
+    Rootless Docker maps the container's ``dev`` user to another id on the host,
+    and SELinux (Fedora, RHEL) blocks containers from the project folder unless
+    it is relabelled. Both are untested setups, reported as warnings.
+    """
+    findings = []
+    options = program_version(["docker", "info", "--format", "{{json .SecurityOptions}}"])
+    if options and "rootless" in options:
+        findings.append(
+            Finding(
+                "docker mode",
+                "warning",
+                "rootless Docker: files written in the container may not belong to you "
+                "(not tested with Ankor; see docs/explanation/limitations.md)",
+            )
+        )
+    try:
+        selinux = SELINUX_ENFORCE.read_text(encoding="utf-8").strip() == "1"
+    except OSError:  # no SELinux on this system
+        selinux = False
+    if selinux:
+        findings.append(
+            Finding(
+                "selinux",
+                "warning",
+                "SELinux is enforcing: the container may be denied the project folder "
+                "(not tested with Ankor; see docs/explanation/limitations.md)",
             )
         )
     return findings
