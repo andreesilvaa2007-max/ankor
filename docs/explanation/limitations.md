@@ -13,6 +13,15 @@ The agent runs in the same devcontainer as the developer ([ADR-0017](adr/0017-is
 
 The Python pack has the same commands, profiles and GitHub files as the Java pack ([ADR-0082](adr/0082-content-of-the-python-pack.md)), with two differences. coverage.py counts lines and branches together, so `coverage.branches` in `.ankor.yaml` has no effect. `ankor new` runs `uv lock` on the computer before the first commit, so uv must be installed there (it is also how Ankor is installed).
 
+## Docker setups
+
+Ankor is tested with Docker Engine installed from the distribution's or Docker's packages, used by a normal user in the `docker` group. Other setups behave differently:
+
+- **Docker from snap or Docker Desktop** only sees some folders (snap: non-hidden folders in your home; Docker Desktop: the folders shared in its settings). Generated projects mount the project folder with `create_host_path: false`, so Docker stops with "bind source path does not exist" and Ankor explains it, instead of mounting an empty folder. Projects created before 0.2.2 use the short form `- .:/workspace`, which mounts an empty folder silently; replace it with the long form of a newer `compose.yaml`.
+- **Running `ankor` as root** (for example with `sudo`) is refused: the container user takes the caller's ids, and id 0 already belongs to root in the image.
+- **Debian 12** packages no Docker Compose v2; Docker's own packages are needed.
+- **Rootless Docker** maps the container's `dev` user to another id on the host, so files may not belong to you, and **SELinux** (Fedora, RHEL) may deny the container the project folder unless it is relabelled (`:z`). Neither is tested; `ankor doctor` warns about both.
+
 ## Young documentation tool
 
 The documentation site is built with Zensical 0.1.x ([ADR-0083](adr/0083-documentation-site-built-with-zensical.md)), whose options may still change. The documentation stays plain Markdown, which GitHub renders on its own, so the site can be rebuilt with another tool without touching the pages.
