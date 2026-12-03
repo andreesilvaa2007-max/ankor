@@ -34,7 +34,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/andreesilvaa2007-max/ankor"
-Documentation = "https://github.com/andreesilvaa2007-max/ankor/tree/main/docs"
+Documentation = "https://andreesilvaa2007-max.github.io/ankor/"
 Changelog = "https://github.com/andreesilvaa2007-max/ankor/blob/main/CHANGELOG.md"
 Issues = "https://github.com/andreesilvaa2007-max/ankor/issues"
 

@@ -5,6 +5,7 @@
 #                                                 to a missing page or anchor
 # The README.md of each folder is that folder's index page.
 site_name: Ankor
+site_url: https://andreesilvaa2007-max.github.io/ankor/
 site_description: A software engineering harness for projects worked on by people and AI coding agents.
 repo_url: https://github.com/andreesilvaa2007-max/ankor
 edit_uri: edit/main/docs/
