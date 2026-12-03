@@ -32,6 +32,7 @@ from ankor.commands import shell as shell_command
 from ankor.commands import task as task_command
 from ankor.errors import AnkorError
 from ankor.options import GlobalOptions, common_options
+from ankor.services.host_user import running_as_root
 
 
 # `@click.group` turns `cli` into a command that has subcommands (`ankor run`,
@@ -42,6 +43,13 @@ from ankor.options import GlobalOptions, common_options
 @click.version_option(__version__, "--version", "-V", prog_name="ankor")
 def cli() -> None:
     """Create and verify software projects, and orchestrate coding agents."""
+    # Runs before every subcommand (not for --version or --help).
+    if running_as_root():
+        raise AnkorError(
+            "ankor must not run as root (for example with sudo).",
+            hint="Run it as your own user. If Docker refuses you, add yourself to the docker "
+            "group: `sudo usermod -aG docker $USER`, then log out and back in.",
+        )
 
 
 def split_tools(

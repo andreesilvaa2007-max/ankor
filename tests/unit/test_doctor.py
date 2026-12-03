@@ -130,3 +130,27 @@ def test_a_failure_makes_the_exit_code_1(
 )
 def test_remote_addresses_are_shown_without_credentials(url: str, shown: str) -> None:
     assert doctor.without_credentials(url) == shown
+
+
+def test_rootless_docker_and_selinux_are_warnings(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    fake_programs(monkeypatch, {"docker info": '["name=seccomp","name=rootless"]'})
+    enforce = tmp_path / "enforce"
+    enforce.write_text("1\n", encoding="utf-8")
+    monkeypatch.setattr(doctor, "SELINUX_ENFORCE", enforce)
+
+    statuses = by_name(doctor.system_checks(needs_github=False))
+
+    assert statuses["docker mode"] == "warning" and statuses["selinux"] == "warning"
+
+
+def test_a_normal_docker_has_no_mode_warnings(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    fake_programs(monkeypatch, {"docker info": '["name=seccomp"]'})
+    monkeypatch.setattr(doctor, "SELINUX_ENFORCE", tmp_path / "missing")
+
+    statuses = by_name(doctor.system_checks(needs_github=False))
+
+    assert "docker mode" not in statuses and "selinux" not in statuses

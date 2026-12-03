@@ -20,7 +20,14 @@ services:
     working_dir: /workspace
     volumes:
       # The project folder: edits on either side are seen immediately by the other.
-      - .:/workspace
+      # If Docker cannot see this folder (Docker from snap only sees folders in
+      # your home; Docker Desktop only its shared folders), it stops with "bind
+      # source path does not exist" instead of mounting an empty folder.
+      - type: bind
+        source: .
+        target: /workspace
+        bind:
+          create_host_path: false
       # The virtual environment (see Dockerfile), kept between runs.
       - python-venv:/home/dev/venv
       # Downloaded Python packages, kept between runs so installs are fast. By

@@ -313,3 +313,22 @@ def test_github_needs_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
 
     assert code == 1
     assert "--github needs the Git repository" in output
+
+
+def test_compose_refuses_a_project_folder_docker_cannot_see(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, isolated_git: Path
+) -> None:
+    import yaml
+
+    code, output = run_new(tmp_path, monkeypatch, "notas", "--no-input")
+
+    assert code == 0, output
+    compose = yaml.safe_load((tmp_path / "notas" / "compose.yaml").read_text())
+    mount = compose["services"]["app"]["volumes"][0]
+    # Without this, Docker mounts an empty folder when it cannot see the project.
+    assert mount == {
+        "type": "bind",
+        "source": ".",
+        "target": "/workspace",
+        "bind": {"create_host_path": False},
+    }

@@ -35,6 +35,11 @@ COMPOSE_MISSING = (
     "unknown command: docker compose",
     "'compose' is not a docker command",
 )
+# Text Docker prints when the user may not use it (not in the `docker` group).
+NO_PERMISSION = ("permission denied while trying to connect to the docker",)
+# Text Docker prints when it cannot see the project folder it must mount
+# (compose.yaml asks it not to create an empty one instead).
+FOLDER_INVISIBLE = ("bind source path does not exist",)
 
 
 def check_failure(result: CommandResult) -> None:
@@ -53,8 +58,23 @@ def check_failure(result: CommandResult) -> None:
         raise AnkorError(
             "Docker Compose is not installed (`docker compose` does not exist).",
             hint="Install the Compose plugin: on Ubuntu `sudo apt install docker-compose-v2`; "
-            "with Docker's own packages `docker-compose-plugin`. "
-            "Check it with `docker compose version`.",
+            "Debian 12 has no such package, so install Docker from Docker's own packages "
+            "(https://docs.docker.com/engine/install/debian/), which include "
+            "`docker-compose-plugin`. Check it with `docker compose version`.",
+        )
+    if any(text in result.stderr.lower() for text in NO_PERMISSION):
+        raise AnkorError(
+            "Docker refused the request: this user may not use Docker.",
+            hint="Add yourself to the docker group (`sudo usermod -aG docker $USER`), then "
+            "log out and back in. Do not run ankor with sudo.",
+        )
+    if any(text in result.stderr for text in FOLDER_INVISIBLE):
+        raise AnkorError(
+            "Docker cannot see the project folder, so it cannot mount it in the container.",
+            hint="Docker installed with snap only sees non-hidden folders in your home "
+            "(not /tmp or other disks); Docker Desktop only sees the folders listed in "
+            "Settings → Resources → File sharing. Move the project into your home folder, "
+            "share the folder, or install Docker from your distribution's packages.",
         )
 
 
