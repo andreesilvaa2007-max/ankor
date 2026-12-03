@@ -5,8 +5,8 @@
 # recorded in .ankor.yaml and runs `ankor check` in the project's container: the
 # same checks as on your computer.
 #
-# Ankor is downloaded from its GitHub releases. While Ankor's repository is
-# private, add a repository secret ANKOR_TOKEN with read access to it.
+# Ankor is downloaded from its public GitHub releases, which have every
+# released version; the workflow's own token is enough.
 name: ci
 
 on:
@@ -34,7 +34,7 @@ jobs:
 
       - name: Install Ankor (the version recorded in .ankor.yaml)
         env:
-          GH_TOKEN: ${{ secrets.ANKOR_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n 's/^ankor_version: //p' .ankor.yaml)
           gh release download "v$version" --repo andreesilvaa2007-max/ankor \
