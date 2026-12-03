@@ -20,7 +20,14 @@ services:
     working_dir: /workspace
     volumes:
       # The project folder: edits on either side are seen immediately by the other.
-      - .:/workspace
+      # If Docker cannot see this folder (Docker from snap only sees folders in
+      # your home; Docker Desktop only its shared folders), it stops with "bind
+      # source path does not exist" instead of mounting an empty folder.
+      - type: bind
+        source: .
+        target: /workspace
+        bind:
+          create_host_path: false
       # Downloaded Maven dependencies, kept between runs so builds are fast. By
       # default a Docker volume; CI sets ANKOR_MAVEN_CACHE to a folder it caches.
       - ${ANKOR_MAVEN_CACHE:-maven-cache}:/home/dev/.m2
