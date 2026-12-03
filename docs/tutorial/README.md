@@ -2,7 +2,7 @@
 
 In this tutorial you create a Java project, check it, break it on purpose to see what Ankor reports, run the program and, optionally, hand a small task to an agent. It takes about fifteen minutes, most of it the first image build and the first Maven downloads.
 
-You need Git, Docker (with Docker Compose) and [uv](https://docs.astral.sh/uv/), and Ankor installed (see [Install](https://github.com/andreesilvaa2007-max/ankor/blob/main/README.md#install)). Git must know your name and email (`git config --global user.name` and `user.email`).
+You need Git, Docker with the Compose plugin (on Ubuntu, `sudo apt install docker.io docker-compose-v2`) and [uv](https://docs.astral.sh/uv/), and Ankor installed (see [Install](https://github.com/andreesilvaa2007-max/ankor/blob/main/README.md#install)). Git must know your name and email (`git config --global user.name` and `user.email`).
 
 ## 1. Check your computer
 

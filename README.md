@@ -36,7 +36,7 @@ Ankor has two language packs, Java and Python (`ankor new <name> --lang python`)
 
 ## Install
 
-Requirements: Git, Docker (with Docker Compose) and [uv](https://docs.astral.sh/uv/). `ankor doctor` checks them.
+Requirements: Git, Docker with the Compose plugin (on Ubuntu, `sudo apt install docker.io docker-compose-v2`) and [uv](https://docs.astral.sh/uv/). `ankor doctor` checks them.
 
 ```sh
 uv tool install ankor        # from PyPI
