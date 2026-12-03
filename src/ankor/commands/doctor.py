@@ -78,7 +78,11 @@ def system_checks(needs_github: bool) -> list[Finding]:
         findings.append(
             Finding("docker compose", "ok", compose)
             if compose
-            else Finding("docker compose", "failed", "missing: install the Docker Compose plugin")
+            else Finding(
+                "docker compose",
+                "failed",
+                "missing: install the Compose plugin (Ubuntu: sudo apt install docker-compose-v2)",
+            )
         )
     git = program_version(["git", "--version"])
     findings.append(Finding("git", "ok", git) if git else Finding("git", "failed", "not installed"))

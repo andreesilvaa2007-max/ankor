@@ -27,6 +27,35 @@ COMPOSE = ["docker", "compose", "-f", "compose.yaml"]
 
 # Text Docker prints when its background service (the daemon) is not running.
 DAEMON_DOWN = ("Cannot connect to the Docker daemon", "Is the docker daemon running")
+# Text Docker prints when the Compose plugin is missing: `docker` does not know
+# the `compose` command, so it complains about it or about the first option it
+# meets (`-f`). Ubuntu's `docker.io` package, for example, comes without it.
+COMPOSE_MISSING = (
+    "unknown shorthand flag: 'f' in -f",
+    "unknown command: docker compose",
+    "'compose' is not a docker command",
+)
+
+
+def check_failure(result: CommandResult) -> None:
+    """Turn a failure caused by Docker itself into an :class:`AnkorError` with a fix.
+
+    Failures of the command inside the container are left to the caller.
+    """
+    if result.ok:
+        return
+    if any(text in result.stderr for text in DAEMON_DOWN):
+        raise AnkorError(
+            "Docker is installed but not running.",
+            hint="Start it (on Linux: sudo systemctl start docker) and try again.",
+        )
+    if any(text in result.stderr for text in COMPOSE_MISSING):
+        raise AnkorError(
+            "Docker Compose is not installed (`docker compose` does not exist).",
+            hint="Install the Compose plugin: on Ubuntu `sudo apt install docker-compose-v2`; "
+            "with Docker's own packages `docker-compose-plugin`. "
+            "Check it with `docker compose version`.",
+        )
 
 
 def compose_run(
@@ -49,7 +78,7 @@ def compose_run(
     container, so it can be removed if ``timeout`` (seconds) stops the command.
     ``volumes`` adds bind mounts (``-v host:container[:ro]``), for example the
     project's ``.git`` read-only for the task agent (ADR-0081).
-    Raises :class:`AnkorError` when Docker is missing or not running.
+    Raises :class:`AnkorError` when Docker is not running or Compose is missing.
     """
     # `-f compose.yaml` names the file explicitly, so Compose never merges an
     # override file such as compose.override.yaml that someone else wrote
@@ -74,11 +103,7 @@ def compose_run(
     if result.returncode == TIMED_OUT and name is not None:
         # Stopping `docker compose` does not always stop the container; remove it.
         run_command(["docker", "rm", "--force", name])
-    if not result.ok and any(text in result.stderr for text in DAEMON_DOWN):
-        raise AnkorError(
-            "Docker is installed but not running.",
-            hint="Start it (on Linux: sudo systemctl start docker) and try again.",
-        )
+    check_failure(result)
     return result
 
 
@@ -90,9 +115,5 @@ def compose_build(project: Path) -> CommandResult:
     """
     words = [*COMPOSE, "--progress", "quiet", "build", SERVICE]
     result = run_command(words, cwd=project, env=compose_environment())
-    if not result.ok and any(text in result.stderr for text in DAEMON_DOWN):
-        raise AnkorError(
-            "Docker is installed but not running.",
-            hint="Start it (on Linux: sudo systemctl start docker) and try again.",
-        )
+    check_failure(result)
     return result

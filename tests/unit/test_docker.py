@@ -59,3 +59,26 @@ def test_a_stopped_docker_gives_a_hint(monkeypatch: pytest.MonkeyPatch, tmp_path
         docker.compose_run(tmp_path, ["true"])
 
     assert raised.value.hint is not None and "systemctl start docker" in raised.value.hint
+
+
+@pytest.mark.parametrize(
+    "stderr",
+    [
+        "unknown shorthand flag: 'f' in -f\n\nUsage:  docker [OPTIONS] COMMAND [ARG...]",
+        "docker: unknown command: docker compose",
+        "docker: 'compose' is not a docker command.",
+    ],
+)
+def test_a_missing_compose_plugin_gives_the_install_command(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, stderr: str
+) -> None:
+    # Real output of Ubuntu 24.04 with the `docker.io` package and no Compose plugin.
+    monkeypatch.setattr(docker, "run_command", fake_runner([], stderr=stderr, code=1))
+
+    for call in (
+        lambda: docker.compose_run(tmp_path, ["true"]),
+        lambda: docker.compose_build(tmp_path),
+    ):
+        with pytest.raises(AnkorError, match="Docker Compose is not installed") as raised:
+            call()
+        assert raised.value.hint is not None and "docker-compose-v2" in raised.value.hint
