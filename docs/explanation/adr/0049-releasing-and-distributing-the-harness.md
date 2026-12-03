@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded in part by ADR-0084 (PyPI)
 date: 2026-11-24
 ---
 

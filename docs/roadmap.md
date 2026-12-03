@@ -82,6 +82,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [x] 66 Security boundary of the task agent → ADR-0081
 - [x] 67 Content of the Python pack → ADR-0082
 - [x] 68 Documentation site built with Zensical → ADR-0083
+- [x] 69 Publishing the harness on PyPI → ADR-0084
 
 ## Submission checklist
 
