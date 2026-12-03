@@ -34,6 +34,16 @@ def host_ids() -> dict[str, str] | None:
     return {UID_VARIABLE: str(os.getuid()), GID_VARIABLE: str(os.getgid())}
 
 
+def running_as_root() -> bool:
+    """Whether Ankor runs as the root user (for example through ``sudo``).
+
+    The project's container user takes the caller's ids, and id 0 already
+    belongs to root in the image, so the image cannot be built; files would also
+    end up owned by root.
+    """
+    return hasattr(os, "geteuid") and os.geteuid() == 0
+
+
 def compose_environment() -> dict[str, str]:
     """Extra environment variables for ``docker compose`` commands."""
     return host_ids() or {}

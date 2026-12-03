@@ -111,3 +111,16 @@ def test_debug_shows_the_full_error(monkeypatch: pytest.MonkeyPatch) -> None:
 
     with pytest.raises(AnkorError, match="Docker is not running"):
         main()
+
+
+def test_ankor_refuses_to_run_as_root(monkeypatch: pytest.MonkeyPatch) -> None:
+    import ankor.cli as cli_module
+    from ankor.errors import AnkorError
+
+    monkeypatch.setattr(cli_module, "running_as_root", lambda: True)
+
+    result = CliRunner().invoke(cli_module.cli, ["check"])
+    version = CliRunner().invoke(cli_module.cli, ["--version"])
+
+    assert isinstance(result.exception, AnkorError) and "root" in result.exception.message
+    assert version.exit_code == 0  # --version still works
