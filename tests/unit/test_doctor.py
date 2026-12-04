@@ -26,6 +26,8 @@ def fake_programs(monkeypatch: pytest.MonkeyPatch, answers: dict[str, str | None
         return CommandResult(tuple(command), code, answer or "", "", 0.0)
 
     monkeypatch.setattr(doctor, "run_command", run)
+    # `docker version` runs in the Docker service, which the doctor asks.
+    monkeypatch.setattr(doctor.docker, "run_command", run)
 
 
 def by_name(findings: list[doctor.Finding]) -> dict[str, str]:
@@ -166,6 +168,7 @@ def test_a_user_outside_the_docker_group_is_not_told_to_restart_docker(
         return CommandResult(tuple(command), 0, "ok", "", 0.0)
 
     monkeypatch.setattr(doctor, "run_command", run)
+    monkeypatch.setattr(doctor.docker, "run_command", run)
 
     finding = next(f for f in doctor.system_checks(False) if f.name == "docker")
 

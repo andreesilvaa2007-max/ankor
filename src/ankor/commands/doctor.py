@@ -68,11 +68,11 @@ def system_checks(needs_github: bool) -> list[Finding]:
             Finding("docker", "failed", "not installed: https://docs.docker.com/engine/install/")
         )
     else:
-        version = run_command(["docker", "version", "--format", "{{.Server.Version}}"])
-        server = version.stdout.strip() if version.ok else None
+        status = docker.server_status()
+        server = status.version if status.state == "running" else None
         if server:
             findings.append(Finding("docker", "ok", f"running ({server})"))
-        elif docker.mentions(version.stderr, docker.NO_PERMISSION):
+        elif status.state == "no-permission":
             # Docker runs, but this user may not talk to it: restarting would not help.
             findings.append(
                 Finding(

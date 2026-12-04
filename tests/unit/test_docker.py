@@ -180,3 +180,32 @@ def test_docker_29_daemon_down_message_is_explained(
         docker.compose_run(tmp_path, ["true"])
 
     assert raised.value.hint is not None and "systemctl start docker" in raised.value.hint
+
+
+@pytest.mark.parametrize(
+    ("code", "stdout", "stderr", "state"),
+    [
+        (0, "29.1.3\n", "", "running"),
+        (
+            1,
+            "",
+            "permission denied while trying to connect to the docker API at unix:///x",
+            "no-permission",
+        ),
+        (
+            1,
+            "",
+            "failed to connect to the docker API at unix:///x; check if the path is correct",
+            "down",
+        ),
+    ],
+)
+def test_server_status(
+    monkeypatch: pytest.MonkeyPatch, code: int, stdout: str, stderr: str, state: str
+) -> None:
+    def run(command: Sequence[str], **kwargs: Any) -> CommandResult:
+        return CommandResult(tuple(command), code, stdout, stderr, 0.0)
+
+    monkeypatch.setattr(docker, "run_command", run)
+
+    assert docker.server_status().state == state
