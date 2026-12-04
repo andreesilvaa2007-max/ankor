@@ -163,3 +163,20 @@ def test_errors_wrapped_by_compose_are_explained(
 
     with pytest.raises(AnkorError, match=message):
         docker.compose_run(tmp_path, ["true"])
+
+
+def test_docker_29_daemon_down_message_is_explained(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Real output of Docker 29 when the daemon's socket cannot be reached.
+    stderr = (
+        "failed to connect to the docker API at unix:///var/run/docker.sock; check if the "
+        "path is correct and if the daemon is running: dial unix /var/run/docker.sock: "
+        "connect: no such file or directory"
+    )
+    monkeypatch.setattr(docker, "run_command", fake_runner([], stderr=stderr, code=1))
+
+    with pytest.raises(AnkorError, match="not running") as raised:
+        docker.compose_run(tmp_path, ["true"])
+
+    assert raised.value.hint is not None and "systemctl start docker" in raised.value.hint

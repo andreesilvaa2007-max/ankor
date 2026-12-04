@@ -27,7 +27,9 @@ COMPOSE = ["docker", "compose", "-f", "compose.yaml"]
 
 # Each text below is the START of a line Docker prints (see `mentions`).
 # Text Docker prints when its background service (the daemon) is not running.
-DAEMON_DOWN = ("Cannot connect to the Docker daemon",)
+# Docker 28 and later say "failed to connect to the docker API at …; check if the
+# path is correct and if the daemon is running".
+DAEMON_DOWN = ("Cannot connect to the Docker daemon", "failed to connect to the docker API at")
 # Text Docker prints when the Compose plugin is missing: `docker` does not know
 # the `compose` command, so it complains about it or about the first option it
 # meets (`-f`). Ubuntu's `docker.io` package, for example, comes without it.
