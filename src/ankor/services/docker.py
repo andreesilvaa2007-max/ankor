@@ -15,6 +15,7 @@ The user and group ids of whoever runs Ankor are always passed (see
 """
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from ankor.errors import AnkorError
@@ -70,6 +71,29 @@ def mentions(stderr: str, texts: tuple[str, ...]) -> bool:
         if any(start.startswith(prefix) for start in starts for prefix in prefixes):
             return True
     return False
+
+
+@dataclass(frozen=True)
+class ServerStatus:
+    """Whether this user can talk to the Docker daemon (``state``) and its version."""
+
+    state: str  # "running", "no-permission" or "down"
+    version: str = ""
+
+
+def server_status() -> ServerStatus:
+    """Ask the Docker daemon for its version, as ``ankor doctor`` reports it.
+
+    The same messages as :func:`check_failure` decide why it failed, so
+    ``ankor doctor`` and the other commands give the same diagnosis.
+    """
+    result = run_command(["docker", "version", "--format", "{{.Server.Version}}"])
+    version = result.stdout.strip()
+    if result.ok and version:
+        return ServerStatus("running", version)
+    if mentions(result.stderr, NO_PERMISSION):
+        return ServerStatus("no-permission")
+    return ServerStatus("down")
 
 
 def check_failure(result: CommandResult) -> None:
