@@ -3,9 +3,25 @@
 All notable changes to this project will be documented in this file.
 
 
+## 0.3.0 - 2026-12-03
+
+[8f3a08d...9d67601](https://github.com/andreesilvaa2007-max/ankor/compare/8f3a08dc0e1911848cd116790a8bb45cb76c0ad6...9d67601dc9b6a64b33bd98a401ccdf5851491366)
+
+### Bug Fixes
+
+- Explain a missing Compose plugin with the command that installs it ([0138295](https://github.com/andreesilvaa2007-max/ankor/commit/0138295413a1d035fa995992bde670502be58b19))
+- Refuse to mount an empty folder when Docker cannot see the project ([d920bf7](https://github.com/andreesilvaa2007-max/ankor/commit/d920bf7200d9d10cea040c3e0d07bff8fbac5ebe))
+- Explain a folder Docker cannot see, a user outside the docker group and Debian's missing Compose ([f95208f](https://github.com/andreesilvaa2007-max/ankor/commit/f95208f61892676e01006345bcae122f40cdf04d))
+- Refuse to run as root ([a63165b](https://github.com/andreesilvaa2007-max/ankor/commit/a63165bea6d92a3e9898802c059c3da52e3b0075))
+
+### Features
+
+- Warn about rootless Docker and SELinux ([8b122e5](https://github.com/andreesilvaa2007-max/ankor/commit/8b122e5ce5b48b65c327df84fe5537a16a9c9d00))
+
+
 ## 0.2.1 - 2026-12-03
 
-[4110f38...963d046](https://github.com/andreesilvaa2007-max/ankor/compare/4110f385f5ba50771e6a792e5b4aefba82dd9bea...963d046f25d21aab9e3c8e02ba4878cc75ee1b97)
+[4110f38...8f3a08d](https://github.com/andreesilvaa2007-max/ankor/compare/4110f385f5ba50771e6a792e5b4aefba82dd9bea...8f3a08dc0e1911848cd116790a8bb45cb76c0ad6)
 
 ### Bug Fixes
 
