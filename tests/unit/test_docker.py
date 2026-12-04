@@ -138,3 +138,28 @@ def test_the_containers_own_output_is_not_taken_for_a_docker_error(
     result = docker.compose_run(tmp_path, ["./mvnw", "test"])
 
     assert not result.ok  # left to the caller, as a failed step
+
+
+@pytest.mark.parametrize(
+    ("stderr", "message"),
+    [
+        # Compose wraps the daemon's error in its own context.
+        (
+            "unable to get image 'ankor-demo': Cannot connect to the Docker daemon at "
+            "unix:///var/run/docker.sock. Is the docker daemon running?",
+            "not running",
+        ),
+        (
+            "unable to get image 'ankor-demo': permission denied while trying to connect "
+            "to the Docker daemon socket at unix:///var/run/docker.sock",
+            "may not use Docker",
+        ),
+    ],
+)
+def test_errors_wrapped_by_compose_are_explained(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, stderr: str, message: str
+) -> None:
+    monkeypatch.setattr(docker, "run_command", fake_runner([], stderr=stderr, code=1))
+
+    with pytest.raises(AnkorError, match=message):
+        docker.compose_run(tmp_path, ["true"])
