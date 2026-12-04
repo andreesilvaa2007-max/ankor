@@ -53,13 +53,21 @@ FOLDER_INVISIBLE = (
 def mentions(stderr: str, texts: tuple[str, ...]) -> bool:
     """Whether a line of ``stderr`` starts with one of ``texts`` (case ignored).
 
-    Docker prints its own errors at the start of a line. Requiring that, rather
-    than the text anywhere, makes it less likely that output of the command run
-    inside the container (which shares stderr) is taken for a Docker error.
+    Docker prints its own errors at the start of a line, and Compose sometimes
+    wraps them in context: ``unable to get image 'x': Cannot connect to the
+    Docker daemon …``. So a text also counts right after a ``": "`` separator.
+    Requiring one of those two places, rather than the text anywhere, makes it
+    less likely that output of the command run inside the container (which
+    shares stderr) is taken for a Docker error.
     """
-    lines = [line.strip().lower() for line in stderr.splitlines()]
     prefixes = [text.lower() for text in texts]
-    return any(line.startswith(prefix) for line in lines for prefix in prefixes)
+    for line in stderr.lower().splitlines():
+        parts = line.strip().split(": ")
+        # Every position where a message may start: the line, then after each ": ".
+        starts = [": ".join(parts[index:]) for index in range(len(parts))]
+        if any(start.startswith(prefix) for start in starts for prefix in prefixes):
+            return True
+    return False
 
 
 def check_failure(result: CommandResult) -> None:
