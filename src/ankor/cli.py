@@ -43,7 +43,8 @@ from ankor.services.host_user import running_as_root
 @click.version_option(__version__, "--version", "-V", prog_name="ankor")
 def cli() -> None:
     """Create and verify software projects, and orchestrate coding agents."""
-    # Runs before every subcommand (not for --version or --help).
+    # Runs before every subcommand, including its --help; only `ankor --help` and
+    # `ankor --version` are answered before it.
     if running_as_root():
         raise AnkorError(
             "ankor must not run as root (for example with sudo).",
