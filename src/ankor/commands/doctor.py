@@ -68,14 +68,25 @@ def system_checks(needs_github: bool) -> list[Finding]:
             Finding("docker", "failed", "not installed: https://docs.docker.com/engine/install/")
         )
     else:
-        server = program_version(["docker", "version", "--format", "{{.Server.Version}}"])
-        findings.append(
-            Finding("docker", "ok", f"running ({server})")
-            if server
-            else Finding(
-                "docker", "failed", "installed but not running: sudo systemctl start docker"
+        version = run_command(["docker", "version", "--format", "{{.Server.Version}}"])
+        server = version.stdout.strip() if version.ok else None
+        if server:
+            findings.append(Finding("docker", "ok", f"running ({server})"))
+        elif docker.mentions(version.stderr, docker.NO_PERMISSION):
+            # Docker runs, but this user may not talk to it: restarting would not help.
+            findings.append(
+                Finding(
+                    "docker",
+                    "failed",
+                    "no permission: sudo usermod -aG docker $USER, then log out and back in",
+                )
             )
-        )
+        else:
+            findings.append(
+                Finding(
+                    "docker", "failed", "installed but not running: sudo systemctl start docker"
+                )
+            )
         if server:
             findings += docker_mode_checks()
         compose = program_version(["docker", "compose", "version", "--short"])

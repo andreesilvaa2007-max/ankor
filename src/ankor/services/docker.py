@@ -25,36 +25,60 @@ SERVICE = "app"  # the service name in the generated compose.yaml
 # Only this file is read: no override files (see `compose_run`).
 COMPOSE = ["docker", "compose", "-f", "compose.yaml"]
 
+# Each text below is the START of a line Docker prints (see `mentions`).
 # Text Docker prints when its background service (the daemon) is not running.
-DAEMON_DOWN = ("Cannot connect to the Docker daemon", "Is the docker daemon running")
+DAEMON_DOWN = ("Cannot connect to the Docker daemon",)
 # Text Docker prints when the Compose plugin is missing: `docker` does not know
 # the `compose` command, so it complains about it or about the first option it
 # meets (`-f`). Ubuntu's `docker.io` package, for example, comes without it.
 COMPOSE_MISSING = (
     "unknown shorthand flag: 'f' in -f",
-    "unknown command: docker compose",
-    "'compose' is not a docker command",
+    "docker: unknown command: docker compose",
+    "docker: 'compose' is not a docker command",
 )
 # Text Docker prints when the user may not use it (not in the `docker` group).
-NO_PERMISSION = ("permission denied while trying to connect to the docker",)
+# Older Docker versions start the message with "Got".
+NO_PERMISSION = (
+    "permission denied while trying to connect to the docker",
+    "got permission denied while trying to connect to the docker",
+)
 # Text Docker prints when it cannot see the project folder it must mount
 # (compose.yaml asks it not to create an empty one instead).
-FOLDER_INVISIBLE = ("bind source path does not exist",)
+FOLDER_INVISIBLE = (
+    'error response from daemon: invalid mount config for type "bind": '
+    "bind source path does not exist",
+)
+
+
+def mentions(stderr: str, texts: tuple[str, ...]) -> bool:
+    """Whether a line of ``stderr`` starts with one of ``texts`` (case ignored).
+
+    Docker prints its own errors at the start of a line. Requiring that, rather
+    than the text anywhere, makes it less likely that output of the command run
+    inside the container (which shares stderr) is taken for a Docker error.
+    """
+    lines = [line.strip().lower() for line in stderr.splitlines()]
+    prefixes = [text.lower() for text in texts]
+    return any(line.startswith(prefix) for line in lines for prefix in prefixes)
 
 
 def check_failure(result: CommandResult) -> None:
     """Turn a failure caused by Docker itself into an :class:`AnkorError` with a fix.
 
-    Failures of the command inside the container are left to the caller.
+    Failures of the command inside the container are left to the caller. The
+    container's own stderr is mixed with Docker's, so a command that prints one of
+    these messages at the start of a line would be mistaken for a Docker error.
+    Commands run with ``capture=False`` (``ankor shell``, ``ankor agent login``)
+    show Docker's message as it is.
     """
     if result.ok:
         return
-    if any(text in result.stderr for text in DAEMON_DOWN):
+    if mentions(result.stderr, DAEMON_DOWN):
         raise AnkorError(
             "Docker is installed but not running.",
             hint="Start it (on Linux: sudo systemctl start docker) and try again.",
         )
-    if any(text in result.stderr for text in COMPOSE_MISSING):
+    if mentions(result.stderr, COMPOSE_MISSING):
         raise AnkorError(
             "Docker Compose is not installed (`docker compose` does not exist).",
             hint="Install the Compose plugin: on Ubuntu `sudo apt install docker-compose-v2`; "
@@ -62,13 +86,13 @@ def check_failure(result: CommandResult) -> None:
             "(https://docs.docker.com/engine/install/debian/), which include "
             "`docker-compose-plugin`. Check it with `docker compose version`.",
         )
-    if any(text in result.stderr.lower() for text in NO_PERMISSION):
+    if mentions(result.stderr, NO_PERMISSION):
         raise AnkorError(
             "Docker refused the request: this user may not use Docker.",
             hint="Add yourself to the docker group (`sudo usermod -aG docker $USER`), then "
             "log out and back in. Do not run ankor with sudo.",
         )
-    if any(text in result.stderr for text in FOLDER_INVISIBLE):
+    if mentions(result.stderr, FOLDER_INVISIBLE):
         raise AnkorError(
             "Docker cannot see the project folder, so it cannot mount it in the container.",
             hint="Docker installed with snap only sees non-hidden folders in your home "
