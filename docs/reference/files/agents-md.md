@@ -32,7 +32,7 @@ Rendered from `AGENTS.md.j2` with the values of `.ankor.yaml`: sections Commands
 
 ## Ownership
 
-- **Edited after generation by:** Generated block: the harness (`ankor regenerate`). "Project notes" section: the team.
+- **Edited after generation by:** the team. The generated block is written once by `ankor new` (`ankor regenerate`, which would update it, is not implemented); the "Project notes" section is for the team's own additions.
 - **May the `ankor task` agent change it?** No.
 
 ## See also
