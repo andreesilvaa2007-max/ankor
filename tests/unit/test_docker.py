@@ -138,3 +138,85 @@ def test_the_containers_own_output_is_not_taken_for_a_docker_error(
     result = docker.compose_run(tmp_path, ["./mvnw", "test"])
 
     assert not result.ok  # left to the caller, as a failed step
+
+
+@pytest.mark.parametrize(
+    ("stderr", "message"),
+    [
+        # Compose wraps the daemon's error in its own context.
+        (
+            "unable to get image 'ankor-demo': Cannot connect to the Docker daemon at "
+            "unix:///var/run/docker.sock. Is the docker daemon running?",
+            "not running",
+        ),
+        (
+            "unable to get image 'ankor-demo': permission denied while trying to connect "
+            "to the Docker daemon socket at unix:///var/run/docker.sock",
+            "may not use Docker",
+        ),
+    ],
+)
+def test_errors_wrapped_by_compose_are_explained(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, stderr: str, message: str
+) -> None:
+    monkeypatch.setattr(docker, "run_command", fake_runner([], stderr=stderr, code=1))
+
+    with pytest.raises(AnkorError, match=message):
+        docker.compose_run(tmp_path, ["true"])
+
+
+def test_docker_29_daemon_down_message_is_explained(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Real output of Docker 29 when the daemon's socket cannot be reached.
+    stderr = (
+        "failed to connect to the docker API at unix:///var/run/docker.sock; check if the "
+        "path is correct and if the daemon is running: dial unix /var/run/docker.sock: "
+        "connect: no such file or directory"
+    )
+    monkeypatch.setattr(docker, "run_command", fake_runner([], stderr=stderr, code=1))
+
+    with pytest.raises(AnkorError, match="not running") as raised:
+        docker.compose_run(tmp_path, ["true"])
+
+    assert raised.value.hint is not None and "systemctl start docker" in raised.value.hint
+
+
+@pytest.mark.parametrize(
+    ("code", "stdout", "stderr", "state"),
+    [
+        (0, "29.1.3\n", "", "running"),
+        (
+            1,
+            "",
+            "permission denied while trying to connect to the docker API at unix:///x",
+            "no-permission",
+        ),
+        (
+            1,
+            "",
+            "failed to connect to the docker API at unix:///x; check if the path is correct",
+            "down",
+        ),
+    ],
+)
+def test_server_status(
+    monkeypatch: pytest.MonkeyPatch, code: int, stdout: str, stderr: str, state: str
+) -> None:
+    def run(command: Sequence[str], **kwargs: Any) -> CommandResult:
+        return CommandResult(tuple(command), code, stdout, stderr, 0.0)
+
+    monkeypatch.setattr(docker, "run_command", run)
+
+    assert docker.server_status().state == state
+
+
+def test_a_huge_line_with_many_separators_is_checked_quickly() -> None:
+    import time
+
+    line = "x: " * 200_000  # a container may print anything on a failed step
+
+    started = time.monotonic()
+    found = docker.mentions(line, docker.DAEMON_DOWN)
+
+    assert not found and time.monotonic() - started < 1.0

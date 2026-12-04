@@ -15,6 +15,7 @@ The user and group ids of whoever runs Ankor are always passed (see
 """
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from ankor.errors import AnkorError
@@ -27,7 +28,9 @@ COMPOSE = ["docker", "compose", "-f", "compose.yaml"]
 
 # Each text below is the START of a line Docker prints (see `mentions`).
 # Text Docker prints when its background service (the daemon) is not running.
-DAEMON_DOWN = ("Cannot connect to the Docker daemon",)
+# Docker 28 and later say "failed to connect to the docker API at …; check if the
+# path is correct and if the daemon is running".
+DAEMON_DOWN = ("Cannot connect to the Docker daemon", "failed to connect to the docker API at")
 # Text Docker prints when the Compose plugin is missing: `docker` does not know
 # the `compose` command, so it complains about it or about the first option it
 # meets (`-f`). Ubuntu's `docker.io` package, for example, comes without it.
@@ -53,13 +56,49 @@ FOLDER_INVISIBLE = (
 def mentions(stderr: str, texts: tuple[str, ...]) -> bool:
     """Whether a line of ``stderr`` starts with one of ``texts`` (case ignored).
 
-    Docker prints its own errors at the start of a line. Requiring that, rather
-    than the text anywhere, makes it less likely that output of the command run
-    inside the container (which shares stderr) is taken for a Docker error.
+    Docker prints its own errors at the start of a line, and Compose sometimes
+    wraps them in context: ``unable to get image 'x': Cannot connect to the
+    Docker daemon …``. So a text also counts right after a ``": "`` separator.
+    Requiring one of those two places, rather than the text anywhere, makes it
+    less likely that output of the command run inside the container (which
+    shares stderr) is taken for a Docker error.
     """
-    lines = [line.strip().lower() for line in stderr.splitlines()]
     prefixes = [text.lower() for text in texts]
-    return any(line.startswith(prefix) for line in lines for prefix in prefixes)
+    for line in stderr.lower().splitlines():
+        line = line.strip()
+        # Every position where a message may start: 0, then right after each ": ".
+        # `startswith(prefix, position)` checks in place, without copying the line,
+        # so a long line with many separators stays cheap.
+        position = 0
+        while position >= 0:
+            if any(line.startswith(prefix, position) for prefix in prefixes):
+                return True
+            separator = line.find(": ", position)
+            position = separator + 2 if separator >= 0 else -1
+    return False
+
+
+@dataclass(frozen=True)
+class ServerStatus:
+    """Whether this user can talk to the Docker daemon (``state``) and its version."""
+
+    state: str  # "running", "no-permission" or "down"
+    version: str = ""
+
+
+def server_status() -> ServerStatus:
+    """Ask the Docker daemon for its version, as ``ankor doctor`` reports it.
+
+    The same messages as :func:`check_failure` decide why it failed, so
+    ``ankor doctor`` and the other commands give the same diagnosis.
+    """
+    result = run_command(["docker", "version", "--format", "{{.Server.Version}}"])
+    version = result.stdout.strip()
+    if result.ok and version:
+        return ServerStatus("running", version)
+    if mentions(result.stderr, NO_PERMISSION):
+        return ServerStatus("no-permission")
+    return ServerStatus("down")
 
 
 def check_failure(result: CommandResult) -> None:
