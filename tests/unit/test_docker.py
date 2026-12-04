@@ -72,7 +72,8 @@ def test_a_stopped_docker_gives_a_hint(monkeypatch: pytest.MonkeyPatch, tmp_path
 def test_a_missing_compose_plugin_gives_the_install_command(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, stderr: str
 ) -> None:
-    # Real output of Ubuntu 24.04 with the `docker.io` package and no Compose plugin.
+    # Real output without the Compose plugin: Ubuntu 24.04 with `docker.io` (the first
+    # two) and older Docker versions (the last).
     monkeypatch.setattr(docker, "run_command", fake_runner([], stderr=stderr, code=1))
 
     for call in (
@@ -112,3 +113,28 @@ def test_docker_setup_problems_are_explained(
         docker.compose_run(tmp_path, ["true"])
 
     assert raised.value.hint is not None and hint in raised.value.hint
+
+
+def test_older_permission_message_is_explained(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    stderr = (
+        "Got permission denied while trying to connect to the Docker daemon socket at "
+        "unix:///var/run/docker.sock"
+    )
+    monkeypatch.setattr(docker, "run_command", fake_runner([], stderr=stderr, code=1))
+
+    with pytest.raises(AnkorError, match="may not use Docker"):
+        docker.compose_run(tmp_path, ["true"])
+
+
+def test_the_containers_own_output_is_not_taken_for_a_docker_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # A failing test inside the container that happens to quote Docker's message.
+    stderr = "[ERROR] expected: <bind source path does not exist> but was: <ok>"
+    monkeypatch.setattr(docker, "run_command", fake_runner([], stderr=stderr, code=1))
+
+    result = docker.compose_run(tmp_path, ["./mvnw", "test"])
+
+    assert not result.ok  # left to the caller, as a failed step

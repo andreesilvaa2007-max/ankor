@@ -154,3 +154,20 @@ def test_a_normal_docker_has_no_mode_warnings(
     statuses = by_name(doctor.system_checks(needs_github=False))
 
     assert "docker mode" not in statuses and "selinux" not in statuses
+
+
+def test_a_user_outside_the_docker_group_is_not_told_to_restart_docker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def run(command: Sequence[str], **kwargs: Any) -> CommandResult:
+        if list(command[:2]) == ["docker", "version"]:
+            denied = "permission denied while trying to connect to the docker API at unix:///x"
+            return CommandResult(tuple(command), 1, "", denied, 0.0)
+        return CommandResult(tuple(command), 0, "ok", "", 0.0)
+
+    monkeypatch.setattr(doctor, "run_command", run)
+
+    finding = next(f for f in doctor.system_checks(False) if f.name == "docker")
+
+    assert finding.status == "failed" and "usermod -aG docker" in finding.details
+    assert "systemctl" not in finding.details
