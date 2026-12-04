@@ -1,7 +1,7 @@
 # Architecture
 
 > **Type:** explanation ([Diátaxis](https://diataxis.fr/)). Structured after the relevant sections of [arc42](https://arc42.org/).
-> **Status:** design — reflects the decisions in [`adr/`](adr/README.md); implementation has not started.
+> **Status:** implemented (version 0.3.0); reflects the decisions in [`adr/`](adr/README.md).
 
 ## 1. Goals
 
@@ -28,10 +28,10 @@ flowchart LR
     AG([Developer's agent]) -->|ankor check / task| H
     H -->|docker compose| D[(Project container)]
     D --> AI[Agent in headless mode]
-    D --> MV[Maven, JDK, analysis tools]
+    D --> MV[Build and analysis tools<br/>Maven + JDK, or uv + Python]
     H -->|git| G[(Local repository)]
     H -->|gh| GH[(GitHub: pull requests, CI, releases)]
-    MV -->|dependencies| MC[(Maven Central)]
+    MV -->|dependencies| MC[(Maven Central, PyPI)]
     AI -->|API| LLM[(Model provider)]
 ```
 
@@ -57,7 +57,8 @@ flowchart LR
 | Configuration | YAML validated with Pydantic; exported JSON Schema | [0009](adr/0009-pack-configuration-format.md), [0010](adr/0010-pack-validation.md), [0061](adr/0061-documentation-of-generated-files.md) |
 | Templates | Jinja2 for `*.j2` files | [0013](adr/0013-template-engine.md) |
 | Environment | Docker, Compose and devcontainer | [0017](adr/0017-isolated-environment.md), [0020](adr/0020-docker-compose.md) |
-| CI/CD | GitHub Actions with thin workflows | [0045](adr/0045-ci-platform.md), [0046](adr/0046-ci-workflows-and-jobs.md) |
+| CI/CD | GitHub Actions with thin workflows; releases on GitHub and PyPI | [0045](adr/0045-ci-platform.md), [0046](adr/0046-ci-workflows-and-jobs.md), [0084](adr/0084-publishing-the-harness-on-pypi.md) |
+| Documentation site | Zensical, published on GitHub Pages | [0083](adr/0083-documentation-site-built-with-zensical.md) |
 
 ## 4. Building block view
 
@@ -65,12 +66,12 @@ flowchart LR
 flowchart TB
     CLI[cli.py<br/>Click: arguments and options] --> CMD
     subgraph CMD[commands/]
-        NEW[new] & CHECK[check] & TASK[task] & DOC[doctor] & REG[regenerate]
+        NEW[new] & CHECK[check] & RUN[run / shell] & TASK[task] & AGC[agent] & DOC[doctor]
     end
     CMD --> SVC
     CMD --> MOD
     subgraph SVC[services/ — the only code talking to external tools]
-        GIT[git] & DOCK[docker] & AGT[agent] & TPL[templates] & PK[packs] & OUT[output/logging]
+        GIT[git / github] & DOCK[docker] & AGT[agents / agent_settings] & PROT[protected_files] & TPL[templates] & PK[packs] & OUT[output / logs]
     end
     subgraph MOD[models/ — Pydantic]
         MP[Pack] & MC[ProjectConfig] & MA[AgentAdapter]
@@ -116,12 +117,15 @@ sequenceDiagram
     participant A as Agent (container, depth 1)
     P->>H: ankor task "…" / --file / --issue
     H->>H: branch agent/<task>; agent permissions and hooks
-    loop until max_attempts or no progress
-        H->>A: request (template) or errors (same session)
-        A->>A: edits; PostToolUse hook: check --fast
-        A->>H: Stop hook → ankor check
+    loop until the check passes, or attempts, time or budget run out, or no progress
+        H->>H: snapshot protected files
+        H->>A: request (template) or only the errors (same session)
+        A->>A: edits; PostToolUse hook: formatter (.git and .ankor read-only)
+        A->>H: final answer with a commit message
+        H->>H: restore protected files; commit with trailers
+        H->>H: ankor check, from the host
     end
-    H->>H: commits with trailers; record in .ankor/tasks/
+    H->>H: record in .ankor/tasks/
     alt developer present
         H->>P: diff + keep / discard / pull request
     else nobody present, GitHub configured
@@ -133,9 +137,9 @@ sequenceDiagram
 
 ### Other concepts
 
-- **Configuration in the project:** `.ankor.yaml` is each project's source of truth (coverage thresholds, analysis profile, agent); generated files derive from it and `ankor regenerate` keeps them consistent.
+- **Configuration in the project:** `.ankor.yaml` is each project's source of truth (coverage thresholds, analysis profile, agent); generated files derive from it when the project is created, and `ankor check` reads the thresholds and tools from it on every run.
 - **Extensibility through configuration:** languages (`packs/`) and agents (`agents/`) are added as validated YAML.
-- **Agent safety:** least privilege; no push; no access to the user's memory; instructions, CI and environment configuration protected ([ADR-0057](adr/0057-agent-permissions.md), [ADR-0065](adr/0065-agent-access-to-environment-configuration.md)).
+- **Agent safety:** the agent's permissions are a first line of defence only; the boundary is on the host: `.git` and `.ankor` are read-only for the agent, Ankor makes the commits with Git hooks disabled, protected files are restored after every attempt and the check runs outside the agent's container ([ADR-0057](adr/0057-agent-permissions.md), [ADR-0080](adr/0080-verification-of-the-task-agent-from-the-host.md), [ADR-0081](adr/0081-security-boundary-of-the-task-agent.md)).
 - **Diagnostics:** `ankor doctor`, per-run logs, `--verbose`/`--debug`, `--json` on every command.
 - **Versioning and releases:** SemVer; the tag is the single source of the version; generated changelog; checksums and provenance attestation when public.
 
@@ -147,10 +151,11 @@ All decisions, with alternatives and their pros and cons, are recorded in [`adr/
 
 | Risk | Mitigation |
 |---|---|
-| Scope larger than the planned effort | layered construction; optional extensions clearly marked |
-| Weak agent isolation in the devcontainer | agent permissions; see [`limitations.md`](limitations.md) |
-| LiquidJava incompatible with Java 21 | confirm before implementing the `strict` profile |
-| Agent plan usage during testing | simulated agent in automated tests |
+| Scope larger than the planned effort | layered construction; optional extensions (`regenerate`, `clean`, `pack create`, `profile`) marked as not implemented |
+| The agent changing what verifies it | host-side boundary (ADR-0081); the agent's container still has network access, see [`limitations.md`](limitations.md) |
+| LiquidJava exits with code 0 even on errors | the step fails on its output (`fail_if_output_matches`); reported upstream |
+| Agent plan usage during testing | simulated agent in automated tests; one real task run by hand |
+| Docker installed in other ways (snap, Docker Desktop, rootless) | clear errors and `ankor doctor` warnings; see [`limitations.md`](limitations.md) |
 | New dependency releases breaking the harness | weekly CI run with latest and lowest versions |
 
 Accepted limitations: [`limitations.md`](limitations.md).

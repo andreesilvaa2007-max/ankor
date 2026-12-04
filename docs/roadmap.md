@@ -46,7 +46,7 @@ Decisions are numbered as in the decision plan; the number appears in the "Plan"
 - [x] 42 Checks performed by `ankor doctor` → ADR-0050
 - [x] 43 Logging, verbose and debug modes → ADR-0051
 - [x] 44 Profiling → ADR-0052
-- [ ] 44b `ankor profile` — decide after the profiling lab session (30 Nov)
+- [ ] 44b `ankor profile`: not implemented (optional extension)
 
 **Agent**
 - [x] 45 Supported agents → ADR-0053

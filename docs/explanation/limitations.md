@@ -4,9 +4,9 @@
 
 ## Agent isolation
 
-The agent runs in the same devcontainer as the developer ([ADR-0017](adr/0017-isolated-environment.md)). The devcontainer shares the project folder (read-write) and Git credentials with the host, and containers share the host kernel. An agent that makes a mistake or is manipulated (prompt injection) could delete project files. Permissions mitigate this: the agent cannot push, cannot read credentials, cannot change its instructions or the environment configuration ([ADR-0057](adr/0057-agent-permissions.md), [ADR-0065](adr/0065-agent-access-to-environment-configuration.md)).
+The task agent runs in the project's container, with the project folder mounted read-write and `.git` and `.ankor` read-only. After each attempt Ankor restores every protected file (container configuration, Git data, CI, agent instructions) before running anything on the host, makes the commit itself with Git hooks disabled, and runs `ankor check` from the host ([ADR-0080](adr/0080-verification-of-the-task-agent-from-the-host.md), [ADR-0081](adr/0081-security-boundary-of-the-task-agent.md)). The container still has network access, because the agent needs its API and the build downloads dependencies, so a manipulated agent (prompt injection) could send the project's files elsewhere. Containers also share the host kernel.
 
-**Rationale:** for an academic project, a single shared environment is worth the weaker isolation.
+**Rationale:** for an academic project, a container with a host-side boundary is enough; the remaining risk is documented.
 **Next step:** a hardened container for the agent built from the same image (no credentials, restricted network, no root, no access to the host Docker socket), or a virtual machine for full isolation.
 
 ## Differences of the Python pack
