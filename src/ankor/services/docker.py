@@ -65,11 +65,16 @@ def mentions(stderr: str, texts: tuple[str, ...]) -> bool:
     """
     prefixes = [text.lower() for text in texts]
     for line in stderr.lower().splitlines():
-        parts = line.strip().split(": ")
-        # Every position where a message may start: the line, then after each ": ".
-        starts = [": ".join(parts[index:]) for index in range(len(parts))]
-        if any(start.startswith(prefix) for start in starts for prefix in prefixes):
-            return True
+        line = line.strip()
+        # Every position where a message may start: 0, then right after each ": ".
+        # `startswith(prefix, position)` checks in place, without copying the line,
+        # so a long line with many separators stays cheap.
+        position = 0
+        while position >= 0:
+            if any(line.startswith(prefix, position) for prefix in prefixes):
+                return True
+            separator = line.find(": ", position)
+            position = separator + 2 if separator >= 0 else -1
     return False
 
 

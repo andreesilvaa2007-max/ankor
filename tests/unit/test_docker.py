@@ -209,3 +209,14 @@ def test_server_status(
     monkeypatch.setattr(docker, "run_command", run)
 
     assert docker.server_status().state == state
+
+
+def test_a_huge_line_with_many_separators_is_checked_quickly() -> None:
+    import time
+
+    line = "x: " * 200_000  # a container may print anything on a failed step
+
+    started = time.monotonic()
+    found = docker.mentions(line, docker.DAEMON_DOWN)
+
+    assert not found and time.monotonic() - started < 1.0
